@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 data/*.sqlite
+!data/stend_reestr.sqlite

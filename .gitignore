@@ -3,4 +3,5 @@ __pycache__/
 *.pyc
 *.pyo
 *.sqlite
+!**/stend_reestr.sqlite
 .DS_Store
