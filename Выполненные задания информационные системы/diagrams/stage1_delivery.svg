@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620">
+  <rect width="1180" height="620" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#1f4e79"/>
+    </marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#2d6a3e"/>
+    </marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#8a3a1b"/>
+    </marker>
+    <marker id="arry" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#8a6d1b"/>
+    </marker>
+  </defs>
+  <text x="590" y="32" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f4e79">Состояния доставки одной карточки</text>
+
+  <rect x="28" y="58" width="230" height="124" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+  <rect x="28" y="58" width="230" height="34" fill="#2d6a3e"/>
+  <text x="143" y="81" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">не_требуется</text>
+  <text x="42" y="114" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">L1 при создании</text>
+  <text x="42" y="136" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">Строки реестра нет</text>
+  <text x="42" y="158" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#444">Карточка остаётся на стенде</text>
+
+  <rect x="28" y="230" width="230" height="124" rx="4" fill="#f4f4f5" stroke="#4b5563" stroke-width="1.5"/>
+  <rect x="28" y="230" width="230" height="34" fill="#4b5563"/>
+  <text x="143" y="253" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">отказ</text>
+  <text x="42" y="286" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">L2–L4 при создании</text>
+  <text x="42" y="308" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">Отправка выключена</text>
+  <text x="42" y="330" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#444">Дальше состояние не меняется</text>
+
+  <rect x="390" y="58" width="270" height="148" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+  <rect x="390" y="58" width="270" height="34" fill="#1f4e79"/>
+  <text x="525" y="81" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">отправлено</text>
+  <text x="404" y="116" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">L2–L4, отправка включена</text>
+  <text x="404" y="138" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">Появляется строка реестра</text>
+  <text x="404" y="160" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">L2 дальше ждёт оператора</text>
+  <text x="404" y="182" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#444">Правило B смотрит только L3 и L4</text>
+
+  <rect x="390" y="292" width="270" height="112" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+  <rect x="390" y="292" width="270" height="34" fill="#8a6d1b"/>
+  <text x="525" y="315" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">повтор</text>
+  <text x="404" y="348" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">Правило B, уровень L3 или L4</text>
+  <text x="404" y="370" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">Прошло T1 = 5 минут</text>
+  <text x="404" y="392" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#444">Счётчик попыток увеличивается</text>
+
+  <rect x="900" y="58" width="252" height="148" rx="4" fill="#fdeee6" stroke="#8a3a1b" stroke-width="1.5"/>
+  <rect x="900" y="58" width="252" height="34" fill="#8a3a1b"/>
+  <text x="1026" y="81" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">эскалация</text>
+  <text x="914" y="116" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">Правило B, L3 или L4</text>
+  <text x="914" y="138" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">Прошло T2 = 15 минут</text>
+  <text x="914" y="160" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#444">Правило B здесь останавливается</text>
+  <text x="914" y="182" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#444">Оператор всё ещё может принять</text>
+
+  <rect x="390" y="478" width="762" height="96" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+  <rect x="390" y="478" width="762" height="34" fill="#2d6a3e"/>
+  <text x="771" y="501" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">принято</text>
+  <text x="404" y="536" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a">Оператор подтверждает приём из «отправлено», «повтор» или «эскалация»</text>
+  <text x="404" y="558" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#444">На стенде и в реестре состояние становится «принято». Правило B карточку больше не двигает.</text>
+
+  <path d="M 258 110 H 386" fill="none" stroke="#2d6a3e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrg)"/>
+  <text x="268" y="100" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#2d6a3e">с L1 вручную</text>
+
+  <line x1="525" y1="206" x2="525" y2="286" stroke="#1f4e79" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="534" y="248" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1f4e79">L3/L4, 5 минут</text>
+
+  <line x1="660" y1="110" x2="894" y2="110" stroke="#8a3a1b" stroke-width="1.8" marker-end="url(#arrb)"/>
+  <text x="700" y="100" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#8a3a1b">L3/L4, уже 15 минут</text>
+
+  <path d="M 660 348 H 840 V 140 H 896" fill="none" stroke="#8a6d1b" stroke-width="1.8" marker-end="url(#arry)"/>
+  <text x="848" y="250" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#8a6d1b">15 минут</text>
+
+  <path d="M 390 180 H 360 V 458 H 430 V 474" fill="none" stroke="#2d6a3e" stroke-width="1.6" marker-end="url(#arrg)"/>
+  <text x="288" y="280" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#2d6a3e">оператор</text>
+  <line x1="470" y1="404" x2="470" y2="472" stroke="#2d6a3e" stroke-width="1.6" marker-end="url(#arrg)"/>
+  <text x="478" y="448" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#2d6a3e">оператор</text>
+  <line x1="1026" y1="206" x2="1026" y2="472" stroke="#2d6a3e" stroke-width="1.6" marker-end="url(#arrg)"/>
+  <text x="1034" y="340" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#2d6a3e">оператор</text>
+
+  <text x="28" y="602" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#444">Учебное время для правила B передаётся заголовком X-Now. Проверку вызывает роль system или senior.</text>
+</svg>

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<title>Отчёт — прототип ИС учебных поручений</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+  :root {
+    --ink: #111;
+    --muted: #333;
+    --line: #b0b0b0;
+    --accent: #1a3655;
+    --soft: #f2f2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", "Liberation Serif", Times, serif;
+    font-size: 12pt;
+    line-height: 1.4;
+    color: var(--ink);
+    max-width: 175mm;
+    margin: 0 auto;
+  }
+  h1, h2, h3 {
+    font-family: "Times New Roman", "Liberation Serif", Times, serif;
+    color: var(--ink);
+    page-break-after: avoid;
+    font-weight: 700;
+  }
+  h1 {
+    font-size: 14pt;
+    margin: 18pt 0 10pt;
+    text-align: center;
+    text-transform: uppercase;
+    border: none;
+  }
+  h2 {
+    font-size: 13pt;
+    margin: 14pt 0 8pt;
+    text-align: left;
+  }
+  h3 {
+    font-size: 12pt;
+    margin: 12pt 0 6pt;
+    font-style: italic;
+    font-weight: 700;
+  }
+  p { margin: 0 0 8pt; text-align: justify; text-indent: 1.25cm; }
+  p.noindent { text-indent: 0; }
+  .cover {
+    min-height: 250mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    page-break-after: always;
+    padding: 10mm 0;
+  }
+  .cover .org {
+    font-size: 12pt;
+    line-height: 1.5;
+  }
+  .cover .doc-type {
+    margin-top: 40mm;
+    font-size: 14pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .cover .title {
+    margin-top: 14pt;
+    font-size: 16pt;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .cover .subtitle {
+    margin-top: 10pt;
+    font-size: 12pt;
+    font-style: italic;
+  }
+  .cover .meta {
+    margin-top: 28mm;
+    text-align: left;
+    margin-left: auto;
+    margin-right: auto;
+    width: 95mm;
+    font-size: 12pt;
+    line-height: 1.7;
+  }
+  .cover .bottom {
+    font-size: 12pt;
+  }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8pt 0 12pt;
+    font-size: 10pt;
+    text-indent: 0;
+  }
+  table.data th, table.data td {
+    border: 1px solid #000;
+    padding: 4pt 5pt;
+    vertical-align: top;
+    text-align: left;
+  }
+  table.data th {
+    background: #e8e8e8;
+    font-weight: 700;
+  }
+  code, .mono {
+    font-family: "Courier New", "Liberation Mono", monospace;
+    font-size: 10pt;
+  }
+  pre.box {
+    background: #f7f7f7;
+    border: 1px solid #777;
+    padding: 8pt;
+    font-family: "Courier New", monospace;
+    font-size: 9pt;
+    white-space: pre-wrap;
+    page-break-inside: avoid;
+    margin: 6pt 0 10pt;
+    text-indent: 0;
+  }
+  figure {
+    margin: 10pt 0 14pt;
+    page-break-inside: avoid;
+    text-align: center;
+    text-indent: 0;
+  }
+  figure img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #999;
+  }
+  figcaption {
+    margin-top: 6pt;
+    font-size: 11pt;
+    font-style: italic;
+    text-align: center;
+  }
+  ul, ol {
+    margin: 0 0 10pt 1.2cm;
+    padding: 0;
+    text-align: justify;
+  }
+  li { margin: 0 0 3pt; }
+  .pagebreak { page-break-before: always; }
+  .toc { margin: 8pt 0 12pt; text-indent: 0; }
+  .toc p { text-indent: 0; margin: 0 0 4pt; }
+  .note {
+    font-size: 11pt;
+    margin: 8pt 0;
+    text-indent: 0;
+  }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="org">
+    Дисциплина<br/>
+    «Архитектура и разработка информационных систем»
+  </div>
+  <div>
+    <div class="doc-type">Отчёт</div>
+    <div class="title">
+      Прототип взаимодействия информационной системы<br/>
+      «Учебные поручения»<br/>
+      на основе трёхуровневой архитектуры L3
+    </div>
+    <div class="subtitle">
+      Два комплекта REST API · FastAPI · Docker Compose · JSON-заглушка слоя данных
+    </div>
+    <div class="meta">
+      Выполнил: Лаврентий<br/>
+      Дата: 6 октября 2026 г.<br/>
+      Версия документа: 5.0
+    </div>
+  </div>
+  <div class="bottom">2026</div>
+</section>
+
+<h1>Содержание</h1>
+<div class="toc">
+  <p>1. Введение</p>
+  <p>2. Цель и задачи работы</p>
+  <p>3. Соответствие требованиям задания</p>
+  <p>4. Границы прототипа</p>
+  <p>5. Архитектура L3</p>
+  <p>6. Функциональная модель</p>
+  <p>7. Информационная модель</p>
+  <p>8. Роли и разграничение прав</p>
+  <p>9. Сценарии взаимодействия</p>
+  <p>10. Спецификация REST API</p>
+  <p>11. Развёртывание и проверка</p>
+  <p>12. Заключение</p>
+</div>
+
+<div class="pagebreak"></div>
+<h1>1. Введение</h1>
+<p>
+Настоящий отчёт описывает прототип взаимодействия компонентов информационной системы
+учебных поручений. Прототип выполнен в соответствии с заданием на демонстрацию
+трёх уровневой архитектуры L3 и двух комплектов REST API между уровнями бизнес-логики
+и данных. В качестве предметной области использованы учебные поручения
+(дисциплина, преподаватель, учебная группа, объём часов, семестр, статус).
+</p>
+<p>
+Предметная область согласована с ранее рассмотренной задачей по распределённым базам данных.
+В данной работе рассматривается не организация хранения в СУБД, а модель взаимодействия
+ролей и контракты программных интерфейсов между слоями системы.
+</p>
+
+<h1>2. Цель и задачи работы</h1>
+<p>
+Цель работы — реализовать проверяемый прототип взаимодействия ролей ИС учебных поручений
+и REST-контрактов между слоями бизнес-логики и данных до разработки полноценного
+пользовательского интерфейса и подключения промышленной СУБД.
+</p>
+<p class="noindent">Задачи:</p>
+<ol>
+  <li>составить перечень функций («кто что может») по учебным поручениям;</li>
+  <li>по функциям описать информационную модель (сущности, атрибуты, связи, статусы);</li>
+  <li>по той же модели реализовать два комплекта REST API (40 эндпоинтов: 20 + 20);</li>
+  <li>обеспечить вызовы слоя данных из бизнес-слоя по HTTP и контроль прав;</li>
+  <li>подготовить развёртывание в Docker Compose и сценарии проверки.</li>
+</ol>
+
+<h1>3. Соответствие требованиям задания</h1>
+<table class="data">
+  <tr><th>Требование</th><th>Реализация</th></tr>
+  <tr><td>Архитектура L3 (a→b→c)</td><td>§5; порты 8200 и 8300</td></tr>
+  <tr><td>Функции персонала (кто что может)</td><td>§6; 20 функций F1–F20</td></tr>
+  <tr><td>Информационная модель</td><td>§7; 5 сущностей, рис. 4</td></tr>
+  <tr><td>Два комплекта REST API, 40 эндпоинтов</td><td>§10: 20 на <span class="mono">/api/v1</span> и 20 на <span class="mono">/db/v1</span></td></tr>
+  <tr><td>Роли student, teacher, methodist, director, auditor</td><td>§8; заголовок <span class="mono">X-Role</span></td></tr>
+  <tr><td>Stub-данные без полноценной БД</td><td>§7; файл <span class="mono">store.json</span></td></tr>
+  <tr><td>Тестируемость API</td><td>OpenAPI UI <span class="mono">/docs</span>; скрипт <span class="mono">demo_curl.sh</span></td></tr>
+  <tr><td>Сценарии взаимодействия ролей</td><td>§9</td></tr>
+  <tr><td>Запрет записи для аудитора</td><td>§9.6, §9.8 (HTTP 403)</td></tr>
+</table>
+
+<h1>4. Границы прототипа</h1>
+<p>
+Прототип демонстрирует контракты взаимодействия слоёв. В объём работы намеренно
+не входят: графический пользовательский интерфейс; PostgreSQL и SQL; аутентификация
+по JWT или сессиям; брокеры сообщений; расширенная валидация учебной нагрузки;
+долговременный журнал аудита.
+</p>
+<p>
+Роль субъекта передаётся заголовком <span class="mono">X-Role</span>. Данный механизм
+является учебной заглушкой идентификации. В промышленной реализации источник роли
+заменяется на токен или сессию, а правила авторизации остаются на слое бизнес-логики.
+</p>
+
+<div class="pagebreak"></div>
+<h1>5. Архитектура L3</h1>
+<p>
+Логическая схема включает три уровня: внешний интерфейс (a), бизнес-логика (b),
+слой данных (c). В прототипе уровень a представлен клиентом OpenAPI UI либо curl;
+уровни b и c развёрнуты как отдельные контейнеры Docker Compose.
+</p>
+<table class="data">
+  <tr><th>Уровень</th><th>Назначение</th><th>Реализация</th></tr>
+  <tr><td>a</td><td>Внешний интерфейс</td><td>Не реализован; клиент — <span class="mono">/docs</span> или curl</td></tr>
+  <tr><td>b</td><td>Бизнес-логика</td><td>Контейнер <span class="mono">assignments-business</span>, порт 8200, префикс <span class="mono">/api/v1</span></td></tr>
+  <tr><td>c</td><td>Слой данных (stub)</td><td>Контейнер <span class="mono">assignments-db-stub</span>, порт 8300, префикс <span class="mono">/db/v1</span></td></tr>
+</table>
+<p>
+Адрес слоя данных задаётся переменной окружения
+<span class="mono">DB_BASE_URL=http://db-stub:8300</span>. Операции получения списков,
+справочников и изменения поручений на сервисе b выполняются посредством HTTP-вызовов
+к сервису c. На комплекте a→b — 20 методов, на комплекте b→c — 20 методов.
+</p>
+<figure>
+  <img src="assets/diagram_l3.jpg" alt="Архитектура L3"/>
+  <figcaption>Рисунок 1 — Архитектура L3 и два комплекта REST API</figcaption>
+</figure>
+<figure>
+  <img src="assets/diagram_dataflow.jpg" alt="Поток данных"/>
+  <figcaption>Рисунок 2 — Поток данных клиент → b → c → store.json</figcaption>
+</figure>
+
+<div class="pagebreak"></div>
+<h1>6. Функциональная модель</h1>
+<p>
+Исходная точка прототипа — не база данных и не перечень URL, а перечень функций:
+кто из участников системы учебных поручений что вправе выполнить. По функциям
+строится информационная модель (§7), по модели — два комплекта REST API (§10).
+Предметная область согласована с фрагментом лабораторных работ прошлого курса
+(предметы, преподаватели, группы, студенты); объектом учёта является учебное поручение.
+</p>
+<p>
+Функции сгруппированы в три блока. Первый — чтение учёта: справочники и карточки
+доступны всем пяти ролям. Второй — ведение поручения: методист готовит черновик
+и отправляет его директору; директор утверждает либо отклоняет. Третий —
+персональные выборки: преподаватель видит свои поручения, студент — поручения
+своей группы, аудитор — сводку без права записи.
+</p>
+<figure>
+  <img src="assets/diagram_functions.jpg" alt="Функции, модель и REST"/>
+  <figcaption>Рисунок 3 — Функции ролей, информационная модель и два комплекта REST API (40 эндпоинтов)</figcaption>
+</figure>
+
+<h2>6.1. Каталог функций F1–F20</h2>
+<p>
+Каждая функция слоя бизнес-логики имеет собственный эндпоинт комплекта a→b.
+Операции хранения тех же сущностей реализованы комплектом b→c (GET/POST/PATCH
+по пяти коллекциям, 20 методов). Итого на два API — 40 прикладных эндпоинтов.
+</p>
+<table class="data" style="font-size:9pt;">
+  <tr>
+    <th>Код</th><th>Функция</th><th>Кто</th><th>Сущность</th><th>REST a→b</th>
+  </tr>
+  <tr><td>F1</td><td>Просмотреть список предметов</td><td>все роли</td><td>subject</td><td>GET /api/v1/subjects</td></tr>
+  <tr><td>F2</td><td>Просмотреть предмет по идентификатору</td><td>все роли</td><td>subject</td><td>GET /api/v1/subjects/{id}</td></tr>
+  <tr><td>F3</td><td>Добавить предмет в справочник</td><td>methodist</td><td>subject</td><td>POST /api/v1/subjects</td></tr>
+  <tr><td>F4</td><td>Просмотреть список преподавателей</td><td>все роли</td><td>teacher</td><td>GET /api/v1/teachers</td></tr>
+  <tr><td>F5</td><td>Просмотреть преподавателя по идентификатору</td><td>все роли</td><td>teacher</td><td>GET /api/v1/teachers/{id}</td></tr>
+  <tr><td>F6</td><td>Добавить преподавателя в справочник</td><td>methodist</td><td>teacher</td><td>POST /api/v1/teachers</td></tr>
+  <tr><td>F7</td><td>Просмотреть список учебных групп</td><td>все роли</td><td>group</td><td>GET /api/v1/groups</td></tr>
+  <tr><td>F8</td><td>Просмотреть группу по идентификатору</td><td>все роли</td><td>group</td><td>GET /api/v1/groups/{id}</td></tr>
+  <tr><td>F9</td><td>Просмотреть список студентов</td><td>все роли</td><td>student</td><td>GET /api/v1/students</td></tr>
+  <tr><td>F10</td><td>Просмотреть студента по идентификатору</td><td>все роли</td><td>student</td><td>GET /api/v1/students/{id}</td></tr>
+  <tr><td>F11</td><td>Просмотреть список учебных поручений</td><td>все роли</td><td>assignment</td><td>GET /api/v1/assignments</td></tr>
+  <tr><td>F12</td><td>Просмотреть карточку поручения</td><td>все роли</td><td>assignment</td><td>GET /api/v1/assignments/{id}</td></tr>
+  <tr><td>F13</td><td>Создать черновик поручения</td><td>methodist</td><td>assignment</td><td>POST /api/v1/assignments</td></tr>
+  <tr><td>F14</td><td>Исправить черновик поручения</td><td>methodist</td><td>assignment</td><td>PATCH /api/v1/assignments/{id}</td></tr>
+  <tr><td>F15</td><td>Отправить поручение на утверждение</td><td>methodist</td><td>assignment</td><td>POST .../submit</td></tr>
+  <tr><td>F16</td><td>Утвердить поручение</td><td>director</td><td>assignment</td><td>POST .../approve</td></tr>
+  <tr><td>F17</td><td>Отклонить поручение</td><td>director</td><td>assignment</td><td>POST .../reject</td></tr>
+  <tr><td>F18</td><td>Просмотреть свои поручения</td><td>teacher</td><td>assignment</td><td>GET /api/v1/teachers/me/assignments</td></tr>
+  <tr><td>F19</td><td>Просмотреть поручения своей группы</td><td>student</td><td>assignment</td><td>GET /api/v1/students/me/assignments</td></tr>
+  <tr><td>F20</td><td>Получить аудиторскую сводку (без записи)</td><td>auditor</td><td>assignment</td><td>GET /api/v1/audit/assignments</td></tr>
+</table>
+<p>
+Функции записи F3, F6, F13–F17 для ролей student, teacher, auditor завершаются
+кодом HTTP 403. Аудитор дополнительно получает 403 на любой POST/PATCH.
+Недопустимый переход статуса (например, повторное утверждение) также даёт 403.
+</p>
+<p>
+На слое данных те же сущности обслуживаются операциями хранения: список, карточка,
+вставка и обновление для subject, teacher, group, student и assignment (20 методов
+префикса <span class="mono">/db/v1</span>). Слой c не проверяет роль: авторизация
+оставлена на слое b, как требует разделение L3.
+</p>
+
+<div class="pagebreak"></div>
+<h1>7. Информационная модель</h1>
+<p>
+Информационная модель построена под каталог функций §6. Центральная сущность —
+учебное поручение: связь дисциплины, преподавателя, учебной группы, объёма часов,
+семестра и статуса согласования. Справочники обеспечивают функции чтения и
+пополнения учёта; студент связан с группой, чтобы функция F19 возвращала поручения
+«своей» группы.
+</p>
+<figure>
+  <img src="assets/diagram_infomodel.jpg" alt="Информационная модель"/>
+  <figcaption>Рисунок 4 — Информационная модель: пять сущностей и связи 1:N</figcaption>
+</figure>
+<table class="data">
+  <tr><th>Сущность</th><th>Атрибуты</th><th>Назначение относительно функций</th></tr>
+  <tr><td>subject</td><td>id, title</td><td>F1–F3: справочник дисциплин</td></tr>
+  <tr><td>teacher</td><td>id, name</td><td>F4–F6, F18: кто ведёт поручение</td></tr>
+  <tr><td>group</td><td>id, code</td><td>F7–F8, F19: учебная группа</td></tr>
+  <tr><td>student</td><td>id, name, group</td><td>F9–F10, F19: принадлежность к группе</td></tr>
+  <tr><td>assignment</td><td>id, subject, teacher, group, hours, semester, status</td><td>F11–F20: объект учёта и согласования</td></tr>
+</table>
+<p>
+Связи: один предмет, один преподаватель и одна группа участвуют во многих поручениях
+(1:N). В одной группе много студентов (1:N). В прототипе ссылки хранятся строками
+(название дисциплины, ФИО, код группы), без числовых внешних ключей SQL: слой c —
+заглушка контракта данных.
+</p>
+<p>
+Статус поручения задаёт допустимые функции F14–F17. Правка (F14) и отправка (F15)
+разрешены только в статусе <span class="mono">черновик</span>. Утверждение (F16)
+и отклонение (F17) — только в статусе <span class="mono">на_утверждении</span>.
+</p>
+<table class="data">
+  <tr><th>Статус</th><th>Содержание</th><th>Следующая функция</th></tr>
+  <tr><td><span class="mono">черновик</span></td><td>Поручение подготовлено методистом</td><td>F14, F15</td></tr>
+  <tr><td><span class="mono">на_утверждении</span></td><td>Поручение направлено директору</td><td>F16 или F17</td></tr>
+  <tr><td><span class="mono">утверждено</span></td><td>Директор утвердил</td><td>только чтение (F11, F12, F18–F20)</td></tr>
+  <tr><td><span class="mono">отклонено</span></td><td>Директор отклонил</td><td>только чтение</td></tr>
+</table>
+<figure>
+  <img src="assets/diagram_status.jpg" alt="Жизненный цикл статуса"/>
+  <figcaption>Рисунок 5 — Жизненный цикл статуса учебного поручения</figcaption>
+</figure>
+<p>
+Физическое хранение в прототипе — файл
+<span class="mono">service_c_db/data/store.json</span>. Сервис b к файлу не обращается
+и вызывает только REST слоя c. Признак фактического вызова —
+<span class="mono">called_db: true</span>. Исходный объём: 6 предметов, 4 преподавателя,
+4 группы, 8 студентов, 13 поручений. POST и PATCH обновляют файл (каталог смонтирован
+в контейнер).
+</p>
+<pre class="box">{
+  "subjects": [{"id": 1, "title": "Базы данных"}],
+  "teachers": [{"id": 1, "name": "Иванов И.И."}],
+  "groups": [{"id": 1, "code": "ИВТ-101"}],
+  "students": [{"id": 1, "name": "Алексеев А.А.", "group": "ИВТ-101"}],
+  "assignments": [{
+    "id": 1,
+    "subject": "Базы данных",
+    "teacher": "Иванов И.И.",
+    "group": "ИВТ-101",
+    "hours": 36,
+    "semester": "2026-1",
+    "status": "утверждено"
+  }]
+}</pre>
+<p class="note">
+При подключении промышленной СУБД контракты префикса <span class="mono">/db/v1</span>
+сохраняются; меняется внутренняя реализация сервиса c. Фрагменты прошлой БД
+(оценки, посещаемость, направления) в данный прототип не входят.
+</p>
+
+<div class="pagebreak"></div>
+<h1>8. Роли и разграничение прав</h1>
+<p>
+В системе определены пять ролей. Идентификатор роли передаётся в заголовке
+<span class="mono">X-Role</span>. Проверка прав выполняется на слое b до обращения к слою c
+(за исключением случаев, когда для проверки текущего статуса требуется чтение записи).
+</p>
+<table class="data">
+  <tr><th>Роль</th><th>X-Role</th><th>Разрешено (функции)</th><th>Запрещено</th></tr>
+  <tr><td>Студент</td><td>student</td><td>F1–F2, F4–F5, F7–F12, F19</td><td>F3, F6, F13–F17 (запись)</td></tr>
+  <tr><td>Преподаватель</td><td>teacher</td><td>F1–F2, F4–F5, F7–F12, F18</td><td>создание и утверждение</td></tr>
+  <tr><td>Методист</td><td>methodist</td><td>F3, F6, F13–F15 (черновик, submit, справочники)</td><td>F16, F17 (утверждение / отклонение)</td></tr>
+  <tr><td>Директор</td><td>director</td><td>F16, F17; чтение справочников и поручений</td><td>создание черновиков</td></tr>
+  <tr><td>Аудитор</td><td>auditor</td><td>F20 и чтение справочников</td><td>любая запись (HTTP 403)</td></tr>
+</table>
+
+<h2>8.1. Матрица прав</h2>
+<table class="data">
+  <tr>
+    <th>Операция</th>
+    <th>student</th><th>teacher</th><th>methodist</th><th>director</th><th>auditor</th>
+  </tr>
+  <tr><td>Справочники (чтение, в т.ч. по id)</td><td>+</td><td>+</td><td>+</td><td>+</td><td>+</td></tr>
+  <tr><td>Добавление предмета / преподавателя</td><td>403</td><td>403</td><td>+</td><td>403</td><td>403</td></tr>
+  <tr><td>Список / карточка поручений</td><td>+</td><td>+</td><td>+</td><td>+</td><td>+</td></tr>
+  <tr><td>Создание / правка черновика</td><td>403</td><td>403</td><td>+</td><td>403</td><td>403</td></tr>
+  <tr><td>Отправка (submit)</td><td>403</td><td>403</td><td>+</td><td>403</td><td>403</td></tr>
+  <tr><td>Утверждение (approve)</td><td>403</td><td>403</td><td>403</td><td>+</td><td>403</td></tr>
+  <tr><td>Отклонение (reject)</td><td>403</td><td>403</td><td>403</td><td>+</td><td>403</td></tr>
+  <tr><td>GET teachers/me/…</td><td>403</td><td>+</td><td>403</td><td>403</td><td>403</td></tr>
+  <tr><td>GET students/me/…</td><td>+</td><td>403</td><td>403</td><td>403</td><td>403</td></tr>
+  <tr><td>GET audit/…</td><td>403</td><td>403</td><td>403</td><td>403</td><td>+</td></tr>
+</table>
+<figure>
+  <img src="assets/diagram_roles.jpg" alt="Взаимодействие ролей"/>
+  <figcaption>Рисунок 6 — Взаимодействие ролей вокруг учебного поручения</figcaption>
+</figure>
+
+<div class="pagebreak"></div>
+<h1>9. Сценарии взаимодействия</h1>
+<figure>
+  <img src="assets/diagram_seq_approve.jpg" alt="Последовательность утверждения"/>
+  <figcaption>Рисунок 7 — Последовательность создания и утверждения поручения</figcaption>
+</figure>
+
+<h2>9.1. Создание черновика (methodist)</h2>
+<p class="noindent">
+Запрос: <span class="mono">POST /api/v1/assignments</span>, заголовок
+<span class="mono">X-Role: methodist</span>. Сервис b передаёт данные в
+<span class="mono">POST /db/v1/assignments</span> со статусом <span class="mono">черновик</span>.
+Ожидаемый результат: HTTP 201, <span class="mono">called_db: true</span>.
+</p>
+<pre class="box">curl -s -X POST http://127.0.0.1:8200/api/v1/assignments \
+  -H "Content-Type: application/json" -H "X-Role: methodist" \
+  -d '{"subject":"Тестовая дисциплина","teacher":"Иванов И.И.","group":"ИВТ-101","hours":18}'</pre>
+
+<h2>9.2. Отправка и утверждение</h2>
+<p class="noindent">
+<span class="mono">POST /api/v1/assignments/{id}/submit</span> (methodist) устанавливает статус
+<span class="mono">на_утверждении</span>.
+<span class="mono">POST /api/v1/assignments/{id}/approve</span> (director) устанавливает статус
+<span class="mono">утверждено</span>. Изменения выполняются через PATCH на слое c.
+</p>
+<pre class="box">curl -s -X POST -H "X-Role: methodist" \
+  http://127.0.0.1:8200/api/v1/assignments/{id}/submit
+curl -s -X POST -H "X-Role: director" \
+  http://127.0.0.1:8200/api/v1/assignments/{id}/approve</pre>
+
+<h2>9.3. Отклонение поручения (director)</h2>
+<p class="noindent">
+После перевода в статус <span class="mono">на_утверждении</span> директор может отклонить
+поручение: <span class="mono">POST /api/v1/assignments/{id}/reject</span>. Результат — статус
+<span class="mono">отклонено</span>, HTTP 200, <span class="mono">called_db: true</span>.
+</p>
+<figure>
+  <img src="assets/diagram_seq_reject.jpg" alt="Отклонение и отказ 403"/>
+  <figcaption>Рисунок 8 — Отклонение поручения и отказ по правам (HTTP 403)</figcaption>
+</figure>
+<pre class="box">curl -s -X POST -H "X-Role: director" \
+  http://127.0.0.1:8200/api/v1/assignments/{id}/reject</pre>
+
+<h2>9.4. Чтение поручений преподавателем и студентом</h2>
+<pre class="box">curl -s -G -H "X-Role: teacher" \
+  --data-urlencode "teacher=Иванов И.И." \
+  http://127.0.0.1:8200/api/v1/teachers/me/assignments
+
+curl -s -G -H "X-Role: student" \
+  --data-urlencode "group=ИВТ-101" \
+  http://127.0.0.1:8200/api/v1/students/me/assignments</pre>
+
+<h2>9.5. Аудиторская выборка</h2>
+<p class="noindent">
+<span class="mono">GET /api/v1/audit/assignments</span> с ролью auditor возвращает список
+поручений и сводку по статусам (HTTP 200).
+</p>
+
+<div class="pagebreak"></div>
+<h2>9.6. Запрет записи для аудитора</h2>
+<p class="noindent">
+Запрос <span class="mono">POST /api/v1/assignments</span> с ролью auditor завершается
+кодом HTTP 403. Обращение к слою c не выполняется.
+</p>
+<pre class="box">curl -s -o /tmp/a.json -w "HTTP %{http_code}\n" -X POST \
+  http://127.0.0.1:8200/api/v1/assignments \
+  -H "Content-Type: application/json" -H "X-Role: auditor" \
+  -d '{"subject":"X","teacher":"Y","group":"Z","hours":1}'</pre>
+
+<h2>9.7. Просмотр справочников</h2>
+<p class="noindent">
+Сервис b предоставляет эндпоинты справочников с последующим вызовом соответствующих
+методов слоя c:
+<span class="mono">/api/v1/subjects</span>,
+<span class="mono">/api/v1/teachers</span>,
+<span class="mono">/api/v1/groups</span>,
+<span class="mono">/api/v1/students</span>
+(для студентов допускается фильтр <span class="mono">?group=</span>).
+</p>
+<pre class="box">curl -s -H "X-Role: methodist" http://127.0.0.1:8200/api/v1/subjects
+curl -s -H "X-Role: methodist" http://127.0.0.1:8200/api/v1/teachers
+curl -s -H "X-Role: director"  http://127.0.0.1:8200/api/v1/groups
+curl -s -H "X-Role: auditor"   http://127.0.0.1:8200/api/v1/students</pre>
+
+<h2>9.8. Отказы по правам и статусу (HTTP 403)</h2>
+<table class="data">
+  <tr><th>№</th><th>Действие</th><th>Основание отказа</th></tr>
+  <tr><td>1</td><td>auditor → создание</td><td>Запись аудитору запрещена</td></tr>
+  <tr><td>2</td><td>student → создание</td><td>Создание доступно только methodist</td></tr>
+  <tr><td>3</td><td>teacher → approve</td><td>Утверждение доступно только director</td></tr>
+  <tr><td>4</td><td>methodist → reject</td><td>Отклонение доступно только director</td></tr>
+  <tr><td>5</td><td>methodist → teachers/me</td><td>Эндпоинт предназначен для teacher</td></tr>
+  <tr><td>6</td><td>director → approve при статусе «утверждено»</td><td>Недопустимый переход статуса</td></tr>
+</table>
+<pre class="box">{
+  "detail": {
+    "ok": false,
+    "layer": "business",
+    "error": "Утверждать может только director"
+  }
+}</pre>
+
+<div class="pagebreak"></div>
+<h1>10. Спецификация REST API</h1>
+<p>
+Эндпоинты выведены из функций F1–F20 и информационной модели §7: каждая функция
+слоя b имеет метод комплекта a→b; каждая сущность модели имеет набор операций
+хранения на комплекте b→c. Суммарно <strong>40 прикладных эндпоинтов</strong>
+(20 + 20), без учёта служебных <span class="mono">/health</span> и
+<span class="mono">/docs</span>. Схема соответствия показана на рисунке 3.
+</p>
+<p>
+Ответы сервиса b содержат поля <span class="mono">ok</span>, <span class="mono">layer</span>,
+<span class="mono">data</span>; при обращении к c — также <span class="mono">called_db</span>
+и <span class="mono">role</span>. Ответы сервиса c содержат
+<span class="mono">layer: "database"</span>.
+Документация OpenAPI:
+<span class="mono">http://127.0.0.1:8200/docs</span> и
+<span class="mono">http://127.0.0.1:8300/docs</span>.
+</p>
+
+<h2>10.1. Комплект a→b (порт 8200) — 20 эндпоинтов</h2>
+<table class="data">
+  <tr><th>Метод</th><th>Путь</th><th>Роль</th><th>Назначение</th></tr>
+  <tr><td>GET</td><td>/api/v1/subjects</td><td>все</td><td>Список предметов</td></tr>
+  <tr><td>GET</td><td>/api/v1/subjects/{id}</td><td>все</td><td>Предмет по id</td></tr>
+  <tr><td>POST</td><td>/api/v1/subjects</td><td>methodist</td><td>Добавить предмет</td></tr>
+  <tr><td>GET</td><td>/api/v1/teachers</td><td>все</td><td>Список преподавателей</td></tr>
+  <tr><td>GET</td><td>/api/v1/teachers/{id}</td><td>все</td><td>Преподаватель по id</td></tr>
+  <tr><td>POST</td><td>/api/v1/teachers</td><td>methodist</td><td>Добавить преподавателя</td></tr>
+  <tr><td>GET</td><td>/api/v1/groups</td><td>все</td><td>Список групп</td></tr>
+  <tr><td>GET</td><td>/api/v1/groups/{id}</td><td>все</td><td>Группа по id</td></tr>
+  <tr><td>GET</td><td>/api/v1/students</td><td>все</td><td>Список студентов</td></tr>
+  <tr><td>GET</td><td>/api/v1/students/{id}</td><td>все</td><td>Студент по id</td></tr>
+  <tr><td>GET</td><td>/api/v1/assignments</td><td>все</td><td>Список поручений</td></tr>
+  <tr><td>GET</td><td>/api/v1/assignments/{id}</td><td>все</td><td>Карточка поручения</td></tr>
+  <tr><td>POST</td><td>/api/v1/assignments</td><td>methodist</td><td>Создание черновика</td></tr>
+  <tr><td>PATCH</td><td>/api/v1/assignments/{id}</td><td>methodist</td><td>Правка черновика</td></tr>
+  <tr><td>POST</td><td>/api/v1/assignments/{id}/submit</td><td>methodist</td><td>Отправка на утверждение</td></tr>
+  <tr><td>POST</td><td>/api/v1/assignments/{id}/approve</td><td>director</td><td>Утверждение</td></tr>
+  <tr><td>POST</td><td>/api/v1/assignments/{id}/reject</td><td>director</td><td>Отклонение</td></tr>
+  <tr><td>GET</td><td>/api/v1/teachers/me/assignments</td><td>teacher</td><td>Поручения преподавателя</td></tr>
+  <tr><td>GET</td><td>/api/v1/students/me/assignments</td><td>student</td><td>Поручения группы</td></tr>
+  <tr><td>GET</td><td>/api/v1/audit/assignments</td><td>auditor</td><td>Аудиторская сводка</td></tr>
+</table>
+
+<h2>10.2. Комплект b→c (порт 8300) — 20 эндпоинтов</h2>
+<table class="data">
+  <tr><th>Метод</th><th>Путь</th><th>Параметры</th><th>Назначение</th></tr>
+  <tr><td>GET</td><td>/db/v1/subjects</td><td>—</td><td>Список предметов</td></tr>
+  <tr><td>GET</td><td>/db/v1/subjects/{id}</td><td>—</td><td>Предмет по id</td></tr>
+  <tr><td>POST</td><td>/db/v1/subjects</td><td>тело JSON</td><td>Добавить предмет</td></tr>
+  <tr><td>PATCH</td><td>/db/v1/subjects/{id}</td><td>тело JSON</td><td>Изменить предмет</td></tr>
+  <tr><td>GET</td><td>/db/v1/teachers</td><td>—</td><td>Список преподавателей</td></tr>
+  <tr><td>GET</td><td>/db/v1/teachers/{id}</td><td>—</td><td>Преподаватель по id</td></tr>
+  <tr><td>POST</td><td>/db/v1/teachers</td><td>тело JSON</td><td>Добавить преподавателя</td></tr>
+  <tr><td>PATCH</td><td>/db/v1/teachers/{id}</td><td>тело JSON</td><td>Изменить преподавателя</td></tr>
+  <tr><td>GET</td><td>/db/v1/groups</td><td>—</td><td>Список групп</td></tr>
+  <tr><td>GET</td><td>/db/v1/groups/{id}</td><td>—</td><td>Группа по id</td></tr>
+  <tr><td>POST</td><td>/db/v1/groups</td><td>тело JSON</td><td>Добавить группу</td></tr>
+  <tr><td>PATCH</td><td>/db/v1/groups/{id}</td><td>тело JSON</td><td>Изменить группу</td></tr>
+  <tr><td>GET</td><td>/db/v1/students</td><td>group</td><td>Список студентов</td></tr>
+  <tr><td>GET</td><td>/db/v1/students/{id}</td><td>—</td><td>Студент по id</td></tr>
+  <tr><td>POST</td><td>/db/v1/students</td><td>тело JSON</td><td>Добавить студента</td></tr>
+  <tr><td>PATCH</td><td>/db/v1/students/{id}</td><td>тело JSON</td><td>Изменить студента</td></tr>
+  <tr><td>GET</td><td>/db/v1/assignments</td><td>status, teacher, group</td><td>Выборка поручений</td></tr>
+  <tr><td>GET</td><td>/db/v1/assignments/{id}</td><td>—</td><td>Одна запись</td></tr>
+  <tr><td>POST</td><td>/db/v1/assignments</td><td>тело JSON</td><td>Вставка записи</td></tr>
+  <tr><td>PATCH</td><td>/db/v1/assignments/{id}</td><td>тело JSON</td><td>Обновление записи</td></tr>
+</table>
+<pre class="box">{
+  "ok": true,
+  "layer": "business",
+  "called_db": true,
+  "role": "methodist",
+  "data": {
+    "id": 101,
+    "status": "черновик",
+    "subject": "Базы данных",
+    "teacher": "Иванов И.И.",
+    "group": "ИВТ-101",
+    "hours": 36,
+    "semester": "2026-1"
+  }
+}</pre>
+
+<div class="pagebreak"></div>
+<h1>11. Развёртывание и проверка</h1>
+<p class="noindent">Запуск:</p>
+<pre class="box">cd "Выполнение задания на 2 дня"
+docker compose up -d --build
+bash scripts/demo_curl.sh</pre>
+<p>
+Скрипт проверки выполняет: опрос справочников; создание поручения; submit и approve;
+создание второго поручения с последующим reject; чтение выборок преподавателя и студента;
+аудиторскую сводку; набор запросов с ожидаемым кодом HTTP 403. Успешное завершение —
+код выхода 0, контейнеры <span class="mono">assignments-business</span> и
+<span class="mono">assignments-db-stub</span> в состоянии healthy.
+</p>
+<p class="noindent">Состав программного комплекта:</p>
+<table class="data">
+  <tr><th>Компонент</th><th>Назначение</th></tr>
+  <tr><td><span class="mono">service_b_business/</span></td><td>Сервис бизнес-логики</td></tr>
+  <tr><td><span class="mono">service_c_db/</span></td><td>Сервис-заглушка слоя данных</td></tr>
+  <tr><td><span class="mono">service_c_db/data/store.json</span></td><td>Исходные данные</td></tr>
+  <tr><td><span class="mono">docker-compose.yml</span></td><td>Сборка и запуск контейнеров</td></tr>
+  <tr><td><span class="mono">scripts/demo_curl.sh</span></td><td>Автоматическая проверка сценариев</td></tr>
+  <tr><td><span class="mono">ТЗ_и_план.md</span></td><td>Техническое задание прототипа</td></tr>
+</table>
+
+<h1>12. Заключение</h1>
+<p>
+В рамках работы подготовлен прототип взаимодействия ИС учебных поручений на основе
+архитектуры L3. Зафиксирован перечень функций F1–F20 («кто что может» относительно
+учебных поручений), по ним построена информационная модель из пяти сущностей
+и реализованы два комплекта REST API (40 прикладных эндпоинтов). Обеспечены
+разграничение прав по ролям, жизненный цикл статуса поручения и обработка
+недопустимых операций кодом HTTP 403. Данные размещены в JSON-заглушке слоя c;
+сервис бизнес-логики обращается к ним исключительно через REST. Полученные контракты
+API допускают последующую замену интерфейса и реализации хранения без изменения
+показанной модели взаимодействия.
+</p>
+<p class="note" style="margin-top:16pt; color:#444;">
+Документ версии 5.0. Приложения: исходные тексты сервисов, диаграммы в каталоге
+<span class="mono">report/assets/</span>, сценарий <span class="mono">scripts/demo_curl.sh</span>.
+</p>
+
+</body>
+</html>

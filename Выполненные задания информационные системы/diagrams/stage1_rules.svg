@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="420" viewBox="0 0 1180 420">
+  <rect width="1180" height="420" fill="#ffffff"/>
+  <text x="590" y="32" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f4e79">Правила A, B и C в реализованном контуре</text>
+  <rect x="30" y="60" width="360" height="320" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+  <rect x="30" y="60" width="360" height="40" fill="#2d6a3e"/>
+  <text x="210" y="86" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">A. Уровень по типу</text>
+  <text x="48" y="130" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">Срабатывает при создании карточки.</text>
+  <text x="48" y="158" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">remark → L1</text>
+  <text x="48" y="180" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">minor_repeat → L2</text>
+  <text x="48" y="202" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">outage → L3</text>
+  <text x="48" y="224" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">multi_down → L4</text>
+  <text x="48" y="258" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">Источник уровня: правило_A.</text>
+  <text x="48" y="286" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">Дежурный или старший может</text>
+  <text x="48" y="308" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">сменить уровень. Правка пишется</text>
+  <text x="48" y="330" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">в историю с источником «вручную».</text>
+  <text x="48" y="358" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#444">Закрывает разнобой уровней.</text>
+  <rect x="410" y="60" width="360" height="320" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+  <rect x="410" y="60" width="360" height="40" fill="#1f4e79"/>
+  <text x="590" y="86" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">B. Молчание реестра</text>
+  <text x="428" y="130" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">Только карточки L3 и L4,</text>
+  <text x="428" y="152" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">у которых нет подтверждения.</text>
+  <text x="428" y="186" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">T1 = 5 минут → «повтор»</text>
+  <text x="428" y="208" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">T2 = 15 минут → «эскалация»</text>
+  <text x="428" y="242" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">Проверку вызывает роль system</text>
+  <text x="428" y="264" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">или senior. Учебные часы</text>
+  <text x="428" y="286" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">передаются заголовком X-Now,</text>
+  <text x="428" y="308" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">чтобы не ждать на показе.</text>
+  <text x="428" y="342" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#444">Подтверждение оператора</text>
+  <text x="428" y="362" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#444">останавливает это правило.</text>
+  <rect x="790" y="60" width="360" height="320" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+  <rect x="790" y="60" width="360" height="40" fill="#8a6d1b"/>
+  <text x="970" y="86" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">C. Накопление сервиса</text>
+  <text x="808" y="130" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">Считаются открытые карточки</text>
+  <text x="808" y="152" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">одного service_id за 60 минут.</text>
+  <text x="808" y="186" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">Порог N = 3.</text>
+  <text x="808" y="214" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">Карточка, которая превысила</text>
+  <text x="808" y="236" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">порог, поднимается до L3,</text>
+  <text x="808" y="258" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">если была ниже.</text>
+  <text x="808" y="292" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">Ставится пометка накопления</text>
+  <text x="808" y="314" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a1a1a">и карточка уходит в реестр.</text>
+  <text x="808" y="348" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#444">Разные сервисы считаются</text>
+  <text x="808" y="368" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#444">отдельными сериями.</text>
+</svg>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="370" viewBox="0 0 1120 370">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#8b1a1a"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="370" fill="#ffffff"/>
+  <text x="560" y="28" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f4e79">Трёхуровневая архитектура L3 и два комплекта REST</text>
+<rect x="40" y="70" width="220" height="110" rx="4" fill="#f7f7f7" stroke="#666" stroke-width="1.5"/>
+<text x="150.0" y="92" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f4e79">a — интерфейс</text>
+<text x="150.0" y="114" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">клиент: OpenAPI /docs</text>
+<text x="150.0" y="130" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">или curl</text>
+<text x="150.0" y="146" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">UI не реализован</text>
+<rect x="420" y="70" width="260" height="110" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="550.0" y="92" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f4e79">b — бизнес-логика</text>
+<text x="550.0" y="114" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">контейнер assignments-business</text>
+<text x="550.0" y="130" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">порт 8200 · /api/v1</text>
+<text x="550.0" y="146" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">проверка X-Role</text>
+<rect x="820" y="70" width="260" height="110" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+<text x="950.0" y="92" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f4e79">c — слой данных</text>
+<text x="950.0" y="114" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">контейнер assignments-db-stub</text>
+<text x="950.0" y="130" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">порт 8300 · /db/v1</text>
+<text x="950.0" y="146" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">store.json (stub БД)</text>
+<line x1="260" y1="125" x2="420" y2="125" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="340.0" y="117.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="400" fill="#1a1a1a">REST a→b</text>
+<line x1="680" y1="125" x2="820" y2="125" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="750.0" y="117.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="400" fill="#1a1a1a">REST b→c</text>
+<rect x="420" y="230" width="260" height="70" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="550.0" y="252" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f4e79">Комплект 1</text>
+<text x="550.0" y="274" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">/api/v1/* · 20 эндпоинтов</text>
+<rect x="820" y="230" width="260" height="70" rx="4" fill="#eef6ee" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="950.0" y="252" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f4e79">Комплект 2</text>
+<text x="950.0" y="274" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">/db/v1/* · 20 эндпоинтов</text>
+<text x="560" y="340" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#1a1a1a">Вызовы списка, справочников и записи на b выполняются через HTTP-запросы к c</text>
+</svg>

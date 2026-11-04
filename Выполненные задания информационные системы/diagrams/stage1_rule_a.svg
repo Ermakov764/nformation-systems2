@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="810" viewBox="0 0 1180 810">
+  <rect width="1180" height="810" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <text x="590" y="34" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f4e79">Правило A. Уровень берётся из типа</text>
+<rect x="230" y="58" width="720" height="118" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+<rect x="230" y="58" width="720" height="32" fill="#2d6a3e"/>
+<text x="590.0" y="80" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">НАЧАЛО. Создание карточки</text>
+<text x="246" y="112" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Дежурный или старший смены вызывает POST /api/v1/incidents</text>
+<text x="246" y="134" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">В запросе код сервиса, код типа, описание и автор</text>
+<text x="246" y="156" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Отдельной кнопки «запустить правило A» нет</text>
+<line x1="590" y1="176" x2="590" y2="206" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="230" y="206" width="720" height="100" rx="4" fill="#f4f4f5" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="230" y="206" width="720" height="32" fill="#4b5563"/>
+<text x="590.0" y="228" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Чтение. В базу ничего не пишется</text>
+<text x="246" y="260" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Бизнес-логика читает stand_service и stand_incident_type</text>
+<text x="246" y="282" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Из типа берётся default_level. Справочники не меняются</text>
+<line x1="590" y1="306" x2="590" y2="336" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="230" y="336" width="720" height="146" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<rect x="230" y="336" width="720" height="32" fill="#1f4e79"/>
+<text x="590.0" y="358" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Запись правила A</text>
+<text x="246" y="390" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Новая строка stand_incident: уровень типа, level_source = правило_A, статус новый</text>
+<text x="246" y="412" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Новая строка stand_level_history: старого уровня нет, источник правило_A</text>
+<text x="246" y="434" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Старые карточки не меняются</text>
+<text x="246" y="456" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Ничего не удаляется</text>
+<line x1="590" y1="482" x2="590" y2="512" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="230" y="512" width="720" height="118" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="230" y="512" width="720" height="32" fill="#8a6d1b"/>
+<text x="590.0" y="534" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">ЖУРНАЛ. stand_action_log</text>
+<text x="246" y="566" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">action = создание</text>
+<text x="246" y="588" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">detail = уровень, тип и сервис из запроса</text>
+<text x="246" y="610" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">actor = автор карточки, role = duty или senior</text>
+<line x1="590" y1="630" x2="590" y2="660" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="230" y="660" width="720" height="118" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+<rect x="230" y="660" width="720" height="32" fill="#2d6a3e"/>
+<text x="590.0" y="682" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">ВЫВОД ПРАВИЛА A</text>
+<text x="246" y="714" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Карточка открыта, уровень уже записан из типа</text>
+<text x="246" y="736" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Дальше в этом же запросе считается правило C</text>
+<text x="246" y="758" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Потом выбирается маршрут и пишется строка «доставка»</text>
+</svg>

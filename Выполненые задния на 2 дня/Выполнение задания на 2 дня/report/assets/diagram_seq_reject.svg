@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="350" viewBox="0 0 900 350">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#8b1a1a"/>
+    </marker>
+  </defs>
+  <rect width="900" height="350" fill="#ffffff"/>
+  <text x="520" y="24" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f4e79">Отклонение поручения и отказ по правам (HTTP 403)</text>
+<text x="140" y="55" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a">Клиент</text>
+<line x1="140" y1="65" x2="140" y2="330" stroke="#bbb" stroke-width="1"/>
+<text x="420" y="55" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a">b :8200</text>
+<line x1="420" y1="65" x2="420" y2="330" stroke="#bbb" stroke-width="1"/>
+<text x="700" y="55" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a">c :8300</text>
+<line x1="700" y1="65" x2="700" y2="330" stroke="#bbb" stroke-width="1"/>
+<line x1="140" y1="100" x2="420" y2="100" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="280.0" y="94" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="400" fill="#1a1a1a">1. POST .../reject (director), статус на_утверждении</text>
+<line x1="420" y1="140" x2="700" y2="140" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="560.0" y="134" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="400" fill="#1a1a1a">2. PATCH status=отклонено</text>
+<line x1="420" y1="180" x2="140" y2="180" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="280.0" y="174" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="400" fill="#1a1a1a">3. 200, status=отклонено</text>
+<line x1="140" y1="230" x2="420" y2="230" stroke="#8b1a1a" stroke-width="1.4" marker-end="url(#arrowRed)"/>
+<text x="280.0" y="224" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="400" fill="#8b1a1a">4. POST create (auditor / student / teacher)</text>
+<line x1="420" y1="270" x2="140" y2="270" stroke="#8b1a1a" stroke-width="1.4" marker-end="url(#arrowRed)"/>
+<text x="280.0" y="264" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="400" fill="#8b1a1a">5. HTTP 403 — слой c не вызывается</text>
+<text x="420" y="310" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#444">Права и допустимость перехода статуса проверяются в слое b</text>
+</svg>

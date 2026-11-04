@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="840" viewBox="0 0 1180 840">
+  <rect width="1180" height="840" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <text x="590" y="34" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f4e79">Правило B. Повтор и эскалация по учебному времени</text>
+<rect x="180" y="52" width="820" height="124" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<rect x="180" y="52" width="820" height="32" fill="#1f4e79"/>
+<text x="590.0" y="74" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">НАЧАЛО. Вызов проверки</text>
+<text x="196" y="106" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">POST /api/v1/rules/evaluate</text>
+<text x="196" y="128" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Роль system или senior. Дежурный, оператор и аудитор получают 403</text>
+<text x="196" y="150" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Отказ 403 пишется в журнал доступа, не в журнал действий. Время — заголовок X-Now</text>
+<text x="196" y="172" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Само по таймеру правило не запускается</text>
+<line x1="590" y1="176" x2="590" y2="206" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="180" y="206" width="820" height="124" rx="4" fill="#f4f4f5" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="180" y="206" width="820" height="32" fill="#4b5563"/>
+<text x="590.0" y="228" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Отбор. Карточки пока не меняются</text>
+<text x="196" y="260" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Читаются пороги: T1 = 5 минут, T2 = 15 минут</text>
+<text x="196" y="282" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Берётся только L3 или L4 со состоянием отправлено или повтор</text>
+<text x="196" y="304" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Нужно время отправки. L1, L2, принято, эскалация, отказ и не_требуется пропускаются</text>
+<line x1="196" y1="330" x2="196" y2="370" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="590" y1="330" x2="590" y2="370" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="984" y1="330" x2="984" y2="370" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="196" y1="340" x2="984" y2="340" stroke="#1a1a1a" stroke-width="1.6"/>
+<rect x="28" y="370" width="340" height="168" rx="4" fill="#f7f7f7" stroke="#666" stroke-width="1.5"/>
+<rect x="28" y="370" width="340" height="32" fill="#4b5563"/>
+<text x="198.0" y="392" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Рано. Записи нет</text>
+<text x="44" y="424" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Прошло меньше 5 минут</text>
+<text x="44" y="446" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">stand_delivery не меняется</text>
+<text x="44" y="468" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">Журнал по этой карточке</text>
+<text x="44" y="490" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">не пишется</text>
+<text x="44" y="512" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Ничего не удаляется</text>
+<rect x="400" y="370" width="380" height="190" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="400" y="370" width="380" height="32" fill="#8a6d1b"/>
+<text x="590.0" y="392" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Прошло 5 минут</text>
+<text x="416" y="424" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Состояние ещё отправлено</text>
+<text x="416" y="446" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">и ещё не прошло 15 минут</text>
+<text x="416" y="468" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">PATCH: состояние повтор</text>
+<text x="416" y="490" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">attempt_count увеличивается на 1</text>
+<text x="416" y="512" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Уровень и реестр не меняются</text>
+<text x="416" y="534" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">Журнал: правило_B,</text>
+<text x="416" y="556" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">detail = доставка повтор</text>
+<rect x="812" y="370" width="340" height="190" rx="4" fill="#fdeee6" stroke="#8a3a1b" stroke-width="1.5"/>
+<rect x="812" y="370" width="340" height="32" fill="#8a3a1b"/>
+<text x="982.0" y="392" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Прошло 15 минут</text>
+<text x="828" y="424" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Из отправлено или из повтор</text>
+<text x="828" y="446" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">PATCH: состояние эскалация</text>
+<text x="828" y="468" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Уровень карточки не меняется</text>
+<text x="828" y="490" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">registry_card не меняется</text>
+<text x="828" y="512" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">История уровня не пишется</text>
+<text x="828" y="534" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">Журнал: правило_B,</text>
+<text x="828" y="556" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">detail = доставка эскалация</text>
+<rect x="180" y="590" width="820" height="100" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="180" y="590" width="820" height="32" fill="#8a6d1b"/>
+<text x="590.0" y="612" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Если не изменилась ни одна карточка</text>
+<text x="196" y="644" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">В журнал всё равно добавляется одна строка</text>
+<text x="196" y="666" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">action = правило_B, detail = проверка без изменений, номер карточки пустой</text>
+<rect x="180" y="714" width="820" height="96" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<rect x="180" y="714" width="820" height="32" fill="#1f4e79"/>
+<text x="590.0" y="736" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">ВЫВОД ПРАВИЛА B</text>
+<text x="196" y="768" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Меняется только состояние доставки подходящих карточек L3 и L4</text>
+<text x="196" y="790" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Ничего не удаляется. Приём оператора — отдельный шаг, не это правило</text>
+</svg>

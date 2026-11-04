@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="430" viewBox="0 0 1180 430">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <rect width="1180" height="430" fill="#ffffff"/>
+  <text x="590" y="32" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f4e79">Этап 1. Архитектура L3: Swagger, два API и PostgreSQL</text>
+  <rect x="30" y="70" width="210" height="150" rx="4" fill="#f7f7f7" stroke="#666" stroke-width="1.5"/>
+  <text x="135" y="100" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f4e79">a — клиент</text>
+  <text x="135" y="126" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">Swagger /docs</text>
+  <text x="135" y="148" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">заголовок X-Role</text>
+  <text x="135" y="170" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">экран не делался</text>
+  <text x="135" y="192" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">порт не нужен</text>
+  <rect x="330" y="70" width="250" height="150" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+  <text x="455" y="100" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f4e79">b — бизнес-логика</text>
+  <text x="455" y="126" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">контейнер stend-business</text>
+  <text x="455" y="148" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">порт 8200 · /api/v1</text>
+  <text x="455" y="170" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">роли и правила A, B, C</text>
+  <text x="455" y="192" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">к базе сам не ходит</text>
+  <rect x="670" y="70" width="230" height="150" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+  <text x="785" y="100" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f4e79">c — слой данных</text>
+  <text x="785" y="126" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">контейнер stend-db-api</text>
+  <text x="785" y="148" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">порт 8300 · /db/v1</text>
+  <text x="785" y="170" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">только чтение и запись</text>
+  <text x="785" y="192" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">роли не проверяет</text>
+  <rect x="980" y="70" width="170" height="150" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+  <text x="1065" y="100" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f4e79">PostgreSQL</text>
+  <text x="1065" y="126" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">stend-postgres</text>
+  <text x="1065" y="148" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">версия 16</text>
+  <text x="1065" y="170" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">база stend_reestr</text>
+  <text x="1065" y="192" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">хост :5433</text>
+  <line x1="240" y1="145" x2="330" y2="145" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="285" y="136" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#1a1a1a">a→b</text>
+  <line x1="580" y1="145" x2="670" y2="145" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="625" y="136" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#1a1a1a">b→c</text>
+  <line x1="900" y1="145" x2="980" y2="145" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="940" y="136" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#1a1a1a">SQL</text>
+  <rect x="30" y="260" width="1120" height="70" rx="4" fill="#f7f7f7" stroke="#666" stroke-width="1.2"/>
+  <text x="590" y="290" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f4e79">Один запуск: docker compose up -d --build</text>
+  <text x="590" y="312" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">Три контейнера. Сервисы API работают не от суперпользователя. В ответе b есть called_db: true</text>
+  <text x="590" y="380" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">Снаружи PostgreSQL опубликован на порту 5433: порт 5432 на машине уже был занят. Внутри сети Docker слой данных ходит на 5432.</text>
+  <text x="590" y="404" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a">Пользователь базы stend, имя базы stend_reestr. Схема создаётся при старте слоя данных из SQL-файлов.</text>
+</svg>

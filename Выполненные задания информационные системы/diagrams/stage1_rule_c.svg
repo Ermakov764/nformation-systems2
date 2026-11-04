@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="850" viewBox="0 0 1180 850">
+  <rect width="1180" height="850" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <text x="590" y="34" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f4e79">Правило C. Накопление по одному сервису</text>
+<rect x="230" y="54" width="720" height="100" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="230" y="54" width="720" height="32" fill="#8a6d1b"/>
+<text x="590.0" y="76" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">НАЧАЛО. Сразу после правила A</text>
+<text x="246" y="108" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Та же операция создания. Карточка уже лежит в stand_incident</text>
+<text x="246" y="130" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Отдельного вызова правила C нет</text>
+<line x1="590" y1="154" x2="590" y2="184" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="230" y="184" width="720" height="124" rx="4" fill="#f4f4f5" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="230" y="184" width="720" height="32" fill="#4b5563"/>
+<text x="590.0" y="206" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Подсчёт. Строки не меняются</text>
+<text x="246" y="238" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Читаются stand_rule_params и открытые карточки</text>
+<text x="246" y="260" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Тот же service_id, статус новый или в_работе, окно T = 60 минут</text>
+<text x="246" y="282" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Порог N = 3. Новая карточка уже входит в счёт</text>
+<line x1="400" y1="308" x2="400" y2="348" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="780" y1="308" x2="780" y2="348" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="400" y1="318" x2="780" y2="318" stroke="#1a1a1a" stroke-width="1.6"/>
+<rect x="36" y="348" width="520" height="150" rx="4" fill="#f7f7f7" stroke="#666" stroke-width="1.5"/>
+<rect x="36" y="348" width="520" height="32" fill="#4b5563"/>
+<text x="296.0" y="370" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Порог не взят</text>
+<text x="52" y="402" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Открытых карточек меньше трёх</text>
+<text x="52" y="424" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">stand_incident не меняется</text>
+<text x="52" y="446" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">История уровня не дополняется</text>
+<text x="52" y="468" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">Журнал: строки «правило_C» нет</text>
+<text x="52" y="490" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Удалений нет</text>
+<rect x="620" y="348" width="530" height="196" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="620" y="348" width="530" height="32" fill="#8a6d1b"/>
+<text x="885.0" y="370" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Порог взят. Меняется только новая карточка</text>
+<text x="636" y="402" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">PATCH stand_incident: accumulation_flag = да</text>
+<text x="636" y="424" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">accumulation_note = номера карточек серии</text>
+<text x="636" y="446" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Если уровень был L1 или L2: становится L3</text>
+<text x="636" y="468" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">level_source = правило_C и новая строка истории</text>
+<text x="636" y="490" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Если уже L3 или L4 — уровень не трогают</text>
+<text x="636" y="512" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Старые карточки серии не меняются</text>
+<line x1="885" y1="544" x2="885" y2="574" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="620" y="574" width="530" height="118" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="620" y="574" width="530" height="32" fill="#8a6d1b"/>
+<text x="885.0" y="596" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">ЖУРНАЛ. Только если порог взят</text>
+<text x="636" y="628" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">action = правило_C</text>
+<text x="636" y="650" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">detail = текст пометки накопления</text>
+<text x="636" y="672" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">actor = система</text>
+<rect x="36" y="530" width="520" height="96" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+<rect x="36" y="530" width="520" height="32" fill="#2d6a3e"/>
+<text x="296.0" y="552" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">ВЫВОД, если порог не взят</text>
+<text x="52" y="584" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Уровень остаётся тем, что поставило правило A</text>
+<text x="52" y="606" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Дальше выбирается маршрут по этому уровню</text>
+<rect x="36" y="720" width="1114" height="96" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+<rect x="36" y="720" width="1114" height="32" fill="#2d6a3e"/>
+<text x="593.0" y="742" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">ВЫВОД ПРАВИЛА C</text>
+<text x="52" y="774" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Ничего не удаляется. Старые карточки не переписываются</text>
+<text x="52" y="796" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">После вывода выбирается маршрут и в журнал пишется action = доставка</text>
+</svg>

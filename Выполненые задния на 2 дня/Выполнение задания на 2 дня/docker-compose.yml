@@ -1,0 +1,24 @@
+services:
+  db-stub:
+    build: ./service_c_db
+    container_name: assignments-db-stub
+    ports:
+      - "8300:8300"
+    volumes:
+      - ./service_c_db/data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8300/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  business:
+    build: ./service_b_business
+    container_name: assignments-business
+    ports:
+      - "8200:8200"
+    environment:
+      DB_BASE_URL: http://db-stub:8300
+    depends_on:
+      db-stub:
+        condition: service_healthy

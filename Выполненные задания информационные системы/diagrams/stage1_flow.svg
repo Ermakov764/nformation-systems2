@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="690" viewBox="0 0 1180 690">
+  <rect width="1180" height="690" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <text x="590" y="34" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f4e79">Как создаётся инцидент и где пишется журнал</text>
+<rect x="24" y="52" width="210" height="118" rx="4" fill="#f7f7f7" stroke="#666" stroke-width="1.5"/>
+<rect x="24" y="52" width="210" height="32" fill="#4b5563"/>
+<text x="129.0" y="74" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">1. Начало</text>
+<text x="40" y="106" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Создание карточки</text>
+<text x="40" y="128" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Дежурный или старший</text>
+<text x="40" y="150" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">POST /api/v1/incidents</text>
+<rect x="258" y="52" width="210" height="118" rx="4" fill="#f4f4f5" stroke="#4b5563" stroke-width="1.5"/>
+<rect x="258" y="52" width="210" height="32" fill="#4b5563"/>
+<text x="363.0" y="74" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">2. Права</text>
+<text x="274" y="106" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Чужая роль — HTTP 403</text>
+<text x="274" y="128" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Карточка не создаётся</text>
+<text x="274" y="150" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1a1a1a" font-weight="700">403 пишется в журнал доступа</text>
+<rect x="492" y="52" width="220" height="118" rx="4" fill="#eef6ee" stroke="#2d6a3e" stroke-width="1.5"/>
+<rect x="492" y="52" width="220" height="32" fill="#2d6a3e"/>
+<text x="602.0" y="74" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">3. Правило A</text>
+<text x="508" y="106" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Уровень из типа</text>
+<text x="508" y="128" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Новая строка карточки</text>
+<text x="508" y="150" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Строка истории уровня</text>
+<rect x="736" y="52" width="210" height="118" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="736" y="52" width="210" height="32" fill="#8a6d1b"/>
+<text x="841.0" y="74" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">4. Правило C</text>
+<text x="752" y="106" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Счёт открытых карточек</text>
+<text x="752" y="128" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">того же сервиса за 60 мин</text>
+<text x="752" y="150" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Порог N = 3</text>
+<rect x="970" y="52" width="186" height="118" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<rect x="970" y="52" width="186" height="32" fill="#1f4e79"/>
+<text x="1063.0" y="74" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">5. Маршрут</text>
+<text x="986" y="106" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">L1 — стенд</text>
+<text x="986" y="128" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">L2–L4 — реестр</text>
+<text x="986" y="150" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">или отказ</text>
+<line x1="234" y1="110" x2="258" y2="110" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="468" y1="110" x2="492" y2="110" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="712" y1="110" x2="736" y2="110" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="946" y1="110" x2="970" y2="110" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="492" y="196" width="220" height="96" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="492" y="196" width="220" height="32" fill="#8a6d1b"/>
+<text x="602.0" y="218" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Журнал после A</text>
+<text x="508" y="250" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">action = создание</text>
+<text x="508" y="272" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">уровень, тип, сервис</text>
+<text x="508" y="294" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">actor = автор карточки</text>
+<rect x="736" y="196" width="210" height="96" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="736" y="196" width="210" height="32" fill="#8a6d1b"/>
+<text x="841.0" y="218" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Журнал после C</text>
+<text x="752" y="250" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">action = правило_C</text>
+<text x="752" y="272" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">только если порог взят</text>
+<text x="752" y="294" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">иначе строки нет</text>
+<rect x="970" y="196" width="186" height="118" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="970" y="196" width="186" height="32" fill="#8a6d1b"/>
+<text x="1063.0" y="218" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Журнал маршрута</text>
+<text x="986" y="250" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">action = доставка</text>
+<text x="986" y="272" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">состояние:</text>
+<text x="986" y="294" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">не_требуется,</text>
+<text x="986" y="316" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">отправлено или отказ</text>
+<line x1="602" y1="170" x2="602" y2="196" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="841" y1="170" x2="841" y2="196" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="1063" y1="170" x2="1063" y2="196" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="24" y="360" width="560" height="130" rx="4" fill="#f7f7f7" stroke="#666" stroke-width="1.5"/>
+<rect x="24" y="360" width="560" height="32" fill="#4b5563"/>
+<text x="304.0" y="382" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">L1 остаётся на стенде</text>
+<text x="40" y="414" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">В stand_delivery пишется состояние не_требуется</text>
+<text x="40" y="436" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Строки registry_card нет</text>
+<text x="40" y="458" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">В журнале та же строка «доставка»</text>
+<text x="40" y="480" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Удалений нет</text>
+<rect x="604" y="360" width="552" height="130" rx="4" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<rect x="604" y="360" width="552" height="32" fill="#1f4e79"/>
+<text x="880.0" y="382" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">L2, L3, L4</text>
+<text x="620" y="414" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Адрес включён: состояние отправлено и строка реестра</text>
+<text x="620" y="436" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Адрес выключен: состояние отказ, реестра нет</text>
+<text x="620" y="458" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">В журнале action = доставка и это состояние</text>
+<text x="620" y="480" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Удалений нет</text>
+<rect x="24" y="512" width="1132" height="150" rx="4" fill="#fff8e6" stroke="#8a6d1b" stroke-width="1.5"/>
+<rect x="24" y="512" width="1132" height="32" fill="#8a6d1b"/>
+<text x="590.0" y="534" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Дальше отдельно: правило B и приём</text>
+<text x="40" y="566" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Начало правила B — вызов POST /api/v1/rules/evaluate, роль system или senior, время в X-Now</text>
+<text x="40" y="588" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">Журнал на каждую изменённую карточку: action = правило_B, detail = доставка повтор или эскалация</text>
+<text x="40" y="610" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">Если не изменилась ни одна: одна строка журнала «проверка без изменений», номер карточки пустой</text>
+<text x="40" y="632" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="700">Приём оператора: action = приём, detail = реестр подтвердил карточку</text>
+<text x="40" y="654" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" fill="#1a1a1a" font-weight="400">Отказ 403 не пишется в журнал действий. Он пишется в журнал доступа</text>
+</svg>
