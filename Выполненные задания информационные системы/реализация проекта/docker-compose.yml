@@ -32,6 +32,17 @@ services:
       timeout: 3s
       retries: 20
 
+  registry:
+    build: ./service_b_business
+    container_name: stend-registry
+    command: ["uvicorn", "app.registry:app", "--host", "0.0.0.0", "--port", "8400"]
+    environment:
+      DB_BASE_URL: http://db-api:8300
+      REGISTRY_TOKEN: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_credentials.py}
+    depends_on:
+      db-api:
+        condition: service_healthy
+
   business:
     build: ./service_b_business
     container_name: stend-business
@@ -39,6 +50,9 @@ services:
       - "127.0.0.1:8200:8200"
     environment:
       DB_BASE_URL: http://db-api:8300
+      REGISTRY_URL: http://registry:8400/v1/cards
+      REGISTRY_ALLOWED_URL: http://registry:8400/v1/cards
+      REGISTRY_TOKEN: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_credentials.py}
       SESSION_SECRET: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_credentials.py}
       AUTH_PASSWORD_DUTY: ${AUTH_PASSWORD_DUTY:?Не задан пароль}
       AUTH_PASSWORD_SENIOR: ${AUTH_PASSWORD_SENIOR:?Не задан пароль}

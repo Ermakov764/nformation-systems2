@@ -25,13 +25,14 @@ INCIDENT_PATCH = {
     "level_source",
     "status",
     "description",
+    "assignee",
     "accumulation_flag",
     "accumulation_note",
 }
 
 INCIDENT_SELECT = """
 SELECT i.id, i.opened_at, i.author, i.service_id, i.type_id, i.description,
-       i.level, i.level_source, i.status, i.accumulation_flag, i.accumulation_note,
+       i.level, i.level_source, i.status, i.assignee, i.accumulation_flag, i.accumulation_note,
        s.code AS service_code, s.title AS service_title,
        t.code AS type_code, t.title AS type_title,
        d.state AS delivery_state, d.sent_at AS delivery_sent_at,
@@ -149,6 +150,7 @@ class IncidentPatch(BaseModel):
     level_source: str | None = None
     status: str | None = None
     description: str | None = None
+    assignee: str | None = None
     accumulation_flag: bool | None = None
     accumulation_note: str | None = None
 
@@ -335,13 +337,17 @@ def patch_delivery(incident_id: int, body: DeliveryPatch):
         raise HTTPException(status_code=400, detail={"ok": False, "layer": "database", "error": "Пустое обновление"})
     sets = ", ".join(f"{name} = %s" for name in fields)
     with connect() as conn:
+        guard = " AND state <> 'принято'" if fields.get("state") != "принято" else ""
         cur = conn.execute(
-            f"UPDATE stand_delivery SET {sets} WHERE incident_id = %s RETURNING *",
+            f"UPDATE stand_delivery SET {sets} WHERE incident_id = %s{guard} RETURNING *",
             (*fields.values(), incident_id),
         )
         row = cur.fetchone()
         if row is None:
-            raise HTTPException(status_code=404, detail={"ok": False, "layer": "database", "error": "Доставка не найдена"})
+            row = conn.execute("SELECT * FROM stand_delivery WHERE incident_id = %s", (incident_id,)).fetchone()
+            if row is None:
+                raise HTTPException(status_code=404, detail={"ok": False, "layer": "database", "error": "Доставка не найдена"})
+            return ok(row_to_dict(row))
         if "state" in fields:
             conn.execute(
                 """
@@ -372,6 +378,7 @@ def create_registry(body: RegistryIn):
               incident_id, level, service_title, type_title, description,
               accumulation_flag, accumulation_note
             ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (incident_id) DO UPDATE SET incident_id = EXCLUDED.incident_id
             RETURNING *
             """,
             (
@@ -517,3 +524,49 @@ def create_notification(body: NotificationIn):
 @app.post("/db/v1/notifications/{notification_id}/read")
 def read_notification(notification_id: int, role: str):
     return ok(one("UPDATE stand_notification SET read_at=COALESCE(read_at,now()) WHERE id=%s AND role=%s RETURNING *", (notification_id, role)))
+
+
+class ExternalCallIn(BaseModel):
+    incident_id: int
+    url: str
+    http_status: int | None = None
+    result: str
+
+
+@app.post('/db/v1/external-calls', status_code=201)
+def external_call(body: ExternalCallIn):
+    return ok(one('INSERT INTO stand_external_call (incident_id, url, http_status, result) VALUES (%s, %s, %s, %s) RETURNING *', (body.incident_id, body.url, body.http_status, body.result)))
+
+
+@app.get('/db/v1/external-calls')
+def external_calls():
+    return ok(many('SELECT * FROM stand_external_call ORDER BY id DESC'))
+
+
+class CommentIn(BaseModel):
+    incident_id: int
+    author: str
+    text: str
+
+
+@app.get('/db/v1/incidents/{incident_id}/comments')
+def get_comments(incident_id: int):
+    return ok(many('SELECT * FROM stand_comment WHERE incident_id=%s ORDER BY id', (incident_id,)))
+
+
+@app.post('/db/v1/comments', status_code=201)
+def add_comment(body: CommentIn):
+    return ok(one('INSERT INTO stand_comment (incident_id, author, text) VALUES (%s, %s, %s) RETURNING *', (body.incident_id, body.author, body.text)))
+
+
+class RuleSettings(BaseModel):
+    n: int
+    t_minutes: int
+    t1_minutes: int
+    t2_minutes: int
+    webhook_enabled: bool
+
+
+@app.patch('/db/v1/rules')
+def update_rules(body: RuleSettings):
+    return ok(one('UPDATE stand_rule_params SET n=%s, t_minutes=%s, t1_minutes=%s, t2_minutes=%s, webhook_enabled=%s WHERE id=1 RETURNING *', (body.n, body.t_minutes, body.t1_minutes, body.t2_minutes, body.webhook_enabled)))

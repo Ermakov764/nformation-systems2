@@ -22,7 +22,7 @@ class BusinessTests(unittest.TestCase):
             if path == '/db/v1/incidents':
                 return [incident]
             return {}
-        with patch.object(main, 'db_call', new=AsyncMock(side_effect=db)) as call:
+        with patch.object(main, 'db_call', new=AsyncMock(side_effect=db)) as call, patch.object(main, 'send_registry', new=AsyncMock(return_value=True)):
             import asyncio
             result = asyncio.run(main.evaluate_rules('system', '2026-01-01T10:06:00Z'))
             self.assertEqual(result['data'][0]['delivery'], 'повтор')
@@ -51,6 +51,21 @@ class BusinessTests(unittest.TestCase):
         with self.assertRaises(main.HTTPException) as error:
             asyncio.run(main.accept_handover(1, 'duty', 'Иванов'))
         self.assertEqual(error.exception.status_code, 403)
+
+    def test_registry_send_checks_allowlist(self):
+        import asyncio
+        incident = dict(id=11, level='L3', service_title='Портал', type_title='Сбой', description='ошибка', accumulation_flag=False, accumulation_note='')
+        with patch.dict(os.environ, {'REGISTRY_URL': 'http://other/path', 'REGISTRY_ALLOWED_URL': 'http://registry/path', 'REGISTRY_TOKEN': 'secret'}):
+            with patch.object(main, 'db_call', new=AsyncMock()) as db:
+                self.assertFalse(asyncio.run(main.send_registry(incident)))
+                self.assertEqual(db.await_args.args[2]['result'], 'ValueError')
+
+    def test_invalid_rule_threshold_rejected(self):
+        import asyncio
+        body = main.RuleSettings(n=3, t_minutes=60, t1_minutes=10, t2_minutes=5, webhook_enabled=True)
+        with self.assertRaises(main.HTTPException) as error:
+            asyncio.run(main.update_rules(body, 'admin', 'admin'))
+        self.assertEqual(error.exception.status_code, 422)
 
     def test_signed_sessions_and_passwords(self):
         from service_b_business.app.auth import create_session, read_session, verify_password

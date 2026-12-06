@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 DB_BASE_URL = os.environ.get("DB_BASE_URL", "http://127.0.0.1:8300").rstrip("/")
 ROLES = {"duty", "senior", "operator", "admin", "auditor", "system"}
 LEVELS = ("L1", "L2", "L3", "L4")
-OPEN_STATUSES = {"новый", "в_работе"}
+OPEN_STATUSES = {"новый", "в_работе", "нужен_разбор"}
 STATUSES = OPEN_STATUSES | {"закрыт", "ложная_тревога"}
 
 logger = logging.getLogger(__name__)
@@ -256,38 +256,39 @@ async def write_history(incident_id: int, actor: str, old_level: str | None, new
     )
 
 
+async def send_registry(incident: dict[str, Any]) -> bool:
+    url = os.environ.get("REGISTRY_URL", "http://registry:8400/v1/cards")
+    allowed = os.environ.get("REGISTRY_ALLOWED_URL", "http://registry:8400/v1/cards")
+    token = os.environ.get("REGISTRY_TOKEN", "")
+    status = None
+    result = ""
+    try:
+        if not token or url != allowed:
+            raise ValueError("Адрес не разрешён или токен не настроен")
+        payload = {key: incident[key] for key in ("id", "level", "service_title", "type_title", "description", "accumulation_flag", "accumulation_note")}
+        payload["incident_id"] = payload.pop("id")
+        async with httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as client:
+            response = await client.post(url, headers={"X-Registry-Token": token}, json=payload)
+        status = response.status_code
+        response.raise_for_status()
+        result = "принято HTTP"
+    except (httpx.HTTPError, ValueError) as exc:
+        result = type(exc).__name__
+    await db_call("POST", "/db/v1/external-calls", {"incident_id": incident["id"], "url": url, "http_status": status, "result": result})
+    return result == "принято HTTP"
+
+
 async def open_delivery(incident: dict[str, Any], rules: dict[str, Any]) -> None:
     level = incident["level"]
+    state = "не_требуется" if level == "L1" else "отказ"
+    sent_at = as_iso(utcnow()) if level != "L1" else None
+    await db_call("POST", "/db/v1/deliveries", {"incident_id": incident["id"], "state": state, "sent_at": sent_at, "attempt_count": 0})
     if level == "L1" or not rules["webhook_enabled"]:
-        state = "не_требуется" if level == "L1" else "отказ"
-        await db_call(
-            "POST",
-            "/db/v1/deliveries",
-            {"incident_id": incident["id"], "state": state, "sent_at": None, "attempt_count": 0},
-        )
         return
-    sent_at = as_iso(utcnow())
-    await db_call(
-        "POST",
-        "/db/v1/deliveries",
-        {"incident_id": incident["id"], "state": "отправлено", "sent_at": sent_at, "attempt_count": 1},
-    )
-    await db_call(
-        "POST",
-        "/db/v1/registry",
-        {
-            "incident_id": incident["id"],
-            "level": level,
-            "service_title": incident["service_title"],
-            "type_title": incident["type_title"],
-            "description": incident["description"],
-            "accumulation_flag": incident["accumulation_flag"],
-            "accumulation_note": incident["accumulation_note"],
-        },
-    )
-    if level in {"L3", "L4"}:
+    delivered = await send_registry(incident)
+    await db_call("PATCH", f"/db/v1/deliveries/{incident['id']}", {"state": "отправлено" if delivered else "отказ", "attempt_count": 1})
+    if delivered and level in {"L3", "L4"}:
         await db_call("POST", "/db/v1/notifications", {"role": "operator", "incident_id": incident["id"], "message": f"Новый инцидент {level}: {incident['service_title']}"})
-
 
 
 async def apply_rule_c(incident: dict[str, Any], rules: dict[str, Any]) -> dict[str, Any]:
@@ -421,26 +422,12 @@ async def change_level(
     updated = await load_incident(incident_id)
     if current["level"] == "L1" and updated["level"] != "L1" and updated["delivery_state"] == "не_требуется":
         rules = await db_call("GET", "/db/v1/rules")
+        await db_call("PATCH", f"/db/v1/deliveries/{incident_id}", {"state": "отказ", "sent_at": as_iso(utcnow())})
         if rules["webhook_enabled"]:
-            await db_call(
-                "PATCH",
-                f"/db/v1/deliveries/{incident_id}",
-                {"state": "отправлено", "sent_at": as_iso(utcnow()), "attempt_count": 1},
-            )
-            await db_call(
-                "POST",
-                "/db/v1/registry",
-                {
-                    "incident_id": incident_id,
-                    "level": updated["level"],
-                    "service_title": updated["service_title"],
-                    "type_title": updated["type_title"],
-                    "description": updated["description"],
-                    "accumulation_flag": updated["accumulation_flag"],
-                    "accumulation_note": updated["accumulation_note"],
-                },
-            )
-            await write_log(role, "система", "доставка", "состояние отправлено", incident_id)
+            delivered = await send_registry(updated)
+            await db_call("PATCH", f"/db/v1/deliveries/{incident_id}", {"state": "отправлено" if delivered else "отказ", "attempt_count": 1})
+        await write_log(role, "система", "доставка", "маршрут после изменения уровня", incident_id)
+
     return business_ok(await load_incident(incident_id), role)
 
 
@@ -508,23 +495,34 @@ async def evaluate_rules(
     incidents = await db_call("GET", "/db/v1/incidents")
     changed: list[dict[str, Any]] = []
     for incident in incidents:
-        if incident["level"] not in {"L3", "L4"}:
+        if incident["delivery_state"] == "эскалация" and not incident.get("registry_ack") and rules["webhook_enabled"]:
+            delivered = await send_registry(incident)
+            if delivered:
+                await db_call("POST", "/db/v1/notifications", {"role": "operator", "incident_id": incident["id"], "message": "В реестр поступил инцидент после эскалации"})
+            await db_call("PATCH", f"/db/v1/deliveries/{incident['id']}", {"state": "эскалация", "attempt_count": incident["delivery_attempts"] + 1})
             continue
-        if incident["delivery_state"] not in {"отправлено", "повтор"} or not incident["delivery_sent_at"]:
+        if incident["delivery_state"] not in {"отправлено", "повтор", "отказ"} or not incident["delivery_sent_at"]:
             continue
         sent_at = parse_dt(incident["delivery_sent_at"])
-        if now >= sent_at + timedelta(minutes=rules["t2_minutes"]):
+        state = incident["delivery_state"]
+        elapsed = now - sent_at
+        if incident["level"] in {"L3", "L4"} and elapsed >= timedelta(minutes=rules["t2_minutes"]):
             new_state = "эскалация"
-        elif incident["delivery_state"] == "отправлено" and now >= sent_at + timedelta(minutes=rules["t1_minutes"]):
-            new_state = "повтор"
+        elif state == "отказ" and rules["webhook_enabled"]:
+            delivered = await send_registry(incident)
+            await db_call("PATCH", f"/db/v1/deliveries/{incident['id']}", {"state": "отправлено" if delivered else "отказ", "attempt_count": incident["delivery_attempts"] + 1})
+            if delivered:
+                if incident["level"] in {"L3", "L4"}:
+                    await db_call("POST", "/db/v1/notifications", {"role": "operator", "incident_id": incident["id"], "message": "В реестр поступил инцидент после повторной отправки"})
+                changed.append({"incident_id": incident["id"], "delivery": "отправлено"})
+            continue
+        elif incident["level"] in {"L3", "L4"} and state == "отправлено" and elapsed >= timedelta(minutes=rules["t1_minutes"]):
+            delivered = await send_registry(incident)
+            new_state = "повтор" if delivered else "отказ"
         else:
             continue
-        attempt = incident["delivery_attempts"] + (1 if new_state == "повтор" else 0)
-        await db_call(
-            "PATCH",
-            f"/db/v1/deliveries/{incident['id']}",
-            {"state": new_state, "attempt_count": attempt},
-        )
+        attempt = incident["delivery_attempts"] + (1 if new_state in {"повтор", "отказ"} else 0)
+        await db_call("PATCH", f"/db/v1/deliveries/{incident['id']}", {"state": new_state, "attempt_count": attempt})
         if new_state == "эскалация":
             await db_call("POST", "/db/v1/notifications", {"role": "senior", "incident_id": incident["id"], "message": "Реестр не подтвердил приём инцидента"})
         changed.append({"incident_id": incident["id"], "delivery": new_state})
@@ -630,3 +628,143 @@ async def notifications(x_role: str | None = Header(default=None, alias="X-Role"
 async def read_notification(notification_id: int, x_role: str | None = Header(default=None, alias="X-Role")):
     role = require_role(x_role)
     return business_ok(await db_call("POST", f"/db/v1/notifications/{notification_id}/read?role={role}"), role)
+
+
+@app.get("/api/v1/external-calls")
+async def external_calls(x_role: str | None = Header(default=None, alias="X-Role")):
+    role = require_role(x_role)
+    if role not in {"duty", "senior", "auditor"}:
+        forbid("Журнал вызовов доступен дежурному, старшему и аудитору")
+    return business_ok(await db_call("GET", "/db/v1/external-calls"), role)
+
+
+class CommentRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class AssigneeRequest(BaseModel):
+    assignee: str = Field(max_length=200)
+
+
+class RuleSettings(BaseModel):
+    n: int = Field(ge=2, le=1000)
+    t_minutes: int = Field(ge=1, le=10080)
+    t1_minutes: int = Field(ge=1, le=10080)
+    t2_minutes: int = Field(ge=2, le=20160)
+    webhook_enabled: bool
+
+
+@app.get('/api/v1/incidents/{incident_id}/comments')
+async def get_comments(incident_id: int, x_role: str | None = Header(default=None, alias='X-Role')):
+    role = require_role(x_role)
+    await load_incident(incident_id)
+    return business_ok(await db_call('GET', f'/db/v1/incidents/{incident_id}/comments'), role)
+
+
+@app.post('/api/v1/incidents/{incident_id}/comments', status_code=201)
+async def add_comment(incident_id: int, body: CommentRequest, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
+    role = require_role(x_role)
+    allow(role, {'duty', 'senior'}, 'Комментирует дежурный или старший')
+    await load_incident(incident_id)
+    actor = actor_name(x_actor, role)
+    result = await db_call('POST', '/db/v1/comments', {'incident_id': incident_id, 'author': actor, 'text': body.text})
+    await write_log(role, actor, 'комментарий', 'Добавлен комментарий', incident_id)
+    return business_ok(result, role)
+
+
+@app.post('/api/v1/incidents/{incident_id}/assignee')
+async def assign_incident(incident_id: int, body: AssigneeRequest, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
+    role = require_role(x_role)
+    allow(role, {'duty', 'senior'}, 'Ответственного назначает дежурный или старший')
+    await load_incident(incident_id)
+    await db_call('PATCH', f'/db/v1/incidents/{incident_id}', {'assignee': body.assignee})
+    await write_log(role, actor_name(x_actor, role), 'ответственный', body.assignee, incident_id)
+    return business_ok(await load_incident(incident_id), role)
+
+
+@app.get('/api/v1/rules')
+async def get_rules(x_role: str | None = Header(default=None, alias='X-Role')):
+    role = require_role(x_role)
+    if role not in {'admin', 'senior', 'auditor'}:
+        forbid('Правила доступны администратору, старшему и аудитору')
+    return business_ok(await db_call('GET', '/db/v1/rules'), role)
+
+
+@app.put('/api/v1/rules')
+async def update_rules(body: RuleSettings, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
+    role = require_role(x_role)
+    allow(role, {'admin'}, 'Параметры изменяет администратор')
+    if body.t2_minutes <= body.t1_minutes:
+        raise HTTPException(422, 'T2 должно быть больше T1')
+    result = await db_call('PATCH', '/db/v1/rules', body.model_dump())
+    await write_log(role, actor_name(x_actor, role), 'параметры_правил', str(body.model_dump()))
+    return business_ok(result, role)
+
+
+@app.get('/api/v1/audit/report')
+async def audit_report(start: str | None = None, end: str | None = None, x_role: str | None = Header(default=None, alias='X-Role')):
+    role = require_role(x_role)
+    if role != 'auditor':
+        forbid('Отчёт доступен аудитору')
+    try:
+        start_dt = clock(start) if start else None
+        end_dt = clock(end) if end else None
+        if start_dt and end_dt and start_dt > end_dt:
+            raise ValueError()
+    except (ValueError, HTTPException) as exc:
+        raise HTTPException(422, 'Некорректный период; используйте ISO 8601') from exc
+    incidents = await db_call('GET', '/db/v1/incidents')
+    cards = await db_call('GET', '/db/v1/registry')
+    by_card = {c['incident_id']: c for c in cards}
+    selected = [i for i in incidents if (not start_dt or parse_dt(i['opened_at']) >= start_dt) and (not end_dt or parse_dt(i['opened_at']) <= end_dt)]
+    by_level = {level: 0 for level in LEVELS}
+    by_service: dict[str, int] = {}
+    by_type: dict[str, int] = {}
+    by_author: dict[str, int] = {}
+    durations = []
+    for i in selected:
+        by_level[i['level']] += 1
+        for bucket, key in ((by_service, 'service_title'), (by_type, 'type_title'), (by_author, 'author')):
+            label = i[key]
+            bucket[label] = bucket.get(label, 0) + 1
+        card = by_card.get(i['id'])
+        if card and card.get('acked_at') and i.get('delivery_sent_at'):
+            durations.append((parse_dt(card['acked_at']) - parse_dt(i['delivery_sent_at'])).total_seconds())
+    routed = [i for i in selected if i['delivery_state'] not in {None, 'не_требуется'}]
+    waiting = [i for i in routed if i['delivery_state'] != 'принято']
+    return business_ok({'total': len(selected), 'by_level': by_level, 'by_service': by_service, 'by_type': by_type, 'by_author': by_author,
+                        'routed': len(routed), 'accepted': len(routed)-len(waiting), 'without_ack': len(waiting),
+                        'without_ack_percent': round(100 * len(waiting) / len(routed), 2) if routed else 0,
+                        'mean_ack_seconds': round(sum(durations) / len(durations), 1) if durations else None,
+                        'escalation': sum(i['delivery_state'] == 'эскалация' for i in selected),
+                        'accumulation': sum(bool(i['accumulation_flag']) for i in selected)}, role)
+
+
+@app.post('/api/v1/incidents/{incident_id}/send')
+async def retry_delivery(incident_id: int, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
+    role = require_role(x_role)
+    allow(role, {'duty', 'senior'}, 'Повторяет отправку дежурный или старший')
+    incident = await load_incident(incident_id)
+    if incident['level'] == 'L1' or incident['delivery_state'] == 'принято':
+        raise HTTPException(409, 'Для этой карточки повтор не требуется')
+    rules = await db_call('GET', '/db/v1/rules')
+    if not rules['webhook_enabled']:
+        raise HTTPException(409, 'Отправка выключена')
+    sent = await send_registry(incident)
+    state = incident['delivery_state'] if incident['delivery_state'] == 'эскалация' else ('повтор' if sent else 'отказ')
+    await db_call('PATCH', f'/db/v1/deliveries/{incident_id}', {'state': state, 'sent_at': incident.get('delivery_sent_at') or as_iso(utcnow()), 'attempt_count': (incident.get('delivery_attempts') or 0) + 1})
+    await write_log(role, actor_name(x_actor, role), 'ручная_отправка', 'успех' if sent else 'ошибка', incident_id)
+    return business_ok(await load_incident(incident_id), role)
+
+
+@app.post('/api/v1/incidents/{incident_id}/escalate')
+async def escalate_incident(incident_id: int, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
+    role = require_role(x_role)
+    allow(role, {'duty', 'senior'}, 'Эскалацию запускает дежурный или старший')
+    incident = await load_incident(incident_id)
+    if incident['delivery_state'] in {'принято', 'не_требуется', 'эскалация'}:
+        raise HTTPException(409, 'Эскалация доставки недоступна')
+    await db_call('PATCH', f'/db/v1/deliveries/{incident_id}', {'state': 'эскалация'})
+    await db_call('POST', '/db/v1/notifications', {'role': 'senior', 'incident_id': incident_id, 'message': 'Ручная эскалация инцидента'})
+    await write_log(role, actor_name(x_actor, role), 'ручная_эскалация', 'Доставка требует внимания', incident_id)
+    return business_ok(await load_incident(incident_id), role)
