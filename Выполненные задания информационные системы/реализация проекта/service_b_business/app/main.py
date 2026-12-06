@@ -11,7 +11,8 @@ from typing import Any
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+from .auth import verify_password, create_session, read_session
 from pydantic import BaseModel, Field
 
 DB_BASE_URL = os.environ.get("DB_BASE_URL", "http://127.0.0.1:8300").rstrip("/")
@@ -134,6 +135,54 @@ async def write_access_journal(request: Request, call_next):
         except HTTPException:
             pass
     return response
+
+
+class LoginRequest(BaseModel):
+    role: str
+    password: str
+
+
+@app.post("/auth/login")
+async def login(body: LoginRequest):
+    if not verify_password(body.role, body.password):
+        raise HTTPException(status_code=401, detail="Неверная учётная запись или пароль")
+    try:
+        token = create_session(body.role)
+    except ValueError as exc:
+        raise HTTPException(status_code=503, detail="Сервер авторизации не настроен") from exc
+    response = JSONResponse({"role": body.role})
+    response.set_cookie("stend_session", token, httponly=True, samesite="strict", secure=os.environ.get("COOKIE_SECURE", "false").lower() == "true", max_age=28800)
+    return response
+
+
+@app.post("/auth/logout")
+async def logout():
+    response = JSONResponse({"ok": True})
+    response.delete_cookie("stend_session")
+    return response
+
+
+@app.get("/auth/me")
+async def whoami(request: Request):
+    role = read_session(request.cookies.get("stend_session", ""))
+    if not role:
+        raise HTTPException(status_code=401, detail="Войдите в систему")
+    return {"role": role}
+
+
+@app.middleware("http")
+async def authenticate(request: Request, call_next):
+    if request.url.path.startswith("/api/"):
+        token = request.cookies.get("stend_session", "")
+        role = read_session(token)
+        if role is None:
+            return JSONResponse({"detail": "Войдите в систему"}, status_code=401)
+        if request.headers.get("x-requested-by") != "stend-ui":
+            return JSONResponse({"detail": "Не указан заголовок X-Requested-By"}, status_code=403)
+        headers = [(k, v) for k, v in request.scope["headers"] if k.lower() not in {b"x-role", b"x-actor"}]
+        headers += [(b"x-role", role.encode()), (b"x-actor", role.encode())]
+        request.scope["headers"] = headers
+    return await call_next(request)
 
 
 async def db_call(method: str, path: str, json_body: dict | None = None) -> Any:
@@ -311,7 +360,7 @@ async def create_incident(
     allow(role, {"duty", "senior"}, "Создавать инцидент может дежурный или старший смены")
     service = await find_code("/db/v1/services", body.service_code, "сервис")
     incident_type = await find_code("/db/v1/incident-types", body.type_code, "тип")
-    author = (body.author or "").strip() or actor_name(x_actor, "Дежурный")
+    author = actor_name(x_actor, "Дежурный")
     created = await db_call(
         "POST",
         "/db/v1/incidents",
@@ -436,7 +485,7 @@ async def ack_card(
     if card is None:
         raise HTTPException(status_code=404, detail={"ok": False, "layer": "business", "error": "Карточка реестра не найдена"})
     if card["ack_status"] != "принято":
-        acked_by = (actor or "").strip() or actor_name(x_actor, "Оператор реестра")
+        acked_by = actor_name(x_actor, "Оператор реестра")
         await db_call(
             "PATCH",
             f"/db/v1/registry/{card_id}",

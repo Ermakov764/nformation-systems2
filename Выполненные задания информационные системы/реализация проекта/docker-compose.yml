@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: stend
       POSTGRES_DB: stend_reestr
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -23,8 +23,6 @@ services:
     container_name: stend-db-api
     environment:
       DATABASE_URL: postgresql://stend:stend@postgres:5432/stend_reestr
-    ports:
-      - "8300:8300"
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,9 +36,15 @@ services:
     build: ./service_b_business
     container_name: stend-business
     ports:
-      - "8200:8200"
+      - "127.0.0.1:8200:8200"
     environment:
       DB_BASE_URL: http://db-api:8300
+      SESSION_SECRET: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_credentials.py}
+      AUTH_PASSWORD_DUTY: ${AUTH_PASSWORD_DUTY:?Не задан пароль}
+      AUTH_PASSWORD_SENIOR: ${AUTH_PASSWORD_SENIOR:?Не задан пароль}
+      AUTH_PASSWORD_OPERATOR: ${AUTH_PASSWORD_OPERATOR:?Не задан пароль}
+      AUTH_PASSWORD_ADMIN: ${AUTH_PASSWORD_ADMIN:?Не задан пароль}
+      AUTH_PASSWORD_AUDITOR: ${AUTH_PASSWORD_AUDITOR:?Не задан пароль}
     depends_on:
       db-api:
         condition: service_healthy

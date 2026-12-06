@@ -5,3 +5,6 @@ __pycache__/
 *.sqlite
 !**/stend_reestr.sqlite
 .DS_Store
+
+.env
+.env.*

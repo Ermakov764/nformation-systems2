@@ -52,6 +52,16 @@ class BusinessTests(unittest.TestCase):
             asyncio.run(main.accept_handover(1, 'duty', 'Иванов'))
         self.assertEqual(error.exception.status_code, 403)
 
+    def test_signed_sessions_and_passwords(self):
+        from service_b_business.app.auth import create_session, read_session, verify_password
+        with patch.dict(os.environ, {'SESSION_SECRET': 'x' * 40, 'AUTH_PASSWORD_DUTY': 'correct'}):
+            token = create_session('duty')
+            self.assertEqual(read_session(token), 'duty')
+            self.assertIsNone(read_session(token + 'x'))
+            self.assertTrue(verify_password('duty', 'correct'))
+            self.assertFalse(verify_password('duty', 'wrong'))
+            self.assertFalse(verify_password('system', 'correct'))
+
     def test_unavailable_database_returns_503(self):
         import asyncio
         import httpx
