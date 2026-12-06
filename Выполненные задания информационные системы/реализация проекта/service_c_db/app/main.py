@@ -465,3 +465,55 @@ def patch_registry(card_id: int, body: RegistryPatch):
         if row is None:
             raise HTTPException(status_code=404, detail={"ok": False, "layer": "database", "error": "Карточка реестра не найдена"})
     return ok(row_to_dict(row))
+
+
+class HandoverIn(BaseModel):
+    author: str
+    note: str = ""
+    incidents: list[dict[str, Any]]
+
+
+class HandoverAccept(BaseModel):
+    actor: str
+
+
+@app.get("/db/v1/handovers")
+def list_handovers():
+    return ok(many("SELECT * FROM stand_handover ORDER BY id DESC"))
+
+
+@app.post("/db/v1/handovers", status_code=201)
+def create_handover(body: HandoverIn):
+    from psycopg.types.json import Jsonb
+    return ok(one("INSERT INTO stand_handover (author, note, incidents) VALUES (%s, %s, %s) RETURNING *", (body.author, body.note, Jsonb(body.incidents))))
+
+
+@app.post("/db/v1/handovers/{handover_id}/accept")
+def accept_handover(handover_id: int, body: HandoverAccept):
+    with connect() as conn:
+        row = conn.execute("UPDATE stand_handover SET accepted_at=now(), accepted_by=%s WHERE id=%s AND accepted_at IS NULL RETURNING *", (body.actor, handover_id)).fetchone()
+        if row is None:
+            exists = conn.execute("SELECT id FROM stand_handover WHERE id=%s", (handover_id,)).fetchone()
+            raise HTTPException(status_code=409 if exists else 404, detail="Сдача уже принята" if exists else "Сдача не найдена")
+    return ok(row_to_dict(row))
+
+
+class NotificationIn(BaseModel):
+    role: str
+    incident_id: int
+    message: str
+
+
+@app.get("/db/v1/notifications/{role}")
+def list_notifications(role: str):
+    return ok(many("SELECT * FROM stand_notification WHERE role=%s ORDER BY id DESC", (role,)))
+
+
+@app.post("/db/v1/notifications", status_code=201)
+def create_notification(body: NotificationIn):
+    return ok(one("INSERT INTO stand_notification (role, incident_id, message) VALUES (%s, %s, %s) RETURNING *", (body.role, body.incident_id, body.message)))
+
+
+@app.post("/db/v1/notifications/{notification_id}/read")
+def read_notification(notification_id: int, role: str):
+    return ok(one("UPDATE stand_notification SET read_at=COALESCE(read_at,now()) WHERE id=%s AND role=%s RETURNING *", (notification_id, role)))

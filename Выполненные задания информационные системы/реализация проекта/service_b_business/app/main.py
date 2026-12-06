@@ -236,6 +236,9 @@ async def open_delivery(incident: dict[str, Any], rules: dict[str, Any]) -> None
             "accumulation_note": incident["accumulation_note"],
         },
     )
+    if level in {"L3", "L4"}:
+        await db_call("POST", "/db/v1/notifications", {"role": "operator", "incident_id": incident["id"], "message": f"Новый инцидент {level}: {incident['service_title']}"})
+
 
 
 async def apply_rule_c(incident: dict[str, Any], rules: dict[str, Any]) -> dict[str, Any]:
@@ -473,6 +476,8 @@ async def evaluate_rules(
             f"/db/v1/deliveries/{incident['id']}",
             {"state": new_state, "attempt_count": attempt},
         )
+        if new_state == "эскалация":
+            await db_call("POST", "/db/v1/notifications", {"role": "senior", "incident_id": incident["id"], "message": "Реестр не подтвердил приём инцидента"})
         changed.append({"incident_id": incident["id"], "delivery": new_state})
         await write_log(role, "система", "правило_B", f"доставка {new_state}", incident["id"])
     return business_ok(changed, role)
@@ -530,3 +535,49 @@ async def audit_summary(x_role: str | None = Header(default=None, alias="X-Role"
 @app.get("/", include_in_schema=False)
 async def interface():
     return FileResponse(Path(__file__).with_name("index.html"))
+
+
+class HandoverRequest(BaseModel):
+    note: str = Field(default="", max_length=4000)
+
+
+@app.get("/api/v1/handovers")
+async def handovers(x_role: str | None = Header(default=None, alias="X-Role")):
+    role = require_role(x_role)
+    if role not in {"duty", "senior", "auditor"}:
+        forbid("Сдачи смены доступны дежурному, старшему и аудитору")
+    return business_ok(await db_call("GET", "/db/v1/handovers"), role)
+
+
+@app.post("/api/v1/handovers", status_code=201)
+async def create_handover(body: HandoverRequest, x_role: str | None = Header(default=None, alias="X-Role"), x_actor: str | None = Header(default=None, alias="X-Actor")):
+    role = require_role(x_role)
+    allow(role, {"duty", "senior"}, "Сдачу создаёт дежурный или старший смены")
+    actor = actor_name(x_actor, role)
+    incidents = await db_call("GET", "/db/v1/incidents")
+    snapshot = [{k: row.get(k) for k in ("id", "service_title", "type_title", "level", "status", "delivery_state", "registry_ack")} for row in incidents if row["status"] in OPEN_STATUSES]
+    result = await db_call("POST", "/db/v1/handovers", {"author": actor, "note": body.note, "incidents": snapshot})
+    await write_log(role, actor, "сдача_смены", f"Сдача {result['id']}, открытых карточек: {len(snapshot)}")
+    return business_ok(result, role)
+
+
+@app.post("/api/v1/handovers/{handover_id}/accept")
+async def accept_handover(handover_id: int, x_role: str | None = Header(default=None, alias="X-Role"), x_actor: str | None = Header(default=None, alias="X-Actor")):
+    role = require_role(x_role)
+    allow(role, {"senior"}, "Сдачу принимает старший смены")
+    actor = actor_name(x_actor, role)
+    result = await db_call("POST", f"/db/v1/handovers/{handover_id}/accept", {"actor": actor})
+    await write_log(role, actor, "приём_смены", f"Сдача {handover_id}")
+    return business_ok(result, role)
+
+
+@app.get("/api/v1/notifications")
+async def notifications(x_role: str | None = Header(default=None, alias="X-Role")):
+    role = require_role(x_role)
+    return business_ok(await db_call("GET", f"/db/v1/notifications/{role}"), role)
+
+
+@app.post("/api/v1/notifications/{notification_id}/read")
+async def read_notification(notification_id: int, x_role: str | None = Header(default=None, alias="X-Role")):
+    role = require_role(x_role)
+    return business_ok(await db_call("POST", f"/db/v1/notifications/{notification_id}/read?role={role}"), role)

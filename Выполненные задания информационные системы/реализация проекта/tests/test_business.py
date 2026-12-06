@@ -31,6 +31,27 @@ class BusinessTests(unittest.TestCase):
             result = asyncio.run(main.evaluate_rules('system', '2026-01-01T10:16:00Z'))
             self.assertEqual(result['data'][0]['delivery'], 'эскалация')
 
+    def test_handover_captures_only_open_incidents(self):
+        import asyncio
+        rows = [dict(id=1, status='новый', service_title='Портал', type_title='Сбой', level='L3', delivery_state='отправлено', registry_ack='ожидает'),
+                dict(id=2, status='закрыт')]
+        async def db(method, path, body=None):
+            if path == '/db/v1/incidents':
+                return rows
+            if path == '/db/v1/handovers':
+                return {'id': 42, **body}
+            return {}
+        with patch.object(main, 'db_call', new=AsyncMock(side_effect=db)):
+            result = asyncio.run(main.create_handover(main.HandoverRequest(note='Смена'), 'duty', 'Иванов'))
+        self.assertEqual([x['id'] for x in result['data']['incidents']], [1])
+        self.assertEqual(result['data']['incidents'][0]['delivery_state'], 'отправлено')
+
+    def test_only_senior_can_accept_handover(self):
+        import asyncio
+        with self.assertRaises(main.HTTPException) as error:
+            asyncio.run(main.accept_handover(1, 'duty', 'Иванов'))
+        self.assertEqual(error.exception.status_code, 403)
+
     def test_unavailable_database_returns_503(self):
         import asyncio
         import httpx
