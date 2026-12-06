@@ -21,6 +21,8 @@ class BusinessTests(unittest.TestCase):
                 return {'t1_minutes': 5, 't2_minutes': 15}
             if path == '/db/v1/incidents':
                 return [incident]
+            if path == '/db/v1/incidents/7/escalate':
+                return {'changed': True}
             return {}
         with patch.object(main, 'db_call', new=AsyncMock(side_effect=db)) as call, patch.object(main, 'send_registry', new=AsyncMock(return_value=True)):
             import asyncio
@@ -67,15 +69,31 @@ class BusinessTests(unittest.TestCase):
             asyncio.run(main.update_rules(body, 'admin', 'admin'))
         self.assertEqual(error.exception.status_code, 422)
 
+    def test_escalation_webhook_failure_remains_pending(self):
+        import asyncio
+        import httpx
+        async def db(method, path, body=None):
+            if path == '/db/v1/rules':
+                return {'webhook_enabled': True}
+            if path == '/db/v1/escalation-outbox':
+                return [{'id': 8, 'incident_id': 7}]
+            return {}
+        async def fail(*args, **kwargs):
+            raise httpx.ConnectError('offline')
+        with patch.dict(os.environ, {'REGISTRY_URL': 'http://registry/v1/cards', 'REGISTRY_ALLOWED_URL': 'http://registry/v1/cards', 'REGISTRY_TOKEN': 'token'}):
+            with patch.object(main, 'db_call', new=AsyncMock(side_effect=db)) as call, patch.object(httpx.AsyncClient, 'post', new=fail):
+                asyncio.run(main.flush_escalation_outbox())
+                call.assert_any_await('POST', '/db/v1/escalation-outbox/8', {'delivered': False})
+
     def test_signed_sessions_and_passwords(self):
-        from service_b_business.app.auth import create_session, read_session, verify_password
+        from service_b_business.app.auth import create_session, read_session, verify_password, hash_password
         with patch.dict(os.environ, {'SESSION_SECRET': 'x' * 40, 'AUTH_PASSWORD_DUTY': 'correct'}):
-            token = create_session('duty')
-            self.assertEqual(read_session(token), 'duty')
+            token = create_session('ivanov', 'duty', 1)
+            self.assertEqual(read_session(token)['username'], 'ivanov')
             self.assertIsNone(read_session(token + 'x'))
-            self.assertTrue(verify_password('duty', 'correct'))
-            self.assertFalse(verify_password('duty', 'wrong'))
-            self.assertFalse(verify_password('system', 'correct'))
+            stored = hash_password('correct')
+            self.assertTrue(verify_password('correct', stored))
+            self.assertFalse(verify_password('wrong', stored))
 
     def test_unavailable_database_returns_503(self):
         import asyncio

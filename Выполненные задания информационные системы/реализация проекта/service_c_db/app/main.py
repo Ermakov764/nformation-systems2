@@ -417,7 +417,7 @@ def add_log(body: LogIn):
 def list_auth_logs():
     return ok(many(
         """
-        SELECT a.id, a.happened_at, r.code AS role_code, u.full_name AS user_name,
+        SELECT a.id, a.happened_at, r.code AS role_code, COALESCE(NULLIF(a.actor_name, ''), u.full_name) AS user_name,
                a.method, a.path, a.http_status, a.detail
         FROM stand_auth_log a
         JOIN stand_role r ON r.id = a.role_id
@@ -432,21 +432,21 @@ def add_auth_log(body: AuthLogIn):
     with connect() as conn:
         row = conn.execute(
             """
-            INSERT INTO stand_auth_log (role_id, user_id, method, path, http_status, detail)
+            INSERT INTO stand_auth_log (role_id, user_id, method, path, http_status, detail, actor_name)
             SELECT r.id,
                    (SELECT id FROM stand_user WHERE full_name = %s LIMIT 1),
-                   %s, %s, %s, %s
+                   %s, %s, %s, %s, %s
             FROM stand_role r
             WHERE r.code = %s
             RETURNING id
             """,
-            (body.user_name, body.method, body.path, body.http_status, body.detail, body.role_code),
+            (body.user_name, body.method, body.path, body.http_status, body.detail, body.user_name, body.role_code),
         ).fetchone()
         if row is None:
             raise HTTPException(status_code=400, detail={"ok": False, "layer": "database", "error": "Неизвестная роль журнала доступа"})
     return ok(one(
         """
-        SELECT a.id, a.happened_at, r.code AS role_code, u.full_name AS user_name,
+        SELECT a.id, a.happened_at, r.code AS role_code, COALESCE(NULLIF(a.actor_name, ''), u.full_name) AS user_name,
                a.method, a.path, a.http_status, a.detail
         FROM stand_auth_log a
         JOIN stand_role r ON r.id = a.role_id
@@ -570,3 +570,132 @@ class RuleSettings(BaseModel):
 @app.patch('/db/v1/rules')
 def update_rules(body: RuleSettings):
     return ok(one('UPDATE stand_rule_params SET n=%s, t_minutes=%s, t1_minutes=%s, t2_minutes=%s, webhook_enabled=%s WHERE id=1 RETURNING *', (body.n, body.t_minutes, body.t1_minutes, body.t2_minutes, body.webhook_enabled)))
+
+
+class AccountCreate(BaseModel):
+    username: str
+    role: str
+    password_hash: str
+
+
+class AccountPatch(BaseModel):
+    role: str | None = None
+    active: bool | None = None
+    password_hash: str | None = None
+
+
+@app.get('/db/v1/accounts')
+def accounts():
+    return ok(many('SELECT username, role, active, created_at FROM app_account ORDER BY username'))
+
+
+@app.get('/db/v1/accounts/{username}')
+def account(username: str):
+    return ok(one('SELECT * FROM app_account WHERE username = %s', (username,)))
+
+
+@app.post('/db/v1/accounts', status_code=201)
+def create_account(body: AccountCreate):
+    with connect() as conn:
+        row = conn.execute('INSERT INTO app_account (username, role, password_hash) VALUES (%s, %s, %s) ON CONFLICT (username) DO NOTHING RETURNING username, role, active, created_at', (body.username, body.role, body.password_hash)).fetchone()
+        if row is None:
+            raise HTTPException(409, 'Пользователь уже существует')
+    return ok(row_to_dict(row))
+
+
+@app.patch('/db/v1/accounts/{username}')
+def update_account(username: str, body: AccountPatch):
+    fields = body.model_dump(exclude_none=True)
+    if not fields:
+        raise HTTPException(400, 'Не заданы изменения')
+    with connect() as conn:
+        # Сериализуем изменения прав, чтобы нельзя было отключить последнего администратора.
+        conn.execute('LOCK TABLE app_account IN EXCLUSIVE MODE')
+        current = conn.execute('SELECT * FROM app_account WHERE username=%s', (username,)).fetchone()
+        if not current:
+            raise HTTPException(404, 'Пользователь не найден')
+        if current['role'] == 'admin' and current['active'] and (fields.get('role', 'admin') != 'admin' or fields.get('active') is False):
+            count = conn.execute("SELECT count(*) AS n FROM app_account WHERE role='admin' AND active").fetchone()['n']
+            if count <= 1:
+                raise HTTPException(409, 'Нельзя отключить последнего администратора')
+        sets = ', '.join(f'{key}=%s' for key in fields)
+        row = conn.execute(f'UPDATE app_account SET {sets}, session_version=session_version+1 WHERE username=%s RETURNING username, role, active, created_at', (*fields.values(), username)).fetchone()
+    return ok(row_to_dict(row))
+
+
+@app.post('/db/v1/incidents/{incident_id}/escalate')
+def escalate_delivery(incident_id: int):
+    with connect() as conn:
+        row = conn.execute("UPDATE stand_delivery SET state='эскалация', state_id=(SELECT id FROM stand_delivery_state WHERE code='эскалация') WHERE incident_id=%s AND state NOT IN ('принято','не_требуется','эскалация') RETURNING *", (incident_id,)).fetchone()
+        if row is None:
+            return ok({'changed': False})
+        conn.execute("INSERT INTO stand_escalation_outbox (incident_id) VALUES (%s) ON CONFLICT (incident_id) DO NOTHING", (incident_id,))
+        conn.execute("INSERT INTO stand_notification (role, incident_id, message) VALUES ('senior', %s, 'Доставка требует внимания старшего смены')", (incident_id,))
+    return ok({'changed': True})
+
+
+@app.get('/db/v1/escalation-outbox')
+def pending_escalations():
+    return ok(many('SELECT * FROM stand_escalation_outbox WHERE delivered_at IS NULL ORDER BY id LIMIT 100'))
+
+
+class OutboxResult(BaseModel):
+    delivered: bool
+
+
+@app.post('/db/v1/escalation-outbox/{event_id}')
+def mark_escalation(event_id: int, body: OutboxResult):
+    return ok(one('UPDATE stand_escalation_outbox SET attempts=attempts+1, delivered_at=CASE WHEN %s THEN now() ELSE delivered_at END WHERE id=%s RETURNING *', (body.delivered, event_id)))
+
+
+class RegistryEscalation(BaseModel):
+    event_id: int
+    incident_id: int
+
+
+@app.post('/db/v1/registry-escalations', status_code=201)
+def receive_escalation(body: RegistryEscalation):
+    with connect() as conn:
+        row = conn.execute('INSERT INTO registry_escalation_event (event_id, incident_id) VALUES (%s, %s) ON CONFLICT (event_id) DO NOTHING RETURNING *', (body.event_id, body.incident_id)).fetchone()
+        if row is not None:
+            conn.execute("INSERT INTO stand_notification (role, incident_id, message) VALUES ('operator', %s, 'Получено сообщение об эскалации')", (body.incident_id,))
+        else:
+            row = conn.execute('SELECT * FROM registry_escalation_event WHERE event_id=%s', (body.event_id,)).fetchone()
+    return ok(row_to_dict(row))
+
+
+class RegistryAck(BaseModel):
+    actor: str
+
+
+@app.post('/db/v1/registry/{card_id}/ack')
+def atomic_registry_ack(card_id: int, body: RegistryAck):
+    with connect() as conn:
+        row = conn.execute('SELECT * FROM registry_card WHERE id=%s FOR UPDATE', (card_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, 'Карточка реестра не найдена')
+        if row['ack_status'] != 'принято':
+            row = conn.execute("UPDATE registry_card SET ack_status='принято', acked_at=now(), acked_by=%s WHERE id=%s RETURNING *", (body.actor, card_id)).fetchone()
+            conn.execute("UPDATE stand_delivery SET state='принято', state_id=(SELECT id FROM stand_delivery_state WHERE code='принято') WHERE incident_id=%s", (row['incident_id'],))
+    return ok(row_to_dict(row))
+
+
+class ServiceSetting(BaseModel):
+    code: str
+    title: str
+
+
+class TypeSetting(BaseModel):
+    code: str
+    title: str
+    default_level: str
+
+
+@app.put('/db/v1/services')
+def put_service(body: ServiceSetting):
+    return ok(one('INSERT INTO stand_service (code, title) VALUES (%s, %s) ON CONFLICT (code) DO UPDATE SET title=EXCLUDED.title RETURNING *', (body.code, body.title)))
+
+
+@app.put('/db/v1/incident-types')
+def put_incident_type(body: TypeSetting):
+    return ok(one('INSERT INTO stand_incident_type (code, title, default_level, default_level_id) VALUES (%s, %s, %s, (SELECT id FROM stand_level WHERE code=%s)) ON CONFLICT (code) DO UPDATE SET title=EXCLUDED.title, default_level=EXCLUDED.default_level, default_level_id=EXCLUDED.default_level_id RETURNING *', (body.code, body.title, body.default_level, body.default_level)))

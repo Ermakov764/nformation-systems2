@@ -45,3 +45,24 @@ async def health():
 async def receive(body: Card, x_registry_token: str | None = Header(default=None)):
     authorize(x_registry_token)
     return {'data': await db('POST', '/db/v1/registry', body.model_dump())}
+
+
+class Escalation(BaseModel):
+    event_id: int
+    incident_id: int
+
+
+@app.post('/v1/escalations')
+async def receive_escalation(body: Escalation, x_registry_token: str | None = Header(default=None)):
+    authorize(x_registry_token)
+    return {'data': await db('POST', '/db/v1/registry-escalations', body.model_dump())}
+
+
+class Acknowledgement(BaseModel):
+    actor: str
+
+
+@app.post('/v1/cards/{card_id}/ack')
+async def acknowledge(card_id: int, body: Acknowledgement, x_registry_token: str | None = Header(default=None)):
+    authorize(x_registry_token)
+    return {'data': await db('POST', f'/db/v1/registry/{card_id}/ack', body.model_dump())}

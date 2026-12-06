@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import asyncio
 import logging
 from contextlib import asynccontextmanager, suppress
@@ -12,7 +13,7 @@ from typing import Any
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
-from .auth import verify_password, create_session, read_session
+from .auth import verify_password, hash_password, create_session, read_session
 from pydantic import BaseModel, Field
 
 DB_BASE_URL = os.environ.get("DB_BASE_URL", "http://127.0.0.1:8300").rstrip("/")
@@ -29,6 +30,7 @@ async def rule_scheduler():
     while True:
         try:
             await evaluate_rules(x_role="system", x_now=None)
+            await flush_escalation_outbox()
         except Exception:
             logger.exception("Не удалось проверить таймауты доставки")
         await asyncio.sleep(interval)
@@ -36,6 +38,12 @@ async def rule_scheduler():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # При первом запуске переносим прежние учётные записи в БД; существующие не меняем.
+    existing = {row['username'] for row in await db_call('GET', '/db/v1/accounts')}
+    for role in sorted(ROLES - {'system'}):
+        password = os.environ.get('AUTH_PASSWORD_' + role.upper(), '')
+        if role not in existing and password:
+            await db_call('POST', '/db/v1/accounts', {'username': role, 'role': role, 'password_hash': hash_password(password)})
     task = asyncio.create_task(rule_scheduler()) if os.environ.get("RULE_SCHEDULER_ENABLED", "true").lower() == "true" else None
     try:
         yield
@@ -138,19 +146,28 @@ async def write_access_journal(request: Request, call_next):
 
 
 class LoginRequest(BaseModel):
-    role: str
-    password: str
+    role: str = Field(max_length=64)
+    password: str = Field(max_length=256)
 
 
 @app.post("/auth/login")
 async def login(body: LoginRequest):
-    if not verify_password(body.role, body.password):
+    username = body.role.strip().lower()
+    if not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{0,63}', username):
+        raise HTTPException(401, detail="Неверная учётная запись или пароль")
+    try:
+        account = await db_call('GET', f'/db/v1/accounts/{username}')
+    except HTTPException as exc:
+        if exc.status_code != 404:
+            raise
+        account = None
+    if not account or not account['active'] or not verify_password(body.password, account['password_hash']):
         raise HTTPException(status_code=401, detail="Неверная учётная запись или пароль")
     try:
-        token = create_session(body.role)
+        token = create_session(username, account['role'], account['session_version'])
     except ValueError as exc:
         raise HTTPException(status_code=503, detail="Сервер авторизации не настроен") from exc
-    response = JSONResponse({"role": body.role})
+    response = JSONResponse({"role": account['role'], "username": username})
     response.set_cookie("stend_session", token, httponly=True, samesite="strict", secure=os.environ.get("COOKIE_SECURE", "false").lower() == "true", max_age=28800)
     return response
 
@@ -162,25 +179,38 @@ async def logout():
     return response
 
 
+async def current_session(request: Request) -> dict:
+    session = read_session(request.cookies.get("stend_session", ""))
+    if not session:
+        raise HTTPException(status_code=401, detail="Войдите в систему")
+    try:
+        account = await db_call('GET', f"/db/v1/accounts/{session['username']}")
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            raise HTTPException(401, 'Учётная запись недоступна') from exc
+        raise
+    if not account['active'] or account['role'] != session['role'] or account['session_version'] != session['version']:
+        raise HTTPException(401, 'Сессия устарела')
+    return session
+
+
 @app.get("/auth/me")
 async def whoami(request: Request):
-    role = read_session(request.cookies.get("stend_session", ""))
-    if not role:
-        raise HTTPException(status_code=401, detail="Войдите в систему")
-    return {"role": role}
+    session = await current_session(request)
+    return {"role": session['role'], "username": session['username']}
 
 
 @app.middleware("http")
 async def authenticate(request: Request, call_next):
     if request.url.path.startswith("/api/"):
-        token = request.cookies.get("stend_session", "")
-        role = read_session(token)
-        if role is None:
-            return JSONResponse({"detail": "Войдите в систему"}, status_code=401)
+        try:
+            session = await current_session(request)
+        except HTTPException as exc:
+            return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
         if request.headers.get("x-requested-by") != "stend-ui":
             return JSONResponse({"detail": "Не указан заголовок X-Requested-By"}, status_code=403)
         headers = [(k, v) for k, v in request.scope["headers"] if k.lower() not in {b"x-role", b"x-actor"}]
-        headers += [(b"x-role", role.encode()), (b"x-actor", role.encode())]
+        headers += [(b"x-role", session['role'].encode()), (b"x-actor", session['username'].encode())]
         request.scope["headers"] = headers
     return await call_next(request)
 
@@ -276,6 +306,32 @@ async def send_registry(incident: dict[str, Any]) -> bool:
         result = type(exc).__name__
     await db_call("POST", "/db/v1/external-calls", {"incident_id": incident["id"], "url": url, "http_status": status, "result": result})
     return result == "принято HTTP"
+
+
+async def flush_escalation_outbox() -> None:
+    rules = await db_call('GET', '/db/v1/rules')
+    if not rules['webhook_enabled']:
+        return
+    target = os.environ.get('REGISTRY_URL', 'http://registry:8400/v1/cards')
+    allowed = os.environ.get('REGISTRY_ALLOWED_URL', 'http://registry:8400/v1/cards')
+    token = os.environ.get('REGISTRY_TOKEN', '')
+    for event in await db_call('GET', '/db/v1/escalation-outbox'):
+        status = None
+        delivered = False
+        event_url = target.removesuffix('/cards') + '/escalations'
+        try:
+            if target != allowed or not target.endswith('/v1/cards') or not token:
+                raise ValueError('Адрес webhook не разрешён')
+            async with httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as client:
+                response = await client.post(event_url, headers={'X-Registry-Token': token}, json={'event_id': event['id'], 'incident_id': event['incident_id']})
+            status = response.status_code
+            response.raise_for_status()
+            delivered = True
+            result = 'эскалация принята HTTP'
+        except (httpx.HTTPError, ValueError) as exc:
+            result = type(exc).__name__
+        await db_call('POST', '/db/v1/external-calls', {'incident_id': event['incident_id'], 'url': event_url, 'http_status': status, 'result': result})
+        await db_call('POST', f"/db/v1/escalation-outbox/{event['id']}", {'delivered': delivered})
 
 
 async def open_delivery(incident: dict[str, Any], rules: dict[str, Any]) -> None:
@@ -436,6 +492,7 @@ async def change_status(
     incident_id: int,
     body: StatusIn,
     x_role: str | None = Header(default=None, alias="X-Role"),
+    x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
     role = require_role(x_role)
     allow(role, {"duty", "senior"}, "Менять статус может дежурный или старший смены")
@@ -443,16 +500,20 @@ async def change_status(
         raise HTTPException(status_code=400, detail={"ok": False, "layer": "business", "error": "Неизвестный статус"})
     await load_incident(incident_id)
     await db_call("PATCH", f"/db/v1/incidents/{incident_id}", {"status": body.status})
-    await write_log(role, role, "смена_статуса", f"статус {body.status}", incident_id)
+    await write_log(role, actor_name(x_actor, role), "смена_статуса", f"статус {body.status}", incident_id)
     return business_ok(await load_incident(incident_id), role)
 
 
 @app.get("/api/v1/registry/queue")
-async def registry_queue(x_role: str | None = Header(default=None, alias="X-Role")):
+async def registry_queue(level: str | None = None, x_role: str | None = Header(default=None, alias="X-Role")):
     role = require_role(x_role)
     if role not in {"operator", "auditor", "senior"}:
         forbid("Очередь реестра доступна оператору, старшему смены и аудитору")
     cards = await db_call("GET", "/db/v1/registry")
+    if level is not None:
+        if level not in LEVELS:
+            raise HTTPException(422, 'Неизвестный уровень')
+        cards = [card for card in cards if card['level'] == level]
     order = {"L4": 0, "L3": 1, "L2": 2, "L1": 3}
     cards.sort(key=lambda card: (order.get(card["level"], 9), card["id"]))
     return business_ok(cards, role)
@@ -473,12 +534,22 @@ async def ack_card(
         raise HTTPException(status_code=404, detail={"ok": False, "layer": "business", "error": "Карточка реестра не найдена"})
     if card["ack_status"] != "принято":
         acked_by = actor_name(x_actor, "Оператор реестра")
-        await db_call(
-            "PATCH",
-            f"/db/v1/registry/{card_id}",
-            {"ack_status": "принято", "acked_at": as_iso(utcnow()), "acked_by": acked_by},
-        )
-        await db_call("PATCH", f"/db/v1/deliveries/{card['incident_id']}", {"state": "принято"})
+        target = os.environ.get("REGISTRY_URL", "http://registry:8400/v1/cards")
+        allowed = os.environ.get("REGISTRY_ALLOWED_URL", "http://registry:8400/v1/cards")
+        token = os.environ.get("REGISTRY_TOKEN", "")
+        if target != allowed or not token:
+            raise HTTPException(503, 'Адрес реестра не разрешён или токен не настроен')
+        ack_url = f"{target}/{card_id}/ack"
+        status = None
+        try:
+            async with httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as client:
+                response = await client.post(ack_url, headers={'X-Registry-Token': token}, json={'actor': acked_by})
+            status = response.status_code
+            response.raise_for_status()
+        except httpx.HTTPError as exc:
+            await db_call('POST', '/db/v1/external-calls', {'incident_id': card['incident_id'], 'url': ack_url, 'http_status': status, 'result': type(exc).__name__})
+            raise HTTPException(503, 'Реестр недоступен: подтверждение не записано') from exc
+        await db_call('POST', '/db/v1/external-calls', {'incident_id': card['incident_id'], 'url': ack_url, 'http_status': status, 'result': 'подтверждение принято HTTP'})
         await write_log(role, acked_by, "приём", "реестр подтвердил карточку", card["incident_id"])
     return business_ok(await load_incident(card["incident_id"]), role)
 
@@ -522,9 +593,12 @@ async def evaluate_rules(
         else:
             continue
         attempt = incident["delivery_attempts"] + (1 if new_state in {"повтор", "отказ"} else 0)
-        await db_call("PATCH", f"/db/v1/deliveries/{incident['id']}", {"state": new_state, "attempt_count": attempt})
         if new_state == "эскалация":
-            await db_call("POST", "/db/v1/notifications", {"role": "senior", "incident_id": incident["id"], "message": "Реестр не подтвердил приём инцидента"})
+            result = await db_call("POST", f"/db/v1/incidents/{incident['id']}/escalate", {})
+            if not result.get('changed'):
+                continue
+        else:
+            await db_call("PATCH", f"/db/v1/deliveries/{incident['id']}", {"state": new_state, "attempt_count": attempt})
         changed.append({"incident_id": incident["id"], "delivery": new_state})
         await write_log(role, "система", "правило_B", f"доставка {new_state}", incident["id"])
     return business_ok(changed, role)
@@ -716,6 +790,8 @@ async def audit_report(start: str | None = None, end: str | None = None, x_role:
     incidents = await db_call('GET', '/db/v1/incidents')
     cards = await db_call('GET', '/db/v1/registry')
     by_card = {c['incident_id']: c for c in cards}
+    handovers = await db_call('GET', '/db/v1/handovers')
+    handovers = [h for h in handovers if (not start_dt or parse_dt(h['created_at']) >= start_dt) and (not end_dt or parse_dt(h['created_at']) <= end_dt)]
     selected = [i for i in incidents if (not start_dt or parse_dt(i['opened_at']) >= start_dt) and (not end_dt or parse_dt(i['opened_at']) <= end_dt)]
     by_level = {level: 0 for level in LEVELS}
     by_service: dict[str, int] = {}
@@ -733,6 +809,7 @@ async def audit_report(start: str | None = None, end: str | None = None, x_role:
     routed = [i for i in selected if i['delivery_state'] not in {None, 'не_требуется'}]
     waiting = [i for i in routed if i['delivery_state'] != 'принято']
     return business_ok({'total': len(selected), 'by_level': by_level, 'by_service': by_service, 'by_type': by_type, 'by_author': by_author,
+                        'handover_snapshots': [{'id': h['id'], 'created_at': h['created_at'], 'author': h['author'], 'open_incidents': len(h['incidents'])} for h in handovers],
                         'routed': len(routed), 'accepted': len(routed)-len(waiting), 'without_ack': len(waiting),
                         'without_ack_percent': round(100 * len(waiting) / len(routed), 2) if routed else 0,
                         'mean_ack_seconds': round(sum(durations) / len(durations), 1) if durations else None,
@@ -764,7 +841,86 @@ async def escalate_incident(incident_id: int, x_role: str | None = Header(defaul
     incident = await load_incident(incident_id)
     if incident['delivery_state'] in {'принято', 'не_требуется', 'эскалация'}:
         raise HTTPException(409, 'Эскалация доставки недоступна')
-    await db_call('PATCH', f'/db/v1/deliveries/{incident_id}', {'state': 'эскалация'})
-    await db_call('POST', '/db/v1/notifications', {'role': 'senior', 'incident_id': incident_id, 'message': 'Ручная эскалация инцидента'})
+    result = await db_call('POST', f'/db/v1/incidents/{incident_id}/escalate', {})
+    if not result['changed']:
+        raise HTTPException(409, 'Доставка уже принята или эскалирована')
     await write_log(role, actor_name(x_actor, role), 'ручная_эскалация', 'Доставка требует внимания', incident_id)
     return business_ok(await load_incident(incident_id), role)
+
+
+class NewAccount(BaseModel):
+    username: str = Field(pattern=r'^[a-z0-9][a-z0-9_.-]{0,63}$')
+    role: str
+    password: str = Field(min_length=12, max_length=256)
+
+
+class ChangeAccount(BaseModel):
+    role: str | None = None
+    active: bool | None = None
+    password: str | None = Field(default=None, min_length=12, max_length=256)
+
+
+@app.get('/api/v1/accounts')
+async def list_accounts(x_role: str | None = Header(default=None, alias='X-Role')):
+    role = require_role(x_role)
+    if role != 'admin':
+        forbid('Пользователи доступны администратору')
+    return business_ok(await db_call('GET', '/db/v1/accounts'), role)
+
+
+@app.post('/api/v1/accounts', status_code=201)
+async def create_account(body: NewAccount, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
+    role = require_role(x_role)
+    allow(role, {'admin'}, 'Пользователей создаёт администратор')
+    if body.role not in ROLES - {'system'}:
+        raise HTTPException(422, 'Неизвестная роль')
+    result = await db_call('POST', '/db/v1/accounts', {'username': body.username, 'role': body.role, 'password_hash': hash_password(body.password)})
+    await write_log(role, actor_name(x_actor, role), 'создание_пользователя', body.username)
+    return business_ok(result, role)
+
+
+@app.patch('/api/v1/accounts/{username}')
+async def change_account(username: str, body: ChangeAccount, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
+    role = require_role(x_role)
+    allow(role, {'admin'}, 'Пользователей изменяет администратор')
+    if not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{0,63}', username):
+        raise HTTPException(422, 'Некорректное имя')
+    if body.role is not None and body.role not in ROLES - {'system'}:
+        raise HTTPException(422, 'Неизвестная роль')
+    changes = body.model_dump(exclude_none=True)
+    if 'password' in changes:
+        changes['password_hash'] = hash_password(changes.pop('password'))
+    if not changes:
+        raise HTTPException(400, 'Не заданы изменения')
+    result = await db_call('PATCH', f'/db/v1/accounts/{username}', changes)
+    await write_log(role, actor_name(x_actor, role), 'изменение_пользователя', username)
+    return business_ok(result, role)
+
+
+class ServiceSetting(BaseModel):
+    code: str = Field(pattern=r'^[a-z][a-z0-9_]{0,63}$')
+    title: str = Field(min_length=1, max_length=200)
+
+
+class TypeSetting(ServiceSetting):
+    default_level: str
+
+
+@app.put('/api/v1/services')
+async def update_service(body: ServiceSetting, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
+    role = require_role(x_role)
+    allow(role, {'admin'}, 'Справочники изменяет администратор')
+    result = await db_call('PUT', '/db/v1/services', body.model_dump())
+    await write_log(role, actor_name(x_actor, role), 'справочник_сервисов', body.code)
+    return business_ok(result, role)
+
+
+@app.put('/api/v1/incident-types')
+async def update_incident_type(body: TypeSetting, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
+    role = require_role(x_role)
+    allow(role, {'admin'}, 'Справочники изменяет администратор')
+    if body.default_level not in LEVELS:
+        raise HTTPException(422, 'Неизвестный уровень')
+    result = await db_call('PUT', '/db/v1/incident-types', body.model_dump())
+    await write_log(role, actor_name(x_actor, role), 'справочник_типов', body.code)
+    return business_ok(result, role)

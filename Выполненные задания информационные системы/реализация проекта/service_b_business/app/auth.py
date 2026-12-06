@@ -1,16 +1,15 @@
-"""Учебные учётные записи, задаваемые переменными окружения.
-
-Сессия подписана HMAC; пароли никогда не включаются в токен. Для промышленного
-развёртывания используйте централизованную систему идентификации и TLS.
-"""
+"""Пароли пользователей и подписанные сессии учебного стенда."""
 import base64
+import binascii
 import hashlib
 import hmac
 import json
 import os
+import secrets
 import time
 
 ROLES = {'duty', 'senior', 'operator', 'admin', 'auditor'}
+ITERATIONS = 600_000
 
 
 def _encode(data: bytes) -> str:
@@ -21,23 +20,34 @@ def _decode(data: str) -> bytes:
     return base64.urlsafe_b64decode(data + '=' * (-len(data) % 4))
 
 
-def verify_password(role: str, password: str) -> bool:
-    if role not in ROLES:
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, ITERATIONS)
+    return f'pbkdf2_sha256${ITERATIONS}${_encode(salt)}${_encode(digest)}'
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        algorithm, count, salt, digest = stored.split('$')
+        if algorithm != 'pbkdf2_sha256' or int(count) != ITERATIONS:
+            return False
+        result = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), _decode(salt), int(count))
+        return hmac.compare_digest(result, _decode(digest))
+    except (ValueError, TypeError, binascii.Error):
         return False
-    expected = os.environ.get('AUTH_PASSWORD_' + role.upper(), '')
-    return bool(expected) and hmac.compare_digest(expected.encode(), password.encode())
 
 
-def create_session(role: str) -> str:
+def create_session(username: str, role: str, version: int) -> str:
     secret = os.environ.get('SESSION_SECRET', '')
     if len(secret) < 32 or role not in ROLES:
         raise ValueError('SESSION_SECRET должен содержать не менее 32 символов')
-    payload = _encode(json.dumps({'role': role, 'exp': int(time.time()) + 8 * 3600}, separators=(',', ':')).encode())
+    data = {'username': username, 'role': role, 'version': version, 'exp': int(time.time()) + 8 * 3600}
+    payload = _encode(json.dumps(data, separators=(',', ':')).encode())
     signature = _encode(hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest())
     return payload + '.' + signature
 
 
-def read_session(token: str) -> str | None:
+def read_session(token: str) -> dict | None:
     try:
         secret = os.environ.get('SESSION_SECRET', '')
         if len(secret) < 32:
@@ -47,8 +57,10 @@ def read_session(token: str) -> str | None:
         if not hmac.compare_digest(signature, expected):
             return None
         data = json.loads(_decode(payload))
-        if data['role'] not in ROLES or not isinstance(data['exp'], int) or data['exp'] <= time.time():
+        if (data['role'] not in ROLES or not isinstance(data['username'], str)
+            or not isinstance(data['version'], int) or not isinstance(data['exp'], int)
+            or data['exp'] <= time.time()):
             return None
-        return data['role']
-    except (ValueError, KeyError, TypeError, UnicodeError):
+        return data
+    except (ValueError, KeyError, TypeError, UnicodeError, binascii.Error):
         return None
