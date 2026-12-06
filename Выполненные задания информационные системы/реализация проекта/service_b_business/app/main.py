@@ -2,11 +2,16 @@
 from __future__ import annotations
 
 import os
+import asyncio
+import logging
+from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 DB_BASE_URL = os.environ.get("DB_BASE_URL", "http://127.0.0.1:8300").rstrip("/")
@@ -15,7 +20,33 @@ LEVELS = ("L1", "L2", "L3", "L4")
 OPEN_STATUSES = {"новый", "в_работе"}
 STATUSES = OPEN_STATUSES | {"закрыт", "ложная_тревога"}
 
+logger = logging.getLogger(__name__)
+
+
+async def rule_scheduler():
+    interval = max(5, int(os.environ.get("RULE_CHECK_INTERVAL_SECONDS", "30")))
+    while True:
+        try:
+            await evaluate_rules(x_role="system", x_now=None)
+        except Exception:
+            logger.exception("Не удалось проверить таймауты доставки")
+        await asyncio.sleep(interval)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(rule_scheduler()) if os.environ.get("RULE_SCHEDULER_ENABLED", "true").lower() == "true" else None
+    try:
+        yield
+    finally:
+        if task:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Стенд → Реестр — бизнес-логика",
     description=(
         "Живая API инцидентов учебного стенда. "
@@ -106,8 +137,11 @@ async def write_access_journal(request: Request, call_next):
 
 
 async def db_call(method: str, path: str, json_body: dict | None = None) -> Any:
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        response = await client.request(method, f"{DB_BASE_URL}{path}", json=json_body)
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.request(method, f"{DB_BASE_URL}{path}", json=json_body)
+    except httpx.RequestError as exc:
+        raise HTTPException(status_code=503, detail={"ok": False, "layer": "business", "error": "Слой данных недоступен"}) from exc
     if response.status_code >= 400:
         code = response.status_code if response.status_code < 500 else 502
         raise HTTPException(
@@ -441,8 +475,6 @@ async def evaluate_rules(
         )
         changed.append({"incident_id": incident["id"], "delivery": new_state})
         await write_log(role, "система", "правило_B", f"доставка {new_state}", incident["id"])
-    if not changed:
-        await write_log(role, "система", "правило_B", "проверка без изменений", None)
     return business_ok(changed, role)
 
 
@@ -493,3 +525,8 @@ async def audit_summary(x_role: str | None = Header(default=None, alias="X-Role"
         },
         role,
     )
+
+
+@app.get("/", include_in_schema=False)
+async def interface():
+    return FileResponse(Path(__file__).with_name("index.html"))
