@@ -14,6 +14,7 @@ import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from .auth import verify_password, hash_password, create_session, read_session
+from .db_access import db_headers
 from pydantic import BaseModel, Field
 
 DB_BASE_URL = os.environ.get("DB_BASE_URL", "http://127.0.0.1:8300").rstrip("/")
@@ -89,6 +90,22 @@ def allow(role: str, permitted: set[str], message: str) -> None:
         forbid("Роли auditor запрещена запись")
     if role not in permitted:
         forbid(message)
+
+
+def granted(x_role: str | None, permitted: set[str], message: str) -> str:
+    role = require_role(x_role)
+    allow(role, permitted, message)
+    return role
+
+
+def visible(x_role: str | None, readers: set[str], message: str) -> str:
+    role = require_role(x_role)
+    if role not in readers:
+        forbid(message)
+    return role
+
+
+JOURNAL_READERS = {"duty", "senior", "auditor"}
 
 
 def actor_name(x_actor: str | None, fallback: str) -> str:
@@ -231,11 +248,6 @@ async def authenticate(request: Request, call_next):
     return await call_next(request)
 
 
-def db_headers() -> dict[str, str]:
-    token = os.environ.get("DB_API_TOKEN", "")
-    return {"X-Db-Token": token} if token else {}
-
-
 async def db_call(method: str, path: str, json_body: dict | None = None) -> Any:
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
@@ -307,10 +319,27 @@ async def write_history(incident_id: int, actor: str, old_level: str | None, new
     )
 
 
+def registry_channel() -> tuple[str, str, str]:
+    return (
+        os.environ.get("REGISTRY_URL", "http://registry:8400/v1/cards"),
+        os.environ.get("REGISTRY_ALLOWED_URL", "http://registry:8400/v1/cards"),
+        os.environ.get("REGISTRY_TOKEN", ""),
+    )
+
+
+async def post_registry(url: str, token: str, payload: dict[str, Any]) -> int:
+    async with httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as client:
+        response = await client.post(url, headers={"X-Registry-Token": token}, json=payload)
+    response.raise_for_status()
+    return response.status_code
+
+
+async def note_external(incident_id: int, url: str, status: int | None, result: str) -> None:
+    await db_call("POST", "/db/v1/external-calls", {"incident_id": incident_id, "url": url, "http_status": status, "result": result})
+
+
 async def send_registry(incident: dict[str, Any]) -> bool:
-    url = os.environ.get("REGISTRY_URL", "http://registry:8400/v1/cards")
-    allowed = os.environ.get("REGISTRY_ALLOWED_URL", "http://registry:8400/v1/cards")
-    token = os.environ.get("REGISTRY_TOKEN", "")
+    url, allowed, token = registry_channel()
     status = None
     result = ""
     try:
@@ -318,14 +347,11 @@ async def send_registry(incident: dict[str, Any]) -> bool:
             raise ValueError("Адрес не разрешён или токен не настроен")
         payload = {key: incident[key] for key in ("id", "level", "service_title", "type_title", "description", "accumulation_flag", "accumulation_note")}
         payload["incident_id"] = payload.pop("id")
-        async with httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as client:
-            response = await client.post(url, headers={"X-Registry-Token": token}, json=payload)
-        status = response.status_code
-        response.raise_for_status()
+        status = await post_registry(url, token, payload)
         result = "принято HTTP"
     except (httpx.HTTPError, ValueError) as exc:
         result = type(exc).__name__
-    await db_call("POST", "/db/v1/external-calls", {"incident_id": incident["id"], "url": url, "http_status": status, "result": result})
+    await note_external(incident["id"], url, status, result)
     return result == "принято HTTP"
 
 
@@ -333,9 +359,7 @@ async def flush_escalation_outbox() -> None:
     rules = await db_call('GET', '/db/v1/rules')
     if not rules['webhook_enabled']:
         return
-    target = os.environ.get('REGISTRY_URL', 'http://registry:8400/v1/cards')
-    allowed = os.environ.get('REGISTRY_ALLOWED_URL', 'http://registry:8400/v1/cards')
-    token = os.environ.get('REGISTRY_TOKEN', '')
+    target, allowed, token = registry_channel()
     for event in await db_call('GET', '/db/v1/escalation-outbox'):
         status = None
         delivered = False
@@ -343,15 +367,12 @@ async def flush_escalation_outbox() -> None:
         try:
             if target != allowed or not target.endswith('/v1/cards') or not token:
                 raise ValueError('Адрес webhook не разрешён')
-            async with httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as client:
-                response = await client.post(event_url, headers={'X-Registry-Token': token}, json={'event_id': event['id'], 'incident_id': event['incident_id']})
-            status = response.status_code
-            response.raise_for_status()
+            status = await post_registry(event_url, token, {'event_id': event['id'], 'incident_id': event['incident_id']})
             delivered = True
             result = 'эскалация принята HTTP'
         except (httpx.HTTPError, ValueError) as exc:
             result = type(exc).__name__
-        await db_call('POST', '/db/v1/external-calls', {'incident_id': event['incident_id'], 'url': event_url, 'http_status': status, 'result': result})
+        await note_external(event['incident_id'], event_url, status, result)
         await db_call('POST', f"/db/v1/escalation-outbox/{event['id']}", {'delivered': delivered})
 
 
@@ -479,8 +500,7 @@ async def change_level(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = require_role(x_role)
-    allow(role, {"duty", "senior"}, "Менять уровень может дежурный или старший смены")
+    role = granted(x_role, {"duty", "senior"}, "Менять уровень может дежурный или старший смены")
     if body.level not in LEVELS:
         raise HTTPException(status_code=400, detail={"ok": False, "layer": "business", "error": "Уровень должен быть L1, L2, L3 или L4"})
     current = await load_incident(incident_id)
@@ -517,8 +537,7 @@ async def change_status(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = require_role(x_role)
-    allow(role, {"duty", "senior"}, "Менять статус может дежурный или старший смены")
+    role = granted(x_role, {"duty", "senior"}, "Менять статус может дежурный или старший смены")
     if body.status not in STATUSES:
         raise HTTPException(status_code=400, detail={"ok": False, "layer": "business", "error": "Неизвестный статус"})
     await load_incident(incident_id)
@@ -549,30 +568,24 @@ async def ack_card(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = require_role(x_role)
-    allow(role, {"operator"}, "Подтверждать приём может только оператор реестра")
+    role = granted(x_role, {"operator"}, "Подтверждать приём может только оператор реестра")
     cards = await db_call("GET", "/db/v1/registry")
     card = next((item for item in cards if item["id"] == card_id), None)
     if card is None:
         raise HTTPException(status_code=404, detail={"ok": False, "layer": "business", "error": "Карточка реестра не найдена"})
     if card["ack_status"] != "принято":
         acked_by = actor_name(x_actor, "Оператор реестра")
-        target = os.environ.get("REGISTRY_URL", "http://registry:8400/v1/cards")
-        allowed = os.environ.get("REGISTRY_ALLOWED_URL", "http://registry:8400/v1/cards")
-        token = os.environ.get("REGISTRY_TOKEN", "")
+        target, allowed, token = registry_channel()
         if target != allowed or not token:
             raise HTTPException(503, 'Адрес реестра не разрешён или токен не настроен')
         ack_url = f"{target}/{card_id}/ack"
         status = None
         try:
-            async with httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as client:
-                response = await client.post(ack_url, headers={'X-Registry-Token': token}, json={'actor': acked_by})
-            status = response.status_code
-            response.raise_for_status()
+            status = await post_registry(ack_url, token, {'actor': acked_by})
         except httpx.HTTPError as exc:
-            await db_call('POST', '/db/v1/external-calls', {'incident_id': card['incident_id'], 'url': ack_url, 'http_status': status, 'result': type(exc).__name__})
+            await note_external(card['incident_id'], ack_url, status, type(exc).__name__)
             raise HTTPException(503, 'Реестр недоступен: подтверждение не записано') from exc
-        await db_call('POST', '/db/v1/external-calls', {'incident_id': card['incident_id'], 'url': ack_url, 'http_status': status, 'result': 'подтверждение принято HTTP'})
+        await note_external(card['incident_id'], ack_url, status, 'подтверждение принято HTTP')
         await write_log(role, acked_by, "приём", "реестр подтвердил карточку", card["incident_id"])
     return business_ok(await load_incident(card["incident_id"]), role)
 
@@ -582,8 +595,7 @@ async def evaluate_rules(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_now: str | None = Header(default=None, alias="X-Now"),
 ):
-    role = require_role(x_role)
-    allow(role, {"system", "senior"}, "Проверку таймаутов запускает система или старший смены")
+    role = granted(x_role, {"system", "senior"}, "Проверку таймаутов запускает система или старший смены")
     if x_now and role != "senior":
         forbid("Сдвигать часы проверки может только старший смены")
     now = clock(x_now)
@@ -631,17 +643,13 @@ async def evaluate_rules(
 
 @app.get("/api/v1/auth-logs")
 async def auth_log(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = require_role(x_role)
-    if role not in {"duty", "senior", "auditor"}:
-        forbid("Журнал доступа читают дежурный, старший смены и аудитор")
+    role = visible(x_role, JOURNAL_READERS, "Журнал доступа читают дежурный, старший смены и аудитор")
     return business_ok(await db_call("GET", "/db/v1/auth-logs"), role)
 
 
 @app.get("/api/v1/logs")
 async def action_log(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = require_role(x_role)
-    if role not in {"duty", "senior", "auditor"}:
-        forbid("Журнал читают дежурный, старший смены и аудитор")
+    role = visible(x_role, JOURNAL_READERS, "Журнал читают дежурный, старший смены и аудитор")
     return business_ok(await db_call("GET", "/db/v1/logs"), role)
 
 
@@ -689,16 +697,13 @@ class HandoverRequest(BaseModel):
 
 @app.get("/api/v1/handovers")
 async def handovers(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = require_role(x_role)
-    if role not in {"duty", "senior", "auditor"}:
-        forbid("Сдачи смены доступны дежурному, старшему и аудитору")
+    role = visible(x_role, JOURNAL_READERS, "Сдачи смены доступны дежурному, старшему и аудитору")
     return business_ok(await db_call("GET", "/db/v1/handovers"), role)
 
 
 @app.post("/api/v1/handovers", status_code=201)
 async def create_handover(body: HandoverRequest, x_role: str | None = Header(default=None, alias="X-Role"), x_actor: str | None = Header(default=None, alias="X-Actor")):
-    role = require_role(x_role)
-    allow(role, {"duty", "senior"}, "Сдачу создаёт дежурный или старший смены")
+    role = granted(x_role, {"duty", "senior"}, "Сдачу создаёт дежурный или старший смены")
     actor = actor_name(x_actor, role)
     incidents = await db_call("GET", "/db/v1/incidents")
     snapshot = [{k: row.get(k) for k in ("id", "service_title", "type_title", "level", "status", "delivery_state", "registry_ack")} for row in incidents if row["status"] in OPEN_STATUSES]
@@ -709,8 +714,7 @@ async def create_handover(body: HandoverRequest, x_role: str | None = Header(def
 
 @app.post("/api/v1/handovers/{handover_id}/accept")
 async def accept_handover(handover_id: int, x_role: str | None = Header(default=None, alias="X-Role"), x_actor: str | None = Header(default=None, alias="X-Actor")):
-    role = require_role(x_role)
-    allow(role, {"senior"}, "Сдачу принимает старший смены")
+    role = granted(x_role, {"senior"}, "Сдачу принимает старший смены")
     actor = actor_name(x_actor, role)
     result = await db_call("POST", f"/db/v1/handovers/{handover_id}/accept", {"actor": actor})
     await write_log(role, actor, "приём_смены", f"Сдача {handover_id}")
@@ -731,9 +735,7 @@ async def read_notification(notification_id: int, x_role: str | None = Header(de
 
 @app.get("/api/v1/external-calls")
 async def external_calls(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = require_role(x_role)
-    if role not in {"duty", "senior", "auditor"}:
-        forbid("Журнал вызовов доступен дежурному, старшему и аудитору")
+    role = visible(x_role, JOURNAL_READERS, "Журнал вызовов доступен дежурному, старшему и аудитору")
     return business_ok(await db_call("GET", "/db/v1/external-calls"), role)
 
 
@@ -762,8 +764,7 @@ async def get_comments(incident_id: int, x_role: str | None = Header(default=Non
 
 @app.post('/api/v1/incidents/{incident_id}/comments', status_code=201)
 async def add_comment(incident_id: int, body: CommentRequest, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
-    role = require_role(x_role)
-    allow(role, {'duty', 'senior'}, 'Комментирует дежурный или старший')
+    role = granted(x_role, {'duty', 'senior'}, 'Комментирует дежурный или старший')
     await load_incident(incident_id)
     actor = actor_name(x_actor, role)
     result = await db_call('POST', '/db/v1/comments', {'incident_id': incident_id, 'author': actor, 'text': body.text})
@@ -773,8 +774,7 @@ async def add_comment(incident_id: int, body: CommentRequest, x_role: str | None
 
 @app.post('/api/v1/incidents/{incident_id}/assignee')
 async def assign_incident(incident_id: int, body: AssigneeRequest, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
-    role = require_role(x_role)
-    allow(role, {'duty', 'senior'}, 'Ответственного назначает дежурный или старший')
+    role = granted(x_role, {'duty', 'senior'}, 'Ответственного назначает дежурный или старший')
     await load_incident(incident_id)
     await db_call('PATCH', f'/db/v1/incidents/{incident_id}', {'assignee': body.assignee})
     await write_log(role, actor_name(x_actor, role), 'ответственный', body.assignee, incident_id)
@@ -791,8 +791,7 @@ async def get_rules(x_role: str | None = Header(default=None, alias='X-Role')):
 
 @app.put('/api/v1/rules')
 async def update_rules(body: RuleSettings, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
-    role = require_role(x_role)
-    allow(role, {'admin'}, 'Параметры изменяет администратор')
+    role = granted(x_role, {'admin'}, 'Параметры изменяет администратор')
     if body.t2_minutes <= body.t1_minutes:
         raise HTTPException(422, 'T2 должно быть больше T1')
     result = await db_call('PATCH', '/db/v1/rules', body.model_dump())
@@ -844,8 +843,7 @@ async def audit_report(start: str | None = None, end: str | None = None, x_role:
 
 @app.post('/api/v1/incidents/{incident_id}/send')
 async def retry_delivery(incident_id: int, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
-    role = require_role(x_role)
-    allow(role, {'duty', 'senior'}, 'Повторяет отправку дежурный или старший')
+    role = granted(x_role, {'duty', 'senior'}, 'Повторяет отправку дежурный или старший')
     incident = await load_incident(incident_id)
     if incident['level'] == 'L1' or incident['delivery_state'] == 'принято':
         raise HTTPException(409, 'Для этой карточки повтор не требуется')
@@ -861,8 +859,7 @@ async def retry_delivery(incident_id: int, x_role: str | None = Header(default=N
 
 @app.post('/api/v1/incidents/{incident_id}/escalate')
 async def escalate_incident(incident_id: int, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
-    role = require_role(x_role)
-    allow(role, {'duty', 'senior'}, 'Эскалацию запускает дежурный или старший')
+    role = granted(x_role, {'duty', 'senior'}, 'Эскалацию запускает дежурный или старший')
     incident = await load_incident(incident_id)
     if incident['delivery_state'] in {'принято', 'не_требуется', 'эскалация'}:
         raise HTTPException(409, 'Эскалация доставки недоступна')
@@ -895,8 +892,7 @@ async def list_accounts(x_role: str | None = Header(default=None, alias='X-Role'
 
 @app.post('/api/v1/accounts', status_code=201)
 async def create_account(body: NewAccount, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
-    role = require_role(x_role)
-    allow(role, {'admin'}, 'Пользователей создаёт администратор')
+    role = granted(x_role, {'admin'}, 'Пользователей создаёт администратор')
     if body.role not in ROLES - {'system'}:
         raise HTTPException(422, 'Неизвестная роль')
     result = await db_call('POST', '/db/v1/accounts', {'username': body.username, 'role': body.role, 'password_hash': hash_password(body.password)})
@@ -906,8 +902,7 @@ async def create_account(body: NewAccount, x_role: str | None = Header(default=N
 
 @app.patch('/api/v1/accounts/{username}')
 async def change_account(username: str, body: ChangeAccount, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
-    role = require_role(x_role)
-    allow(role, {'admin'}, 'Пользователей изменяет администратор')
+    role = granted(x_role, {'admin'}, 'Пользователей изменяет администратор')
     if not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{0,63}', username):
         raise HTTPException(422, 'Некорректное имя')
     if body.role is not None and body.role not in ROLES - {'system'}:
@@ -933,8 +928,7 @@ class TypeSetting(ServiceSetting):
 
 @app.put('/api/v1/services')
 async def update_service(body: ServiceSetting, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
-    role = require_role(x_role)
-    allow(role, {'admin'}, 'Справочники изменяет администратор')
+    role = granted(x_role, {'admin'}, 'Справочники изменяет администратор')
     result = await db_call('PUT', '/db/v1/services', body.model_dump())
     await write_log(role, actor_name(x_actor, role), 'справочник_сервисов', body.code)
     return business_ok(result, role)
@@ -942,8 +936,7 @@ async def update_service(body: ServiceSetting, x_role: str | None = Header(defau
 
 @app.put('/api/v1/incident-types')
 async def update_incident_type(body: TypeSetting, x_role: str | None = Header(default=None, alias='X-Role'), x_actor: str | None = Header(default=None, alias='X-Actor')):
-    role = require_role(x_role)
-    allow(role, {'admin'}, 'Справочники изменяет администратор')
+    role = granted(x_role, {'admin'}, 'Справочники изменяет администратор')
     if body.default_level not in LEVELS:
         raise HTTPException(422, 'Неизвестный уровень')
     result = await db_call('PUT', '/db/v1/incident-types', body.model_dump())

@@ -5,6 +5,8 @@ import httpx
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
+from .db_access import db_headers
+
 app = FastAPI(title='Учебный реестр инцидентов')
 DB = os.environ.get('DB_BASE_URL', 'http://db-api:8300').rstrip('/')
 
@@ -13,11 +15,6 @@ def authorize(token: str | None):
     expected = os.environ.get('REGISTRY_TOKEN', '')
     if not expected or not token or not hmac.compare_digest(token.encode(), expected.encode()):
         raise HTTPException(401, 'Неверный токен службы')
-
-
-def db_headers() -> dict[str, str]:
-    token = os.environ.get('DB_API_TOKEN', '')
-    return {'X-Db-Token': token} if token else {}
 
 
 async def db(method: str, path: str, body=None):
