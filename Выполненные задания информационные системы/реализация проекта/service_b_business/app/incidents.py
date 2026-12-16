@@ -22,11 +22,11 @@ class IncidentIn(BaseModel):
 
 
 class LevelIn(BaseModel):
-    level: str
+    level: str = Field(max_length=16)
 
 
 class StatusIn(BaseModel):
-    status: str
+    status: str = Field(max_length=64)
 
 
 class HandoverRequest(BaseModel):

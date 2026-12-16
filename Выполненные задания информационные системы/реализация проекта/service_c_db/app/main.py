@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hmac
+import logging
 import os
 import time
 from contextlib import contextmanager
@@ -13,14 +14,12 @@ import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[1]
 SQL_DIR = ROOT / "sql"
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL",
-    "postgresql://stend:stend@127.0.0.1:5432/stend_reestr",
-)
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+logger = logging.getLogger(__name__)
 
 INCIDENT_ASSIGN = {
     "level": "level = %s",
@@ -76,15 +75,29 @@ app = FastAPI(
     title="Стенд → Реестр — слой данных",
     description="PostgreSQL. Роли здесь не проверяются: это делает слой бизнес-логики. Если задан DB_API_TOKEN, вызовы /db/ принимает только служба с этим секретом.",
     version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 DB_API_TOKEN = os.environ.get("DB_API_TOKEN", "")
 
 
+@app.exception_handler(Exception)
+async def hide_database_error(request: Request, exc: Exception):
+    """Наружу не отдаём текст PostgreSQL: имя таблицы и ограничение остаются в журнале процесса."""
+    if isinstance(exc, HTTPException):
+        detail = exc.detail if isinstance(exc.detail, (str, dict)) else "Ошибка слоя данных"
+        body = {"detail": detail} if isinstance(detail, str) else detail
+        return JSONResponse(body, status_code=exc.status_code)
+    logger.exception("Ошибка слоя данных")
+    return JSONResponse({"ok": False, "layer": "database", "error": "Ошибка слоя данных"}, status_code=500)
+
+
 @app.middleware("http")
 async def require_service_token(request: Request, call_next):
-    if DB_API_TOKEN and request.url.path.startswith("/db/"):
+    if request.url.path.startswith("/db/"):
         given = request.headers.get("x-db-token", "")
-        if not given or not hmac.compare_digest(given, DB_API_TOKEN):
+        if len(DB_API_TOKEN) < 32 or len(given) != len(DB_API_TOKEN) or not hmac.compare_digest(given, DB_API_TOKEN):
             return JSONResponse({"ok": False, "layer": "database", "error": "Нет доступа к слою данных"}, status_code=401)
     return await call_next(request)
 
@@ -117,13 +130,21 @@ def connect():
 
 
 def script_statements(text: str) -> list[str]:
+    """Режет файл по ; в конце строки. Точка с запятой внутри кавычек команду не заканчивает.
+
+    Функции PL/pgSQL с $$ в схеме не используются.
+    """
     statements: list[str] = []
     chunk: list[str] = []
+    quoted = False
     for line in text.splitlines():
-        if line.strip().startswith("--"):
+        if not quoted and line.strip().startswith("--"):
             continue
         chunk.append(line)
-        if line.strip().endswith(";"):
+        for char in line:
+            if char == "'":
+                quoted = not quoted
+        if not quoted and line.strip().endswith(";"):
             statement = "\n".join(chunk).strip()
             if statement:
                 statements.append(statement)
@@ -145,6 +166,10 @@ def init_db() -> None:
 
 @app.on_event("startup")
 def startup() -> None:
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL не задан")
+    if len(DB_API_TOKEN) < 32:
+        raise RuntimeError("DB_API_TOKEN должен содержать не менее 32 символов")
     last_error: Exception | None = None
     for _ in range(20):
         try:
@@ -171,82 +196,82 @@ def many(query: str, params: tuple = ()) -> list[dict[str, Any]]:
 
 
 class IncidentIn(BaseModel):
-    author: str
+    author: str = Field(max_length=200)
     service_id: int
     type_id: int
-    description: str
-    level: str
-    level_source: str
-    status: str = "новый"
+    description: str = Field(max_length=4000)
+    level: str = Field(max_length=16)
+    level_source: str = Field(max_length=64)
+    status: str = Field(default="новый", max_length=64)
     accumulation_flag: bool = False
-    accumulation_note: str = ""
+    accumulation_note: str = Field(default="", max_length=8000)
 
 
 class IncidentPatch(BaseModel):
-    level: str | None = None
-    level_source: str | None = None
-    status: str | None = None
-    description: str | None = None
-    assignee: str | None = None
+    level: str | None = Field(default=None, max_length=16)
+    level_source: str | None = Field(default=None, max_length=64)
+    status: str | None = Field(default=None, max_length=64)
+    description: str | None = Field(default=None, max_length=4000)
+    assignee: str | None = Field(default=None, max_length=200)
     accumulation_flag: bool | None = None
-    accumulation_note: str | None = None
+    accumulation_note: str | None = Field(default=None, max_length=8000)
 
 
 class HistoryIn(BaseModel):
     incident_id: int
-    actor: str
-    old_level: str | None = None
-    new_level: str
-    source: str
+    actor: str = Field(max_length=200)
+    old_level: str | None = Field(default=None, max_length=16)
+    new_level: str = Field(max_length=16)
+    source: str = Field(max_length=64)
 
 
 class DeliveryIn(BaseModel):
     incident_id: int
-    state: str
-    sent_at: str | None = None
-    attempt_count: int = 0
+    state: str = Field(max_length=64)
+    sent_at: str | None = Field(default=None, max_length=40)
+    attempt_count: int = Field(default=0, ge=0, le=10000)
 
 
 class DeliveryPatch(BaseModel):
-    state: str | None = None
-    sent_at: str | None = None
-    attempt_count: int | None = None
+    state: str | None = Field(default=None, max_length=64)
+    sent_at: str | None = Field(default=None, max_length=40)
+    attempt_count: int | None = Field(default=None, ge=0, le=10000)
 
 
 class RegistryIn(BaseModel):
     incident_id: int
-    level: str
-    service_title: str
-    type_title: str
-    description: str
+    level: str = Field(max_length=16)
+    service_title: str = Field(max_length=200)
+    type_title: str = Field(max_length=200)
+    description: str = Field(max_length=4000)
     accumulation_flag: bool = False
-    accumulation_note: str = ""
+    accumulation_note: str = Field(default="", max_length=8000)
 
 
 class RegistryPatch(BaseModel):
-    ack_status: str | None = None
-    acked_at: str | None = None
-    acked_by: str | None = None
-    level: str | None = None
+    ack_status: str | None = Field(default=None, max_length=64)
+    acked_at: str | None = Field(default=None, max_length=40)
+    acked_by: str | None = Field(default=None, max_length=200)
+    level: str | None = Field(default=None, max_length=16)
     accumulation_flag: bool | None = None
-    accumulation_note: str | None = None
+    accumulation_note: str | None = Field(default=None, max_length=8000)
 
 
 class LogIn(BaseModel):
-    role: str
-    actor: str
-    action: str
+    role: str = Field(max_length=64)
+    actor: str = Field(max_length=200)
+    action: str = Field(max_length=64)
     incident_id: int | None = None
-    detail: str = ""
+    detail: str = Field(default="", max_length=4000)
 
 
 class AuthLogIn(BaseModel):
-    role_code: str
-    user_name: str = ""
-    method: str
-    path: str
-    http_status: int
-    detail: str = ""
+    role_code: str = Field(max_length=64)
+    user_name: str = Field(default="", max_length=200)
+    method: str = Field(max_length=16)
+    path: str = Field(max_length=200)
+    http_status: int = Field(ge=100, le=599)
+    detail: str = Field(default="", max_length=4000)
 
 
 @app.get("/health")
@@ -503,13 +528,13 @@ def patch_registry(card_id: int, body: RegistryPatch):
 
 
 class HandoverIn(BaseModel):
-    author: str
-    note: str = ""
-    incidents: list[dict[str, Any]]
+    author: str = Field(max_length=200)
+    note: str = Field(default="", max_length=4000)
+    incidents: list[dict[str, Any]] = Field(max_length=500)
 
 
 class HandoverAccept(BaseModel):
-    actor: str
+    actor: str = Field(max_length=200)
 
 
 @app.get("/db/v1/handovers")
@@ -534,9 +559,9 @@ def accept_handover(handover_id: int, body: HandoverAccept):
 
 
 class NotificationIn(BaseModel):
-    role: str
+    role: str = Field(max_length=64)
     incident_id: int
-    message: str
+    message: str = Field(max_length=500)
 
 
 @app.get("/db/v1/notifications/{role}")
@@ -556,9 +581,9 @@ def read_notification(notification_id: int, role: str):
 
 class ExternalCallIn(BaseModel):
     incident_id: int
-    url: str
-    http_status: int | None = None
-    result: str
+    url: str = Field(max_length=500)
+    http_status: int | None = Field(default=None, ge=100, le=599)
+    result: str = Field(max_length=200)
 
 
 @app.post('/db/v1/external-calls', status_code=201)
@@ -573,8 +598,8 @@ def external_calls():
 
 class CommentIn(BaseModel):
     incident_id: int
-    author: str
-    text: str
+    author: str = Field(max_length=200)
+    text: str = Field(min_length=1, max_length=4000)
 
 
 @app.get('/db/v1/incidents/{incident_id}/comments')
@@ -588,10 +613,10 @@ def add_comment(body: CommentIn):
 
 
 class RuleSettings(BaseModel):
-    n: int
-    t_minutes: int
-    t1_minutes: int
-    t2_minutes: int
+    n: int = Field(ge=2, le=1000)
+    t_minutes: int = Field(ge=1, le=10080)
+    t1_minutes: int = Field(ge=1, le=10080)
+    t2_minutes: int = Field(ge=2, le=20160)
     webhook_enabled: bool
 
 
@@ -601,15 +626,15 @@ def update_rules(body: RuleSettings):
 
 
 class AccountCreate(BaseModel):
-    username: str
-    role: str
-    password_hash: str
+    username: str = Field(max_length=64)
+    role: str = Field(max_length=64)
+    password_hash: str = Field(max_length=500)
 
 
 class AccountPatch(BaseModel):
-    role: str | None = None
+    role: str | None = Field(default=None, max_length=64)
     active: bool | None = None
-    password_hash: str | None = None
+    password_hash: str | None = Field(default=None, max_length=500)
 
 
 @app.get('/db/v1/accounts')
@@ -698,7 +723,7 @@ def receive_escalation(body: RegistryEscalation):
 
 
 class RegistryAck(BaseModel):
-    actor: str
+    actor: str = Field(max_length=200)
 
 
 @app.post('/db/v1/registry/{card_id}/ack')
@@ -714,14 +739,14 @@ def atomic_registry_ack(card_id: int, body: RegistryAck):
 
 
 class ServiceSetting(BaseModel):
-    code: str
-    title: str
+    code: str = Field(max_length=64)
+    title: str = Field(max_length=200)
 
 
 class TypeSetting(BaseModel):
-    code: str
-    title: str
-    default_level: str
+    code: str = Field(max_length=64)
+    title: str = Field(max_length=200)
+    default_level: str = Field(max_length=16)
 
 
 @app.put('/db/v1/services')

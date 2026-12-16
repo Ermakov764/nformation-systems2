@@ -23,6 +23,15 @@ from .roles import MESSAGES, Role, refuse
 router = APIRouter()
 ROLES = {item.value for item in Role}
 ITERATIONS = 600_000
+# Такой же дорогой хеш, как у настоящей записи. Его нет в базе.
+DUMMY_HASH = "pbkdf2_sha256$600000$c3RhbmQtZHVtbXktc2FsdA$b4pPc4sMiU94FtktnRXnCqpIzzNtTW0AtXWUii3QZe0"
+LOGIN_NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,63}")
+# Ключ — адрес соединения и логин. После пяти ошибок эта пара закрыта на 60 секунд.
+# Отдельный счётчик адреса не даёт обходить блокировку сменой логина.
+# Живая блокировка из словаря не удаляется: при переполнении новые попытки тоже получают отказ.
+ATTEMPTS: dict[tuple[str, str], tuple[int, float]] = {}
+ADDRESS_ATTEMPTS: dict[str, tuple[int, float]] = {}
+FULL_UNTIL = 0.0
 
 
 def _encode(data: bytes) -> str:
@@ -84,11 +93,69 @@ class LoginRequest(BaseModel):
     password: str = Field(max_length=256)
 
 
+def caller_address(request: Request) -> str:
+    """Адрес берётся из соединения, а не из заголовка, который можно подставить."""
+    if request.client is None:
+        return ""
+    return request.client.host
+
+
+def _expired(until: float) -> bool:
+    return bool(until) and time.time() >= until
+
+
+def _drop_expired(table: dict) -> None:
+    for key, value in list(table.items()):
+        if _expired(value[1]):
+            table.pop(key, None)
+
+
+def _remember(table: dict, key, count: int, until: float) -> None:
+    """Записывает счётчик. Если места нет, старые блокировки остаются, а новые попытки закрываются."""
+    global FULL_UNTIL
+    if key not in table and len(table) >= 1000:
+        _drop_expired(table)
+    if key not in table and len(table) >= 1000:
+        FULL_UNTIL = time.time() + 60
+        return
+    table[key] = (count, until)
+
+
+def _blocked(table: dict, key) -> bool:
+    count, until = table.get(key, (0, 0.0))
+    if _expired(until):
+        table.pop(key, None)
+        return False
+    return bool(until)
+
+
+def login_blocked(address: str, username: str) -> bool:
+    if time.time() < FULL_UNTIL:
+        return True
+    return _blocked(ATTEMPTS, (address, username)) or _blocked(ADDRESS_ATTEMPTS, address)
+
+
+def note_login_failure(address: str, username: str) -> None:
+    for table, key, limit in (
+        (ATTEMPTS, (address, username), 5),
+        (ADDRESS_ATTEMPTS, address, 10),
+    ):
+        count, until = table.get(key, (0, 0.0))
+        if _expired(until):
+            count = 0
+        count += 1
+        _remember(table, key, count, time.time() + 60 if count >= limit else 0.0)
+
+
 @router.post("/auth/login")
-async def login(body: LoginRequest):
+async def login(body: LoginRequest, request: Request):
     """Одинаковый ответ и для неверного пароля, и для отключённой учётной записи."""
     username = body.role.strip().lower()
-    if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,63}", username):
+    address = caller_address(request)
+    if login_blocked(address, username):
+        refuse(429)
+    if not LOGIN_NAME.fullmatch(username):
+        note_login_failure(address, username)
         refuse(401, "Неверная учётная запись или пароль")
     try:
         account = await db_client.db_call("GET", f"/db/v1/accounts/{username}")
@@ -96,7 +163,9 @@ async def login(body: LoginRequest):
         if exc.status_code != 404:
             raise
         account = None
-    if not account or not account["active"] or not verify_password(body.password, account["password_hash"]):
+    stored = account["password_hash"] if account else DUMMY_HASH
+    password_ok = verify_password(body.password, stored)
+    if not account or not account["active"] or not password_ok:
         journal_role = username if username in ROLES else "system"
         try:
             await db_client.db_call(
@@ -113,7 +182,12 @@ async def login(body: LoginRequest):
             )
         except HTTPException:
             pass
+        note_login_failure(address, username)
         refuse(401, "Неверная учётная запись или пароль")
+    ATTEMPTS.pop((address, username), None)
+    # Новый вход увеличивает версию сессии: ранее выданная cookie больше не подходит.
+    await db_client.db_call("PATCH", f"/db/v1/accounts/{username}", {"role": account["role"]})
+    account = await db_client.db_call("GET", f"/db/v1/accounts/{username}")
     try:
         token = create_session(username, account["role"], account["session_version"])
     except ValueError as exc:
@@ -126,21 +200,28 @@ async def login(body: LoginRequest):
         samesite="strict",
         secure=os.environ.get("COOKIE_SECURE", "false").lower() == "true",
         max_age=28800,
+        path="/",
     )
     return response
 
 
 @router.post("/auth/logout")
-async def logout():
-    """Удаляет cookie. Следующий запрос без новой сессии получает 401."""
+async def logout(request: Request):
+    """Удаляет cookie и отзывает сессию, даже если её копию сохранили заранее."""
     response = JSONResponse({"ok": True})
-    response.delete_cookie("stend_session")
+    response.delete_cookie("stend_session", path="/")
+    session = read_session(request.cookies.get("stend_session", ""))
+    if session and LOGIN_NAME.fullmatch(session["username"]):
+        try:
+            await db_client.db_call("PATCH", f"/db/v1/accounts/{session['username']}", {"role": session["role"]})
+        except HTTPException:
+            pass
     return response
 
 
 async def current_session(request: Request) -> dict:
     session = read_session(request.cookies.get("stend_session", ""))
-    if not session:
+    if not session or not LOGIN_NAME.fullmatch(session["username"]):
         refuse(401, MESSAGES[401])
     try:
         account = await db_client.db_call("GET", f"/db/v1/accounts/{session['username']}")

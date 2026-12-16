@@ -8,10 +8,9 @@ services:
       POSTGRES_USER: stend
       POSTGRES_PASSWORD: stend
       POSTGRES_DB: stend_reestr
-    ports:
-      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # Порт наружу не публикуется: к базе ходит только db-api внутри сети Compose.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U stend -d stend_reestr"]
       interval: 5s

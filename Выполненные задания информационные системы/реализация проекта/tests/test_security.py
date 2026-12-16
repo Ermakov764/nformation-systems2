@@ -1,5 +1,6 @@
 """Авторизация и права доступа."""
 import os
+import time
 import unittest
 from unittest.mock import AsyncMock, patch
 
@@ -44,16 +45,97 @@ class SecurityTests(unittest.TestCase):
 
         with patch.object(db_client, "db_call", new=AsyncMock(side_effect=db)):
             with self.assertRaises(HTTPException) as error:
-                asyncio.run(auth.login(auth.LoginRequest(role="duty", password="correct-password")))
+                asyncio.run(auth.login(auth.LoginRequest(role="duty", password="correct-password"), login_request("198.51.100.4")))
         self.assertEqual(error.exception.status_code, 401)
         self.assertNotIn("correct-password", error.exception.detail)
 
+    def test_login_locks_after_five_failures(self):
+        import asyncio
+
+        request = login_request("203.0.113.9")
+        auth.ATTEMPTS.pop(("203.0.113.9", "lockuser"), None)
+
+        async def db(method, path, body=None):
+            return None
+
+        body = auth.LoginRequest(role="lockuser", password="wrong-password")
+        with patch.object(db_client, "db_call", new=AsyncMock(side_effect=db)) as call:
+            for _ in range(5):
+                with self.assertRaises(HTTPException) as error:
+                    asyncio.run(auth.login(body, request))
+                self.assertEqual(error.exception.status_code, 401)
+            calls_before_lock = call.await_count
+            with self.assertRaises(HTTPException) as error:
+                asyncio.run(auth.login(body, request))
+        self.assertEqual(error.exception.status_code, 429)
+        self.assertEqual(error.exception.detail, "Превышено количество попыток")
+        self.assertEqual(call.await_count, calls_before_lock)
+        auth.ATTEMPTS.pop(("203.0.113.9", "lockuser"), None)
+        auth.ADDRESS_ATTEMPTS.pop("203.0.113.9", None)
+
+    def test_login_lock_survives_many_other_names(self):
+        auth.ATTEMPTS.clear()
+        auth.ADDRESS_ATTEMPTS.clear()
+        auth.FULL_UNTIL = 0.0
+        auth.ATTEMPTS[("198.51.100.1", "duty")] = (5, time.time() + 60)
+        for index in range(1005):
+            auth.note_login_failure("198.51.100.50", f"name{index}")
+        self.assertIn(("198.51.100.1", "duty"), auth.ATTEMPTS)
+        self.assertTrue(auth.login_blocked("198.51.100.1", "duty"))
+        self.assertTrue(auth.login_blocked("198.51.100.50", "another"))
+        auth.ATTEMPTS.clear()
+        auth.ADDRESS_ATTEMPTS.clear()
+        auth.FULL_UNTIL = 0.0
+
+    def test_one_address_locks_after_ten_names(self):
+        import asyncio
+        auth.ADDRESS_ATTEMPTS["203.0.113.77"] = (10, time.time() + 60)
+        with patch.object(db_client, "db_call", new=AsyncMock()) as call:
+            with self.assertRaises(HTTPException) as error:
+                asyncio.run(auth.login(auth.LoginRequest(role="other", password="wrong-password"), login_request("203.0.113.77")))
+        self.assertEqual(error.exception.status_code, 429)
+        self.assertEqual(call.await_count, 0)
+        auth.ADDRESS_ATTEMPTS.pop("203.0.113.77", None)
+
+    def test_oversized_body_is_refused(self):
+        import asyncio
+        from service_b_business.app.main import remember_body
+
+        class Request:
+            headers = {"content-length": "70000"}
+            url = type("URL", (), {"path": "/auth/login", "query": ""})()
+
+            async def stream(self):
+                yield b""
+
+        self.assertFalse(asyncio.run(remember_body(Request())))
+
+        class Chunked:
+            headers = {}
+            url = type("URL", (), {"path": "/auth/login", "query": ""})()
+
+            async def stream(self):
+                yield b"a" * 40_000
+                yield b"b" * 40_000
+
+        self.assertFalse(asyncio.run(remember_body(Chunked())))
+
     def test_logout_invalidates_session(self):
         import asyncio
-        response = asyncio.run(auth.logout())
+        response = asyncio.run(auth.logout(login_request("198.51.100.10")))
         cookie = response.headers["set-cookie"]
         self.assertIn("stend_session=", cookie)
         self.assertIn("Max-Age=0", cookie)
+
+        with patch.dict(os.environ, {"SESSION_SECRET": "x" * 40}):
+            token = auth.create_session("duty", "duty", 1)
+            request = login_request("198.51.100.10")
+            request.scope["headers"] = [(b"cookie", f"stend_session={token}".encode())]
+            request.__dict__.pop("_headers", None)
+            request.__dict__.pop("_cookies", None)
+            with patch.object(db_client, "db_call", new=AsyncMock()) as call:
+                asyncio.run(auth.logout(request))
+        call.assert_any_await("PATCH", "/db/v1/accounts/duty", {"role": "duty"})
 
     def test_failed_login_is_journaled_without_password(self):
         import asyncio
@@ -65,7 +147,7 @@ class SecurityTests(unittest.TestCase):
 
         with patch.object(db_client, "db_call", new=AsyncMock(side_effect=db)) as call:
             with self.assertRaises(HTTPException) as error:
-                asyncio.run(auth.login(auth.LoginRequest(role="duty", password="wrong-password")))
+                asyncio.run(auth.login(auth.LoginRequest(role="duty", password="wrong-password"), login_request("198.51.100.8")))
         self.assertEqual(error.exception.status_code, 401)
         journal = call.await_args.args[2]
         self.assertEqual(journal["path"], "/auth/login")
@@ -112,6 +194,40 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(error.exception.detail, "Сервис временно недоступен")
         self.assertNotIn("offline", error.exception.detail)
 
+    def test_forged_role_header_is_ignored(self):
+        from fastapi.testclient import TestClient
+        from service_b_business.app.main import app
+
+        async def db(method, path, body=None):
+            if str(path).startswith("/db/v1/accounts/"):
+                return {"username": "duty", "role": "duty", "active": True, "session_version": 1, "password_hash": "x"}
+            if path == "/db/v1/registry":
+                return [{"id": 1, "level": "L3", "incident_id": 5}]
+            return {}
+
+        from contextlib import asynccontextmanager
+
+        @asynccontextmanager
+        async def no_startup(_app):
+            yield
+
+        previous = app.router.lifespan_context
+        app.router.lifespan_context = no_startup
+        try:
+            with patch.dict(os.environ, {"SESSION_SECRET": "x" * 40}):
+                token = auth.create_session("duty", "duty", 1)
+                with patch.object(db_client, "db_call", new=AsyncMock(side_effect=db)):
+                    with TestClient(app) as client:
+                        response = client.get(
+                            "/api/v1/registry/queue",
+                            headers={"X-Role": "operator", "X-Requested-By": "stend-ui"},
+                            cookies={"stend_session": token},
+                        )
+        finally:
+            app.router.lifespan_context = previous
+        self.assertEqual(response.status_code, 403)
+        self.assertNotIn("L3", response.text)
+
     def test_operator_can_read_registry_queue(self):
         import asyncio
 
@@ -123,6 +239,15 @@ class SecurityTests(unittest.TestCase):
         with patch.object(db_client, "db_call", new=AsyncMock(side_effect=db)):
             result = asyncio.run(delivery.registry_queue(None, "operator"))
         self.assertEqual(result["data"][0]["level"], "L3")
+
+
+def login_request(address: str):
+    from starlette.requests import Request
+    return Request({
+        "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+        "method": "POST", "scheme": "http", "path": "/auth/login", "raw_path": b"/auth/login",
+        "query_string": b"", "headers": [], "client": (address, 50000), "server": ("test", 80),
+    })
 
 
 def rules_evaluate():

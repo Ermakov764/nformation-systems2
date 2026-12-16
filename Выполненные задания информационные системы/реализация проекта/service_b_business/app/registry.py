@@ -3,17 +3,18 @@ import hmac
 import os
 import httpx
 from fastapi import FastAPI, Header, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .db_client import db_headers
 
-app = FastAPI(title='Учебный реестр инцидентов')
+app = FastAPI(title='Учебный реестр инцидентов', docs_url=None, redoc_url=None, openapi_url=None)
 DB = os.environ.get('DB_BASE_URL', 'http://db-api:8300').rstrip('/')
 
 
 def authorize(token: str | None):
+    """Короткий токен не принимается. Сравнение идёт только при равной длине."""
     expected = os.environ.get('REGISTRY_TOKEN', '')
-    if not expected or not token or not hmac.compare_digest(token.encode(), expected.encode()):
+    if len(expected) < 32 or not token or len(token) != len(expected) or not hmac.compare_digest(token, expected):
         raise HTTPException(401, 'Неверный токен службы')
 
 
@@ -30,12 +31,12 @@ async def db(method: str, path: str, body=None):
 
 class Card(BaseModel):
     incident_id: int
-    level: str
-    service_title: str
-    type_title: str
-    description: str
+    level: str = Field(max_length=16)
+    service_title: str = Field(max_length=200)
+    type_title: str = Field(max_length=200)
+    description: str = Field(max_length=4000)
     accumulation_flag: bool = False
-    accumulation_note: str = ''
+    accumulation_note: str = Field(default="", max_length=8000)
 
 
 @app.get('/health')
@@ -61,7 +62,7 @@ async def receive_escalation(body: Escalation, x_registry_token: str | None = He
 
 
 class Acknowledgement(BaseModel):
-    actor: str
+    actor: str = Field(max_length=200)
 
 
 @app.post('/v1/cards/{card_id}/ack')
