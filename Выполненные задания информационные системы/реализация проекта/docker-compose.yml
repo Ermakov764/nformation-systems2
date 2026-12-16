@@ -23,6 +23,7 @@ services:
     container_name: stend-db-api
     environment:
       DATABASE_URL: postgresql://stend:stend@postgres:5432/stend_reestr
+      DB_API_TOKEN: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_credentials.py}
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,6 +39,7 @@ services:
     command: ["uvicorn", "app.registry:app", "--host", "0.0.0.0", "--port", "8400"]
     environment:
       DB_BASE_URL: http://db-api:8300
+      DB_API_TOKEN: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_credentials.py}
       REGISTRY_TOKEN: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_credentials.py}
     depends_on:
       db-api:
@@ -50,6 +52,7 @@ services:
       - "127.0.0.1:8200:8200"
     environment:
       DB_BASE_URL: http://db-api:8300
+      DB_API_TOKEN: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_credentials.py}
       REGISTRY_URL: http://registry:8400/v1/cards
       REGISTRY_ALLOWED_URL: http://registry:8400/v1/cards
       REGISTRY_TOKEN: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_credentials.py}

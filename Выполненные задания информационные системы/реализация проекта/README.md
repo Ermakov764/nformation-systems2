@@ -26,6 +26,14 @@ docker compose up -d --build
 ## Проверки
 
 ```bash
-python -m pip install -r service_b_business/requirements.txt
-python -m unittest discover -s tests -v
+./scripts/ci_check.sh
 ```
+
+Локально без сценария сборки:
+
+```bash
+python -m pip install -r service_b_business/requirements.txt
+RULE_SCHEDULER_ENABLED=false python -m unittest discover -s tests -v
+```
+
+Документ для сдачи (матрицы переходов и покрытие тестами): `../Документация БРПО/Матрица_переходов_и_покрытие_тестами.pdf` (пересборка: `./scripts/render_testing_doc_pdf.sh`).

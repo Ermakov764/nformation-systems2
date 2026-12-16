@@ -1,0 +1,328 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Программа испытаний и матрицы переходов, ветвлений и вызовов — ИС «Стенд — Реестр»</title><style>
+@page{size:A4;margin:20mm 17mm 19mm 23mm;@bottom-right{content:counter(page);font-family:"DejaVu Sans",sans-serif;font-size:8pt;color:#48576a}}@page:first{@bottom-right{content:none}}*{box-sizing:border-box}body{font-family:"DejaVu Sans",sans-serif;font-size:9.1pt;line-height:1.42;color:#171c24}h1{font-size:18pt;line-height:1.22}h2{font-size:13pt;border-bottom:1px solid #9baabd;padding-bottom:4pt;margin:16pt 0 8pt;break-after:avoid}h3{font-size:10.3pt;margin:10pt 0 5pt;break-after:avoid}p{margin:5pt 0}ul{margin:4pt 0;padding-left:17pt}li{margin:3pt 0}table{width:100%;border-collapse:collapse;font-size:7.7pt;margin:6pt 0 11pt;table-layout:fixed}th,td{border:0.6pt solid #8997aa;padding:4pt;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eef5;text-align:left}tr{break-inside:avoid}thead{display:table-header-group}.cover{height:245mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center;break-after:page}.cover p{text-align:center}.cover h1{margin-top:38mm}.meta{text-align:left;margin:0 12mm}.meta p{text-align:left}.small{font-size:8pt;color:#48576a}code{font-family:"DejaVu Sans Mono",monospace;font-size:7.7pt}.page{break-before:page}
+figure.diagram{margin:9pt 0 13pt;break-inside:avoid;text-align:center}figure.diagram svg{display:block;width:100%;max-height:95mm;height:auto;border:0.6pt solid #9baabd;background:#fff}figure.diagram.wide svg{max-height:110mm}.adj-layout{width:100%;display:table;table-layout:fixed;border-collapse:separate;border-spacing:10pt 0;margin:8pt 0 12pt;break-inside:avoid}.adj-layout>.col{display:table-cell;vertical-align:top}.adj-layout>.col-matrix{width:62%}.adj-layout>.col-graph{width:38%}table.adj-matrix{font-size:6.6pt;margin:0}table.adj-matrix th,table.adj-matrix td{text-align:center;padding:3pt 2pt;vertical-align:middle}table.adj-matrix th.row-hdr,table.adj-matrix th.corner{text-align:left;font-size:6.4pt}table.adj-matrix td.yes{background:#eef6ee}table.adj-matrix td.no{background:#fdf5f5}table.adj-matrix td.via{background:#f8fafc}table.adj-matrix td.int{background:#f4f7fb}table.adj-matrix .z{font-size:6pt;color:#48576a;display:block;margin-top:1pt}table.shifr{font-size:7.4pt;margin-bottom:8pt}figure.diagram figcaption{font-size:8.2pt;line-height:1.38;text-align:left;margin-top:5pt;color:#303947}figure.diagram .hint{font-size:7.8pt;color:#48576a;margin-top:3pt}p.hint{margin:3pt 0 10pt}
+</style></head><body>
+<div class="cover"><div><p>УЧЕБНЫЙ ПРОЕКТ ПО ДИСЦИПЛИНЕ<br>«АРХИТЕКТУРА И РАЗРАБОТКА ИНФОРМАЦИОННЫХ СИСТЕМ»</p><h1>ПРОГРАММА ИСПЫТАНИЙ<br>МАТРИЦЫ ПЕРЕХОДОВ, ВЕТВЛЕНИЙ И ВЫЗОВОВ</h1><p>Информационная система «Стенд — Реестр»</p></div><div class="meta"><p><b>Версия исходного кода:</b> Git <code>504494b</code></p><p><b>Дата документа:</b> 16.12.2026</p><p><b>Исполнитель:</b> Ермаков Лаврентий</p><p><b>Проверил:</b> __________________ &nbsp;&nbsp; <b>Дата:</b> __________</p></div><p>2026</p></div>
+
+<h2>1. Назначение документа</h2>
+<p>Документ описывает испытания версии <code>504494b</code> учебной ИС учёта инцидентов и передачи карточек в реестр. Содержит уровни L1–L4 и правила A/B/C, матрицу переходов (П-*), матрицу ветвлений (В-*), матрицу вызовов, матрицу покрытия тестирования, сценарии и регрессию сборки. По тексту идут <b>рисунки 1, 1а, 1б, 2–8</b> (схемы для разделов 3 и 5–9).</p>
+<p>Нормативная база: процессы 5.12, 5.18, 5.6 и 5.7 ГОСТ Р 56939-2024; уровни испытаний — ГОСТ Р 56920.</p>
+
+<h2>2. Уровни важности L1–L4</h2>
+<p>Уровень задаёт срочность для центра и маршрут карточки. Кратко: L1 остаётся на стенде; L2–L4 уходят в реестр; для L3/L4 действует контроль подтверждения приёма и таймеры правила B.</p>
+<table><thead><tr><th style="width:9%">Уровень</th><th style="width:12%">Название</th><th style="width:22%">Смысл</th><th style="width:28%">Действие системы</th><th style="width:29%">Пример (учебный)</th></tr></thead><tbody>
+<tr><td><b>L1</b></td><td>Низкая</td><td>Центр не нужен срочно</td><td>Карточка только на стенде, в реестр не отправляется, доставка «не требуется»</td><td>Краткий таймаут вспомогательного сервиса, быстро восстановился</td></tr>
+<tr><td><b>L2</b></td><td>Средняя</td><td>Центр должен знать</td><td>Автоотправка в реестр (webhook); жёсткий контур T1/T2 в реализации ориентирован на L3/L4</td><td>Повторные сбои второстепенного сервиса за смену</td></tr>
+<tr><td><b>L3</b></td><td>Высокая</td><td>Нужно внимание оператора реестра</td><td>Отправка в реестр, уведомление оператора; ожидание подтверждения приёма; при задержке — повтор (T1) и эскалация (T2)</td><td>Недоступность основного сервиса стенда</td></tr>
+<tr><td><b>L4</b></td><td>Критическая</td><td>Сигнал должен дойти</td><td>Сразу в реестр; нет подтверждения приёма в срок — обязательны повтор и эскалация по правилу B</td><td>Падение нескольких ключевых сервисов или сбой канала при уже критичной карточке</td></tr>
+</tbody></table>
+
+<h2>3. Правила автоматической обработки A, B, C</h2>
+<table><thead><tr><th style="width:8%">Правило</th><th style="width:22%">Вход (условие)</th><th style="width:35%">Действие системы</th><th style="width:20%">Кто может вмешаться</th><th style="width:15%">Закрывает проблему</th></tr></thead><tbody>
+<tr><td><b>A</b></td><td>Выбран тип инцидента при создании карточки</td><td>Подставить уровень L1–L4 из справочника типов; записать источник «правило A»; любая ручная смена уровня пишется в историю</td><td>Дежурный или старший меняет уровень вручную</td><td>Разнобой уровней между сменами (П-2)</td></tr>
+<tr><td><b>B</b></td><td>Карточка L3/L4 отправлена в реестр; нет подтверждения приёма за T1, затем за T2 (T2 &gt; T1)</td><td>После T1 — автоповтор отправки; после T2 — эскалация (уведомление, усиление контроля на стенде)</td><td>Оператор ставит подтверждение приёма; старший разбирает эскалацию</td><td>«Зависшая» доставка без контроля (П-3)</td></tr>
+<tr><td><b>C</b></td><td>Не менее N открытых инцидентов одного сервиса за окно T минут</td><td>Флаг накопления в карточке; для уровня L1/L2 — подъём до L3; при необходимости срочная отправка в реестр</td><td>Администратор задаёт N и T</td><td>Серия мелких сбоев маскирует нарастающий сбой (П-4)</td></tr>
+</tbody></table>
+
+<h3>3.1. Числовые параметры правил на стенде (версия 504494b)</h3>
+<p>Хранятся в таблице <code>stand_rule_params</code>, меняются администратором через API. Начальные значения после развёртывания:</p>
+<table><thead><tr><th>Параметр</th><th>Обозначение</th><th>Начальное значение</th><th>Смысл</th></tr></thead><tbody>
+<tr><td>Порог накопления</td><td>N</td><td>3</td><td>Сколько открытых инцидентов одного сервиса в окне T нужно для срабатывания правила C</td></tr>
+<tr><td>Окно накопления</td><td>T</td><td>60 минут</td><td>Интервал, за который считаются инциденты по сервису для правила C</td></tr>
+<tr><td>Таймаут повтора</td><td>T1</td><td>5 минут</td><td>После отправки L3/L4: нет подтверждения приёма — автоповтор (правило B)</td></tr>
+<tr><td>Таймаут эскалации</td><td>T2</td><td>15 минут</td><td>Нет подтверждения после T2 — эскалация; при сохранении правил требуется T2 &gt; T1</td></tr>
+<tr><td>Отправка наружу</td><td>webhook_enabled</td><td>включено</td><td>Разрешает HTTP-вызовы в реестр; URL должен совпадать с разрешённым списком</td></tr>
+</tbody></table>
+
+<h3>3.2. Справочник типов и уровень по умолчанию (правило A)</h3>
+<table><thead><tr><th>Код типа</th><th>Название</th><th>Уровень по умолчанию</th></tr></thead><tbody>
+<tr><td>remark</td><td>Замечание / краткий таймаут</td><td>L1</td></tr>
+<tr><td>minor_repeat</td><td>Повторные сбои второстепенного сервиса</td><td>L2</td></tr>
+<tr><td>outage</td><td>Недоступность основного сервиса</td><td>L3</td></tr>
+<tr><td>multi_down</td><td>Падение нескольких ключевых сервисов</td><td>L4</td></tr>
+</tbody></table>
+
+<h3>3.3. Маршрутизация доставки по уровню</h3>
+<table><thead><tr><th>Уровень после создания / смены</th><th>Реестр</th><th>Правило B (T1/T2)</th></tr></thead><tbody>
+<tr><td>L1</td><td>не отправляется</td><td>не применяется</td></tr>
+<tr><td>L2</td><td>отправка при включённом webhook</td><td>в учебной реализации основной контроль таймеров на L3/L4</td></tr>
+<tr><td>L3, L4</td><td>отправка, уведомление оператора</td><td>повтор по T1, эскалация по T2</td></tr>
+</tbody></table>
+
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 185" role="img" aria-label="Маршрут по уровню"><defs><marker id="a0" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#365f91"/></marker></defs><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.t{font-size:12px;font-weight:bold}.s{font-size:10.5px}.box{fill:#fff;stroke:#365f91;stroke-width:1.3}.lnk{stroke:#365f91;stroke-width:1.4;fill:none;marker-end:url(#a0)}</style><text class="t" x="20" y="20">Рисунок 1 — Куда идёт карточка после создания (правила A + маршрут)</text><rect class="box" x="25" y="40" width="130" height="48" rx="5"/><text class="s" x="55" y="62">L1</text><text class="s" x="35" y="78">только стенд</text><rect class="box" x="195" y="40" width="150" height="48" rx="5"/><text class="s" x="235" y="62">L2</text><text class="s" x="210" y="78">в реестр</text><rect class="box" x="385" y="32" width="300" height="64" rx="6"/><text class="s" x="400" y="54">L3 / L4 — реестр + правило B</text><text class="s" x="400" y="72">0…T1: ждём ack  |  T1: повтор  |  T2: эскалация</text><text class="s" x="400" y="88">оператор: ack → «принято»</text><path class="lnk" d="M155 64H190"/><path class="lnk" d="M345 64H380"/><text class="s" x="20" y="130">Правило C (отдельная ветка): N=3 инцидента одного сервиса за 60 мин → усиление уровня / флаг накопления</text><rect class="box" x="20" y="140" width="680" height="38" rx="4"/><text class="s" x="30" y="163">Эти ветки потом превращаются в строки матрицы переходов (§6) и матрицы ветвлений (§7)</text></svg><figcaption>Уровень задаёт, попадёт ли карточка в цепочку доставки и таймеры T1/T2.</figcaption></figure>
+
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 95" role="img" aria-label="Время правила B"><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.s{font-size:10px}.t{font-size:11px;font-weight:bold}.ln{stroke:#8997aa;stroke-width:2}.m{fill:#365f91}.a{fill:#eef4fb;stroke:#365f91}</style><text class="t" x="20" y="18">Рисунок 1а — Ось времени правила B (T1=5 мин, T2=15 мин от отправки)</text><line class="ln" x1="40" y1="55" x2="680" y2="55"/><circle class="m" cx="80" cy="55" r="5"/><text class="s" x="68" y="75">отпр.</text><circle class="m" cx="220" cy="55" r="5"/><text class="s" x="205" y="75">T1</text><text class="s" x="195" y="42">повтор</text><circle class="m" cx="420" cy="55" r="5"/><text class="s" x="405" y="75">T2</text><text class="s" x="385" y="42">эскалация</text><rect class="a" x="520" y="38" width="150" height="34" rx="4"/><text class="s" x="530" y="58">ack в любой момент</text><text class="s" x="530" y="72">→ принято</text></svg><figcaption>Проверяется сценариями И-И-06, И-И-07 и И-С-12 (граница до T1).</figcaption></figure>
+
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 120" role="img" aria-label="Правило C"><defs><marker id="a0c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#3d6b45"/></marker></defs><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.t{font-size:11px;font-weight:bold}.s{font-size:10px}.b{fill:#fff;stroke:#3d6b45;stroke-width:1.3}.win{fill:#eef6ee;stroke:#3d6b45}.lnk{stroke:#3d6b45;stroke-width:1.3;fill:none;marker-end:url(#a0c)}</style><text class="t" x="20" y="18">Рисунок 1б — Правило C: накопление по одному сервису (N=3, T=60 мин)</text><rect class="win" x="25" y="35" width="200" height="70" rx="5"/><text class="s" x="35" y="58">Окно 60 мин, сервис X</text><text class="s" x="35" y="74">открытые инциденты: 1 → 2 → 3</text><path class="lnk" d="M225 70H265"/><polygon points="310,70 340,85 310,100 280,85" fill="#f4f7fb" stroke="#71849b"/><text class="s" x="288" y="89">≥N?</text><path class="lnk" d="M340 85H380"/><text class="s" x="348" y="78">да</text><rect class="b" x="385" y="55" width="300" height="50" rx="5"/><text class="s" x="395" y="78">флаг накопления; L1/L2 → подъём до L3;</text><text class="s" x="395" y="94">при необходимости срочная отправка в реестр (П-4)</text></svg><figcaption>Соответствует переходу П-4 и сценариям И-И-05, И-С-06.</figcaption></figure>
+
+<h3>3.4. Роли (заголовок X-Role)</h3>
+<table><thead><tr><th>Роль</th><th>Код</th><th>Основные полномочия в контуре испытаний</th></tr></thead><tbody>
+<tr><td>Дежурный стенда</td><td>duty</td><td>Создание и правка карточек, сдача смены</td></tr>
+<tr><td>Старший смены</td><td>senior</td><td>Закрытие, ручная эскалация, приём сдачи, запуск проверки таймеров</td></tr>
+<tr><td>Оператор реестра</td><td>operator</td><td>Очередь карточек, подтверждение приёма</td></tr>
+<tr><td>Администратор</td><td>admin</td><td>Справочники, параметры N, T, T1, T2, webhook</td></tr>
+<tr><td>Аудитор</td><td>auditor</td><td>Чтение журналов и отчётов, без записи</td></tr>
+<tr><td>Система</td><td>system</td><td>Планировщик правила B, служебные записи в журнале</td></tr>
+</tbody></table>
+
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" role="img" aria-label="Роли"><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.h{font-size:11px;font-weight:bold}.s{font-size:9.5px}.lane{fill:#f8fafc;stroke:#8997aa}.act{fill:#fff;stroke:#365f91;stroke-width:1.2}</style><text class="h" x="20" y="18">Рисунок 3 — Кто делает что на стенде и в реестре (ветвления В-01…В-04)</text><text class="s" x="20" y="38">duty</text><rect class="lane" x="70" y="28" width="630" height="28" rx="3"/><rect class="act" x="85" y="33" width="95" height="18" rx="3"/><text class="s" x="92" y="46">создать карточку</text><rect class="act" x="195" y="33" width="70" height="18" rx="3"/><text class="s" x="202" y="46">правка</text><rect class="act" x="280" y="33" width="75" height="18" rx="3"/><text class="s" x="287" y="46">сдача смены</text><text class="s" x="20" y="72">senior</text><rect class="lane" x="70" y="62" width="630" height="28" rx="3"/><rect class="act" x="85" y="67" width="60" height="18" rx="3"/><text class="s" x="92" y="80">закрыть</text><rect class="act" x="160" y="67" width="90" height="18" rx="3"/><text class="s" x="167" y="80">эскалация</text><rect class="act" x="265" y="67" width="110" height="18" rx="3"/><text class="s" x="272" y="80">evaluate_rules</text><text class="s" x="20" y="106">operator</text><rect class="lane" x="70" y="96" width="630" height="28" rx="3"/><rect class="act" x="85" y="101" width="120" height="18" rx="3"/><text class="s" x="92" y="114">подтвердить приём</text><text class="s" x="20" y="140">admin</text><rect class="lane" x="70" y="130" width="630" height="28" rx="3"/><rect class="act" x="85" y="135" width="130" height="18" rx="3"/><text class="s" x="92" y="148">N, T, T1, T2, webhook</text><text class="s" x="20" y="174">auditor</text><rect class="lane" x="70" y="164" width="630" height="28" rx="3"/><rect class="act" x="85" y="169" width="90" height="18" rx="3"/><text class="s" x="92" y="182">только чтение</text></svg><figcaption>Без верного заголовка <code>X-Role</code> запрос отсекается до бизнес-логики (см. рисунок 5).</figcaption></figure>
+
+<h2 class="page">4. Состав программных компонентов</h2>
+<h3>4.1. Программные компоненты поставки</h3>
+<table><thead><tr><th style="width:18%">Компонент</th><th style="width:22%">Размещение</th><th style="width:35%">Назначение</th><th style="width:25%">Связи</th></tr></thead><tbody>
+<tr><td>Веб-клиент</td><td>Браузер пользователя; страница из службы business</td><td>Ввод, карточки, реестр, смена, отчёты</td><td>HTTP к business:8200 на 127.0.0.1</td></tr>
+<tr><td>Служба business</td><td>Контейнер Docker, порт 8200</td><td>Аутентификация, роли, правила A/B/C, API</td><td>HTTP к db-api:8300 и registry:8400 внутри сети Compose</td></tr>
+<tr><td>Служба db-api</td><td>Контейнер, порт 8300 (внутренний)</td><td>Чтение и запись данных, журналы</td><td>SQL к PostgreSQL</td></tr>
+<tr><td>Служба registry</td><td>Контейнер, порт 8400 (внутренний)</td><td>Приём карточек, подтверждений, эскалаций</td><td>HTTP от business; данные через db-api</td></tr>
+<tr><td>PostgreSQL</td><td>Контейнер; на хосте 127.0.0.1:5433</td><td>Хранение стенда и реестра</td><td>Только соединение от db-api</td></tr>
+</tbody></table>
+<h3>4.2. Объект и уровни испытаний</h3>
+<p><b>Интеграционный уровень</b> (настоящий документ, сценарии И-И): модуль <code>service_b_business/app/main.py</code>, контракт <code>db_call</code> к слою данных; сеть к db-api имитируется в тестах. <b>Системный уровень</b> (сценарии И-С): контейнеры business, db-api, registry, PostgreSQL запущены командой <code>docker compose up</code>; проверки выполняются через веб-интерфейс или HTTP с cookie сессии и заголовком <code>X-Requested-By: stend-ui</code>.</p>
+<p>Покрытие матриц: у каждой строки матрицы переходов и таблицы решений указан идентификатор сценария или пояснение, почему проверка отнесена на системный уровень. Процент покрытия строк кода не используется как критерий.</p>
+
+<h2>5. Среда испытаний и регрессия сборки</h2>
+<table><thead><tr><th>Параметр</th><th>Значение</th></tr></thead><tbody>
+<tr><td>Каталог проекта</td><td><code>реализация проекта</code> (Docker Compose, исходники, тесты)</td></tr>
+<tr><td>Скрипт сборки и регрессии</td><td><code>scripts/ci_check.sh</code></td></tr>
+<tr><td>Шаги скрипта</td><td><code>docker compose build</code> (если установлен Docker); создание <code>.venv-ci</code>; <code>pip install -r service_b_business/requirements.txt</code>; <code>unittest discover -s tests</code> при <code>RULE_SCHEDULER_ENABLED=false</code></td></tr>
+<tr><td>Журнал</td><td><code>.ci-logs/journal_&lt;короткий хеш Git&gt;.txt</code></td></tr>
+<tr><td>Системный стенд</td><td>После <code>python3 scripts/setup_credentials.py</code> (первый запуск), <code>docker compose up -d --build</code>, адрес http://127.0.0.1:8200/</td></tr>
+</tbody></table>
+
+<h2>5.1. Зачем нужны разделы 6–9 (общая схема)</h2>
+<p>Разделы 6–9 не дублируют друг друга: это три «карты» поведения программы и одна «карта проверок».</p>
+<ul>
+<li><b>Раздел 6 (П-*)</b> — <i>куда переходит</i> доставка во времени (состояния).</li>
+<li><b>Раздел 7 (В-*)</b> — <i>какая ветка if</i> сработала в коде (да/нет).</li>
+<li><b>Раздел 8</b> — <i>кто кому звонит</i> между модулями (архитектура).</li>
+<li><b>Раздел 9</b> — <i>какой тест</i> закрывает каждую строку П и В.</li>
+</ul>
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-label="Связь матриц и тестов"><defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536e94"/></marker></defs><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.t{font-size:12px;font-weight:bold}.s{font-size:10.5px}.b{fill:#fff;stroke:#536e94;stroke-width:1.4}.m{fill:#e8eef5;stroke:#536e94}.p{fill:#eef6ee;stroke:#3d6b45}.c{fill:#fdf6ec;stroke:#9b7540}.lnk{stroke:#536e94;stroke-width:1.5;fill:none;marker-end:url(#a2)}</style><rect class="m" x="20" y="30" width="200" height="55" rx="6"/><text class="t" x="35" y="52">Матрица переходов</text><text class="s" x="35" y="70">П-1 … П-12</text><rect class="m" x="20" y="105" width="200" height="55" rx="6"/><text class="t" x="35" y="127">Матрица ветвлений</text><text class="s" x="35" y="145">В-01 … В-20</text><rect class="m" x="20" y="180" width="200" height="55" rx="6"/><text class="t" x="35" y="202">Матрица вызовов</text><text class="s" x="35" y="220">кто → кому</text><rect class="b" x="270" y="68" width="185" height="95" rx="6"/><text class="t" x="285" y="95">Сценарии</text><text class="s" x="285" y="115">И-И (авто, unittest)</text><text class="s" x="285" y="132">И-С (стенд Docker)</text><rect class="c" x="500" y="55" width="200" height="120" rx="6"/><text class="t" x="515" y="78">Покрытие §9</text><text class="s" x="515" y="98">строка → тест</text><text class="s" x="515" y="115">Авто / Стенд</text><text class="s" x="515" y="132">ci_check.sh</text><text class="s" x="515" y="149">journal_тег.txt</text><path class="lnk" d="M220 57H265"/><path class="lnk" d="M220 132H265"/><path class="lnk" d="M220 207H248V115H265"/><path class="lnk" d="M455 115H495"/><text class="s" x="300" y="195">каждая строка</text><text class="s" x="300" y="210">имеет сценарий</text></svg><figcaption><b>Рисунок 2 — Как связаны матрицы, сценарии и покрытие (§6–§9).</b> Цель сдачи: показать, что для каждой строки П и В есть проверка (автоматическая или на стенде).</figcaption></figure>
+
+<h2 class="page">6. Матрица переходов состояний доставки</h2>
+<p><b>Цель раздела:</b> перечислить все смены состояния поля доставки и условия, при которых они происходят. <b>Информация:</b> что система обязана делать по правилу B и при создании карточки; по коду П-* видно, какой сценарий это проверяет.</p>
+<p>Состояния строки <code>stand_delivery</code> в базе: <code>не_требуется</code>, <code>отказ</code>, <code>отправлено</code>, <code>повтор</code>, <code>принято</code>, <code>эскалация</code>. Функции бизнес-модуля: <code>open_delivery</code>, <code>evaluate_rules</code>, <code>send_registry</code>, <code>flush_escalation_outbox</code>, <code>change_level</code>, <code>ack_card</code>, <code>escalate_incident</code>.</p>
+<table><thead><tr><th>Код П-*</th><th>Состояние до</th><th>Событие</th><th>Условие</th><th>Состояние после</th><th>Функция</th><th>Сценарий</th></tr></thead><tbody>
+<tr><td>П-1</td><td>—</td><td>создание доставки</td><td>уровень L1</td><td>не_требуется</td><td>open_delivery</td><td>И-И-10</td></tr>
+<tr><td>П-2</td><td>—</td><td>создание доставки</td><td>L2–L4, webhook вкл., HTTP реестра 2xx</td><td>отправлено</td><td>open_delivery</td><td>И-И-11</td></tr>
+<tr><td>П-3</td><td>—</td><td>создание доставки</td><td>L2–L4, отправка неуспешна</td><td>отказ</td><td>open_delivery</td><td>И-С-01</td></tr>
+<tr><td>П-4</td><td>не_требуется</td><td>смена уровня</td><td>был L1, стал не L1</td><td>отправлено или отказ</td><td>change_level</td><td>И-С-02</td></tr>
+<tr><td>П-5</td><td>отправлено</td><td>правило B</td><td>L3/L4, время ≥ T1, повторная отправка ОК</td><td>повтор</td><td>evaluate_rules</td><td>И-И-06</td></tr>
+<tr><td>П-6</td><td>отправлено</td><td>правило B</td><td>L3/L4, время ≥ T2</td><td>эскалация</td><td>evaluate_rules</td><td>И-И-07</td></tr>
+<tr><td>П-7</td><td>повтор</td><td>правило B</td><td>L3/L4, время ≥ T2</td><td>эскалация</td><td>evaluate_rules</td><td>И-И-07</td></tr>
+<tr><td>П-8</td><td>отказ</td><td>правило B</td><td>webhook вкл., повторная отправка ОК</td><td>отправлено</td><td>evaluate_rules</td><td>И-И-12</td></tr>
+<tr><td>П-9</td><td>любое при отправке</td><td>вызов реестра</td><td>URL ≠ разрешённому или нет токена</td><td>отказ, запись в журнал внешних вызовов</td><td>send_registry</td><td>И-И-08</td></tr>
+<tr><td>П-10</td><td>эскалация</td><td>очередь webhook</td><td>сеть недоступна</td><td>delivered=false в outbox</td><td>flush_escalation_outbox</td><td>И-И-09</td></tr>
+<tr><td>П-11</td><td>отправлено, повтор, эскалация</td><td>подтверждение оператором</td><td>успешный POST ack в реестр</td><td>принято</td><td>ack_card</td><td>И-С-03</td></tr>
+<tr><td>П-12</td><td>не принято</td><td>ручная эскалация</td><td>роль duty/senior</td><td>эскалация</td><td>escalate_incident</td><td>И-С-04</td></tr>
+</tbody></table>
+
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="Диаграмма состояний доставки"><defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#365f91"/></marker></defs><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.st{font-size:11px;font-weight:bold}.e{font-size:9.5px}.mid{text-anchor:middle}.node{fill:#fff;stroke:#365f91;stroke-width:1.3}.hi{fill:#eef4fb}.warn{fill:#fdf0f0;stroke:#a55}.lnk{stroke:#365f91;stroke-width:1.3;fill:none;marker-end:url(#a3)}.dashed{stroke-dasharray:4 3}</style><text class="st" x="360" y="20" text-anchor="middle">Рисунок 4 — Состояния доставки (L3/L4, webhook включён)</text><rect class="node hi" x="25" y="52" width="118" height="34" rx="5"/><text class="e mid" x="84" y="73">не_требуется</text><text class="e" x="25" y="48">L1 (П-1)</text><rect class="node" x="175" y="52" width="88" height="34" rx="5"/><text class="e mid" x="219" y="73">отказ</text><rect class="node hi" x="295" y="52" width="100" height="34" rx="5"/><text class="e mid" x="345" y="73">отправлено</text><rect class="node" x="425" y="52" width="82" height="34" rx="5"/><text class="e mid" x="466" y="73">повтор</text><rect class="node warn" x="535" y="52" width="100" height="34" rx="5"/><text class="e mid" x="585" y="73">эскалация</text><rect class="node hi" x="300" y="118" width="90" height="34" rx="5"/><text class="e mid" x="345" y="139">принято</text><path class="lnk dashed" d="M143 69H172"/><path class="lnk" d="M263 69H292"/><text class="e" x="270" y="62">OK</text><path class="lnk" d="M395 69H422"/><text class="e" x="400" y="62">T1</text><path class="lnk" d="M507 69H532"/><text class="e" x="510" y="62">T2</text><path class="lnk" d="M345 86V115"/><text class="e" x="352" y="105">ack</text><path class="lnk dashed" d="M219 86C219 108 290 108 290 86"/><text class="e" x="235" y="108">П-8 повтор</text><rect class="node" x="25" y="168" width="670" height="115" rx="6"/><text class="st" x="40" y="190">Связь с таблицей §6</text><text class="e" x="40" y="210">П-2/3: создание L3/L4 → отправлено или отказ  |  П-5: отправлено → повтор  |  П-6/7: → эскалация  |  П-11: → принято</text><text class="e" x="40" y="228">П-10: outbox при эскалации  |  Таймеры: evaluate_rules или заголовок X-Now</text></svg><figcaption><b>Переходы</b> меняют поле состояния доставки в карточке; таблица §6 перечисляет те же стрелки кодами П-1…П-12.</figcaption></figure>
+<p class="hint">Как читать: стрелка на рисунке 4 → строка П-* в таблице → столбец «Сценарий» → строка покрытия в §9.</p>
+
+<h3>6.1. Статусы инцидента</h3>
+<p>Допустимые значения: <code>новый</code>, <code>в_работе</code>, <code>нужен_разбор</code>, <code>закрыт</code>, <code>ложная_тревога</code>. Смена — <code>PATCH /api/v1/incidents/{id}</code> ролями duty или senior. Открытые для снимка смены: <code>новый</code>, <code>в_работе</code>, <code>нужен_разбор</code> (проверка И-И-04).</p>
+
+<h2>7. Матрица ветвлений логики</h2>
+<p><b>Цель раздела:</b> зафиксировать развилки «если — то — иначе» в коде business (роли, URL, таймеры, пороги). <b>Информация:</b> какие отказы и разрешения обязан давать модуль; без этого проверяют только «всё хорошо».</p>
+<p>Каждая строка — точка ветвления в бизнес-модуле: условие, исход при истинности и при ложности. Нумерация <b>В-*</b> используется в матрице покрытия (раздел 9).</p>
+<table><thead><tr><th style="width:6%">В-*</th><th style="width:14%">Функция</th><th style="width:20%">Условие</th><th style="width:18%">Ветка «да»</th><th style="width:18%">Ветка «нет»</th><th style="width:12%">Сценарий</th></tr></thead><tbody>
+<tr><td>В-01</td><td>require_role</td><td>заголовок X-Role пуст</td><td>HTTP 400</td><td>проверка роли продолжается</td><td>И-И-01</td></tr>
+<tr><td>В-02</td><td>require_role</td><td>роль не из множества ROLES</td><td>HTTP 400</td><td>возврат нормализованной роли</td><td>И-С-14</td></tr>
+<tr><td>В-03</td><td>allow</td><td>роль auditor</td><td>HTTP 403 (запись запрещена)</td><td>проверка permitted</td><td>И-И-02</td></tr>
+<tr><td>В-04</td><td>allow</td><td>роль не в permitted</td><td>HTTP 403</td><td>операция выполняется</td><td>И-И-03</td></tr>
+<tr><td>В-05</td><td>open_delivery</td><td>уровень L1</td><td>состояние не_требуется, реестр не вызывается</td><td>создание доставки отказ/отправка</td><td>И-И-10</td></tr>
+<tr><td>В-06</td><td>open_delivery</td><td>webhook_enabled</td><td>вызов send_registry</td><td>останов после записи отказ/L1</td><td>И-И-11</td></tr>
+<tr><td>В-07</td><td>open_delivery</td><td>send_registry вернул успех</td><td>отправлено</td><td>отказ</td><td>И-И-11 / И-С-01</td></tr>
+<tr><td>В-08</td><td>send_registry</td><td>URL = allowlist и токен задан</td><td>HTTP POST в реестр</td><td>ValueError, запись в журнал</td><td>И-И-08</td></tr>
+<tr><td>В-09</td><td>evaluate_rules</td><td>доставка = отказ и webhook вкл.</td><td>повторная отправка</td><td>другие ветки цикла</td><td>И-И-12</td></tr>
+<tr><td>В-10</td><td>evaluate_rules</td><td>L3/L4 и Δt ≥ T1, состояние отправлено</td><td>повтор</td><td>без смены / другая ветка</td><td>И-И-06</td></tr>
+<tr><td>В-11</td><td>evaluate_rules</td><td>L3/L4 и Δt ≥ T2</td><td>эскалация</td><td>ожидание</td><td>И-И-07</td></tr>
+<tr><td>В-12</td><td>evaluate_rules</td><td>Δt &lt; T1 при отправлено</td><td>состояние без изменений</td><td>срабатывает В-10 при достижении T1</td><td>И-С-12</td></tr>
+<tr><td>В-13</td><td>apply_rule_c</td><td>число открытых по сервису ≥ N за T</td><td>накопление; при L1/L2 → L3</td><td>без изменений</td><td>И-И-14 / И-С-11</td></tr>
+<tr><td>В-14</td><td>update_rules</td><td>T2 &gt; T1</td><td>сохранение в db-api</td><td>HTTP 422</td><td>И-И-05 / И-С-08</td></tr>
+<tr><td>В-15</td><td>registry_queue</td><td>роль operator, senior или auditor</td><td>HTTP 200, список</td><td>HTTP 403</td><td>И-И-13 / И-С-07</td></tr>
+<tr><td>В-16</td><td>create_handover</td><td>статус инцидента в OPEN_STATUSES</td><td>попадает в снимок</td><td>исключается из снимка</td><td>И-И-04</td></tr>
+<tr><td>В-17</td><td>db_call</td><td>сеть к db-api доступна</td><td>разбор ответа</td><td>HTTP 503</td><td>И-И-15</td></tr>
+<tr><td>В-18</td><td>flush_escalation_outbox</td><td>HTTP webhook успешен</td><td>delivered=true</td><td>delivered=false</td><td>И-И-09</td></tr>
+<tr><td>В-19</td><td>audit_summary</td><td>роль auditor</td><td>отчёт</td><td>HTTP 403</td><td>И-С-09 / И-С-10</td></tr>
+<tr><td>В-20</td><td>accept_handover</td><td>роль senior</td><td>приём сдачи</td><td>HTTP 403 (duty)</td><td>И-И-03 / И-С-06</td></tr>
+</tbody></table>
+
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" role="img" aria-label="Пример ветвлений в коде"><defs><marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536e94"/></marker></defs><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.s{font-size:10.5px}.t{font-size:11px;font-weight:bold}.mid{text-anchor:middle}.box{fill:#fff;stroke:#536e94;stroke-width:1.3}.dia{fill:#f4f7fb;stroke:#71849b;stroke-width:1.2}.yes{fill:#eef6ee;stroke:#3d6b45}.no{fill:#fdf0f0;stroke:#a55}.lnk{stroke:#536e94;stroke-width:1.3;fill:none;marker-end:url(#a4)}</style><text class="t mid" x="260" y="22">Пример цепочки В-01, В-03, В-04 (до вызова db_call)</text><rect class="box" x="180" y="38" width="160" height="36" rx="5"/><text class="s mid" x="260" y="60">HTTP запрос</text><path class="lnk" d="M260 74V92"/><polygon class="dia" points="260,95 318,125 260,155 202,125"/><text class="s mid" x="260" y="120">X-Role</text><text class="s mid" x="260" y="134">задан?</text><path class="lnk" d="M202 125H115"/><text class="s" x="165" y="118">нет (В-01)</text><rect class="no" x="35" y="108" width="78" height="34" rx="4"/><text class="s mid" x="74" y="129">HTTP 400</text><path class="lnk" d="M260 155V178"/><text class="s" x="268" y="170">да</text><polygon class="dia" points="260,181 325,212 260,243 195,212"/><text class="s mid" x="260" y="206">auditor</text><text class="s mid" x="260" y="220">пишет?</text><path class="lnk" d="M195 212H115"/><text class="s" x="148" y="205">да (В-03)</text><rect class="no" x="35" y="195" width="78" height="34" rx="4"/><text class="s mid" x="74" y="216">HTTP 403</text><path class="lnk" d="M260 243V268"/><text class="s" x="268" y="258">нет</text><polygon class="dia" points="260,271 318,301 260,331 202,301"/><text class="s mid" x="260" y="296">роль</text><text class="s mid" x="260" y="310">разрешена?</text><path class="lnk" d="M202 301H115"/><text class="s" x="148" y="294">нет (В-04)</text><rect class="no" x="35" y="284" width="78" height="34" rx="4"/><text class="s mid" x="74" y="305">HTTP 403</text><path class="lnk" d="M260 331V352"/><text class="s" x="268" y="345">да</text><rect class="yes" x="195" y="355" width="130" height="36" rx="5"/><text class="s mid" x="260" y="377">вызов db_call</text><text class="s" x="20" y="395">Отдельно: send_registry (В-08), evaluate_rules (В-09–12), apply_rule_c (В-13)</text></svg><figcaption><b>Рисунок 5 — Ветвления vs переходы.</b> Здесь нет смены состояния доставки — только ответ API. Переходы состояний — на рисунке 4 и в §6.</figcaption></figure>
+
+<h2 class="page">8. Матрица вызовов</h2>
+<p><b>Цель раздела:</b> показать, какой модуль имеет право вызывать какой (браузер не ходит в БД напрямую). <b>Информация:</b> архитектурные запреты; строка «Нет» в таблице — то, что нельзя допустить при приёмке.</p>
+<p>Таблица достижимости: может ли инициатор этой версии вызвать целевой модуль. Клиентская часть не содержит учётных данных СУБД и не открывает порт 5433; все изменения данных идут через API business и db-api — это архитектурный запрет прямого доступа браузера к PostgreSQL.</p>
+<table><thead><tr><th>Кто вызывает</th><th>business</th><th>db-api</th><th>registry</th><th>PostgreSQL напрямую</th></tr></thead><tbody>
+<tr><td>Браузер</td><td><b>ВЫЗ-01</b> да, HTTP :8200</td><td><b>ЗАП-03</b> нет</td><td><b>ЗАП-02</b> нет</td><td><b>ЗАП-01</b> нет</td></tr>
+<tr><td>business</td><td>—</td><td><b>ВЫЗ-03</b> да, db_call</td><td><b>ВЫЗ-02</b> да, карточка</td><td>только через db-api</td></tr>
+<tr><td>Планировщик</td><td>тот же контейнер</td><td><b>ВЫЗ-05</b> да</td><td><b>ВЫЗ-04</b> да</td><td>только через db-api</td></tr>
+<tr><td>registry</td><td>нет</td><td><b>ВЫЗ-06</b> да</td><td>—</td><td>только через db-api</td></tr>
+<tr><td>db-api</td><td>нет</td><td>—</td><td>нет</td><td><b>ВЫЗ-07</b> да, единственный SQL</td></tr>
+<tr><td>Внешняя программа</td><td><b>ВЫЗ-08</b> только 127.0.0.1:8200</td><td>нет</td><td>нет</td><td><b>ЗАП-04</b> нет</td></tr>
+</tbody></table>
+<p class="hint">Полная матрица со всеми парами модулей — таблица 8.1. Буква в id не цифра: <b>ВЫЗ</b> — вызов разрешён, <b>ЗАП</b> — вызов запрещён. Номер только отличает строки друг от друга.</p>
+
+<h3>8.1. Матрица смежности и граф вызовов</h3>
+<p>Строка — <b>кто вызывает</b>, столбец — <b>кого вызывают</b>. В ячейке тот же id, что в таблице выше и на рисунке 7. Стрелка на рисунке всегда от вызывающего к вызываемому.</p>
+<ul>
+<li><b>ВЫЗ-nn</b> и <b>1</b> — прямой вызов разрешён.</li>
+<li><b>ЗАП-nn</b> и <b>0</b> — такой вызов запрещён (розовая ячейка).</li>
+<li><b>~</b> — отдельного вызова нет, путь только через db-api.</li>
+<li><b>∘</b> — не сетевой вызов: business и планировщик в одном контейнере.</li>
+</ul>
+
+<div class="adj-layout"><div class="col col-matrix">
+<p><b>Таблица 8.1 — матрица смежности</b></p>
+<table class="adj-matrix"><thead><tr><th class="corner">кто \ кого</th><th>браузер</th><th>business</th><th>планировщик</th><th>registry</th><th>db-api</th><th>PostgreSQL</th><th>внеш. ПО</th></tr></thead><tbody>
+<tr><th class="row-hdr">браузер</th><td>—</td><td class="yes">1<span class="z">ВЫЗ-01</span></td><td class="no">0</td><td class="no">0<span class="z">ЗАП-02</span></td><td class="no">0<span class="z">ЗАП-03</span></td><td class="no">0<span class="z">ЗАП-01</span></td><td class="no">0</td></tr>
+<tr><th class="row-hdr">business</th><td class="no">0</td><td>—</td><td class="int">∘</td><td class="yes">1<span class="z">ВЫЗ-02</span></td><td class="yes">1<span class="z">ВЫЗ-03</span></td><td class="via">~</td><td class="no">0</td></tr>
+<tr><th class="row-hdr">планировщик</th><td class="no">0</td><td class="int">∘</td><td>—</td><td class="yes">1<span class="z">ВЫЗ-04</span></td><td class="yes">1<span class="z">ВЫЗ-05</span></td><td class="via">~</td><td class="no">0</td></tr>
+<tr><th class="row-hdr">registry</th><td class="no">0</td><td class="no">0</td><td class="no">0</td><td>—</td><td class="yes">1<span class="z">ВЫЗ-06</span></td><td class="via">~</td><td class="no">0</td></tr>
+<tr><th class="row-hdr">db-api</th><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td>—</td><td class="yes">1<span class="z">ВЫЗ-07</span></td><td class="no">0</td></tr>
+<tr><th class="row-hdr">PostgreSQL</th><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td>—</td><td class="no">0</td></tr>
+<tr><th class="row-hdr">внеш. ПО</th><td class="no">0</td><td class="yes">1<span class="z">ВЫЗ-08</span></td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0<span class="z">ЗАП-04</span></td><td>—</td></tr>
+</tbody></table>
+</div><div class="col col-graph">
+<p><b>Расшифровка id</b></p>
+<table class="shifr"><thead><tr><th>id</th><th>Вызов</th></tr></thead><tbody>
+<tr><td>ВЫЗ-01</td><td>браузер → business</td></tr>
+<tr><td>ВЫЗ-02</td><td>business → registry</td></tr>
+<tr><td>ВЫЗ-03</td><td>business → db-api</td></tr>
+<tr><td>ВЫЗ-04</td><td>планировщик → registry</td></tr>
+<tr><td>ВЫЗ-05</td><td>планировщик → db-api</td></tr>
+<tr><td>ВЫЗ-06</td><td>registry → db-api</td></tr>
+<tr><td>ВЫЗ-07</td><td>db-api → PostgreSQL</td></tr>
+<tr><td>ВЫЗ-08</td><td>внеш. ПО → business</td></tr>
+<tr><td>ЗАП-01</td><td>браузер → PostgreSQL нельзя</td></tr>
+<tr><td>ЗАП-02</td><td>браузер → registry нельзя</td></tr>
+<tr><td>ЗАП-03</td><td>браузер → db-api нельзя</td></tr>
+<tr><td>ЗАП-04</td><td>внеш. ПО → PostgreSQL нельзя</td></tr>
+</tbody></table>
+</div></div>
+
+<figure class="diagram wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" role="img" aria-label="Граф вызовов"><defs><marker id="a7" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#365f91"/></marker></defs><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.h{font-size:11px;font-weight:bold}.s{font-size:10px}.mid{text-anchor:middle}.n{fill:#fff;stroke:#365f91;stroke-width:1.3}.db{fill:#f7f2e8;stroke:#9b7540}.sch{fill:#f4f7fb;stroke:#71849b}.ok{stroke:#365f91;stroke-width:1.4;fill:none;marker-end:url(#a7)}</style><text class="h" x="16" y="18">Рисунок 7 — вызовы. Стрелка идёт от того, кто вызывает, к тому, кого вызывают</text><rect class="n" x="20" y="40" width="100" height="34" rx="4"/><text class="s mid" x="70" y="61">браузер</text><rect class="n" x="200" y="40" width="120" height="34" rx="4"/><text class="s mid" x="260" y="61">business</text><rect class="n" x="420" y="40" width="110" height="34" rx="4"/><text class="s mid" x="475" y="61">registry</text><rect class="n" x="420" y="130" width="110" height="34" rx="4"/><text class="s mid" x="475" y="151">db-api</text><rect class="db" x="580" y="130" width="120" height="34" rx="4"/><text class="s mid" x="640" y="151">PostgreSQL</text><rect class="sch" x="200" y="130" width="120" height="34" rx="4"/><text class="s mid" x="260" y="151">планировщик</text><rect class="n" x="20" y="130" width="100" height="34" rx="4"/><text class="s mid" x="70" y="151">внеш. ПО</text><path class="ok" d="M120 57H196"/><text class="s mid" x="158" y="50">ВЫЗ-01</text><path class="ok" d="M320 57H416"/><text class="s mid" x="368" y="50">ВЫЗ-02</text><path class="ok" d="M320 68H350V147H416"/><text class="s" x="356" y="110">ВЫЗ-03</text><path class="ok" d="M475 74V126"/><text class="s" x="482" y="104">ВЫЗ-06</text><path class="ok" d="M530 147H576"/><text class="s mid" x="552" y="140">ВЫЗ-07</text><path class="ok" d="M320 155H416"/><text class="s mid" x="368" y="170">ВЫЗ-05</text><path class="ok" d="M320 136H400V74H416"/><text class="s" x="372" y="128">ВЫЗ-04</text><path class="ok" d="M120 147H160V74H196"/><text class="s" x="128" y="120">ВЫЗ-08</text></svg><figcaption>Каждая стрелка — один id из таблицы 8.1: от вызывающего модуля к вызываемому. ВЫЗ-04 ведёт в registry, ВЫЗ-05 — в db-api. Запреты ЗАП-01…ЗАП-04 стрелками не рисуются: таких вызовов нет. ЗАП-01 проверяется сценарием И-С-13.</figcaption></figure>
+
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-label="Вызовы между модулями"><defs><marker id="a5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#365f91"/></marker><marker id="a5r" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M8 0L0 4L8 8Z" fill="#a55"/></marker></defs><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.h{font-size:12px;font-weight:bold}.s{font-size:10px}.z{fill:#f4f7fb;stroke:#71849b}.b{fill:#fff;stroke:#365f91;stroke-width:1.3}.d{fill:#f7f2e8;stroke:#9b7540}.ok{stroke:#365f91;stroke-width:1.5;fill:none;marker-end:url(#a5)}.ban{stroke:#a55;stroke-width:1.8;fill:none;stroke-dasharray:5 4}</style><rect class="z" x="15" y="25" width="690" height="235" rx="8"/><text class="h" x="28" y="48">Docker Compose (упрощённо)</text><rect class="b" x="40" y="70" width="120" height="40" rx="5"/><text class="s" x="68" y="95">Браузер</text><rect class="b" x="220" y="65" width="130" height="50" rx="5"/><text class="s" x="245" y="88">business</text><text class="s" x="238" y="102">:8200</text><rect class="b" x="400" y="55" width="110" height="42" rx="5"/><text class="s" x="418" y="80">registry</text><rect class="b" x="400" y="115" width="110" height="42" rx="5"/><text class="s" x="425" y="140">db-api</text><rect class="d" x="550" y="115" width="120" height="42" rx="5"/><text class="s" x="575" y="140">PostgreSQL</text><path class="ok" d="M160 90H215"/><text class="s" x="164" y="82">ВЫЗ-01</text><path class="ok" d="M350 78H395"/><text class="s" x="352" y="72">ВЫЗ-02</text><path class="ok" d="M350 108V136H395"/><text class="s" x="356" y="124">ВЫЗ-03</text><path class="ok" d="M455 97V115"/><text class="s" x="460" y="110">ВЫЗ-06</text><path class="ok" d="M510 136H545"/><text class="s" x="512" y="128">ВЫЗ-07</text><text class="s" x="40" y="200" fill="#a55">ЗАП-01: браузер не вызывает PostgreSQL (И-С-13). Линии этого вызова нет.</text><rect class="b" x="220" y="218" width="130" height="36" rx="5"/><text class="s" x="238" y="240">rule_scheduler</text><path class="ok" d="M285 218V165"/><text class="s" x="292" y="195">внутри</text></svg><figcaption><b>Рисунок 6 — Размещение в Docker Compose.</b> Те же рёбра, что на рисунке 7, но с портами и контейнерами.</figcaption></figure>
+
+<p><b>Свойство программы.</b> В тексте страницы и службы business нет строки подключения к PostgreSQL. Браузер вызывает только HTTP business. Это закрывается чтением кода и матрицей вызовов. Хозяин меры — разработчик.</p>
+<p><b>Свойство среды (И-С-13).</b> В Compose наружу опубликован только <code>127.0.0.1:8200</code>. Порт PostgreSQL на хосте — <code>127.0.0.1:5433</code>, его не открывает вкладка браузера при штатной работе. Это сверка размещения, а не правка страницы. Хозяин меры — описание среды стенда.</p>
+
+<h2>9. Матрица покрытия тестирования</h2>
+<p><b>Цель раздела:</b> доказать «полное покрытие» по заданию — у каждой строки П и В есть способ проверки. <b>Информация:</b> что уже гоняется в <code>ci_check.sh</code>, что нужно показать на живом стенде.</p>
+<p>Ниже две разные таблицы. Первая — переходы карточки (<b>П</b>) и ветки кода (<b>В</b>): у каждой строки есть сценарий <b>И-И</b> (автотест) или <b>И-С</b> (стенд). Вторая, §9.1 — те же id <b>ВЫЗ</b> и <b>ЗАП</b>, что в §8. <b>Авто</b> — метод в <code>tests/test_business.py</code> и прогон <code>ci_check.sh</code>; <b>Стенд</b> — сценарий И-С на Docker; <b>Обе</b> — разные ветки закрыты и тестом, и стендом.</p>
+<table><thead><tr><th>Код строки</th><th>Что проверяется</th><th>Сценарий</th><th>Автотест (метод)</th><th>Уровень</th><th>Покрытие</th></tr></thead><tbody>
+<tr><td>П-1</td><td>переход L1 → не_требуется</td><td>И-И-10</td><td>test_open_delivery_l1_skips_registry</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>П-2</td><td>создание L3 → отправлено</td><td>И-И-11</td><td>test_open_delivery_l3_records_sent_when_registry_accepts</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>П-3</td><td>создание L3 → отказ</td><td>И-С-01</td><td>—</td><td>системный</td><td>Стенд</td></tr>
+<tr><td>П-4</td><td>L1→L3 смена уровня, доставка</td><td>И-С-02</td><td>—</td><td>системный</td><td>Стенд</td></tr>
+<tr><td>П-5</td><td>отправлено → повтор (T1)</td><td>И-И-06</td><td>test_rule_b_retries_and_escalates</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>П-6, П-7</td><td>→ эскалация (T2)</td><td>И-И-07</td><td>test_rule_b_retries_and_escalates</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>П-8</td><td>отказ → отправлено</td><td>И-И-12</td><td>test_evaluate_rules_retries_from_otkaz</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>П-9</td><td>отказ при запрете URL</td><td>И-И-08</td><td>test_registry_send_checks_allowlist</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>П-10</td><td>эскалация, сбой webhook</td><td>И-И-09</td><td>test_escalation_webhook_failure_remains_pending</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>П-11</td><td>→ принято (ack)</td><td>И-С-03</td><td>—</td><td>системный</td><td>Стенд</td></tr>
+<tr><td>П-12</td><td>ручная эскалация</td><td>И-С-04</td><td>—</td><td>системный</td><td>Стенд</td></tr>
+<tr><td>В-01</td><td>нет X-Role</td><td>И-И-01</td><td>test_missing_role_header_rejected</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>В-02</td><td>неизвестная роль</td><td>И-С-14</td><td>—</td><td>системный</td><td>Стенд</td></tr>
+<tr><td>В-03</td><td>auditor пишет</td><td>И-И-02</td><td>test_auditor_cannot_create_incident</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>В-04, В-20</td><td>duty не принимает смену</td><td>И-И-03</td><td>test_only_senior_can_accept_handover</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>В-05–07</td><td>open_delivery ветки</td><td>И-И-10,11; И-С-01</td><td>см. П-1, П-2, П-3</td><td>Обе</td><td>Обе</td></tr>
+<tr><td>В-08</td><td>allowlist реестра</td><td>И-И-08</td><td>test_registry_send_checks_allowlist</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>В-09–12</td><td>правило B, таймеры</td><td>И-И-06,07,12; И-С-12</td><td>test_rule_b_retries…</td><td>Обе</td><td>Обе</td></tr>
+<tr><td>В-13</td><td>правило C</td><td>И-И-14; И-С-11</td><td>test_rule_c_raises_level…</td><td>Обе</td><td>Обе</td></tr>
+<tr><td>В-14</td><td>T2&gt;T1</td><td>И-И-05; И-С-08</td><td>test_invalid_rule_threshold…</td><td>Обе</td><td>Обе</td></tr>
+<tr><td>В-15</td><td>очередь реестра</td><td>И-И-13; И-С-07</td><td>test_operator_can_read_registry_queue</td><td>Обе</td><td>Обе</td></tr>
+<tr><td>В-16</td><td>снимок смены</td><td>И-И-04</td><td>test_handover_captures_only_open…</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>В-17</td><td>сбой db-api</td><td>И-И-15</td><td>test_unavailable_database_returns_503</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>В-18</td><td>outbox webhook</td><td>И-И-09</td><td>test_escalation_webhook_failure…</td><td>интеграц.</td><td>Авто</td></tr>
+<tr><td>В-19</td><td>сводка аудитора</td><td>И-С-09,10</td><td>—</td><td>системный</td><td>Стенд</td></tr>
+<tr><td>—</td><td>сессия и пароль</td><td>И-И-16</td><td>test_signed_sessions_and_passwords</td><td>модульный</td><td>Авто</td></tr>
+<tr><td>—</td><td>поставка UI</td><td>И-И-17</td><td>test_interface_is_served</td><td>модульный</td><td>Авто</td></tr>
+<tr><td>—</td><td>создание инцидента duty</td><td>И-С-05</td><td>—</td><td>системный</td><td>Стенд</td></tr>
+<tr><td>—</td><td>senior принимает смену</td><td>И-С-06</td><td>—</td><td>системный</td><td>Стенд</td></tr>
+</tbody></table>
+
+<h3>9.1. Покрытие вызовов из §8</h3>
+<p>Те же id, что в таблицах §8 и 8.1. Это не переход состояния карточки и не ветка <code>if</code>.</p>
+<table><thead><tr><th>id</th><th>Кто → кого</th><th>Что должно быть</th><th>Чем закрыто</th></tr></thead><tbody>
+<tr><td>ВЫЗ-01</td><td>браузер → business</td><td>UI и API на порту 8200</td><td>И-И-17; любой И-С</td></tr>
+<tr><td>ВЫЗ-02</td><td>business → registry</td><td>отправка карточки L2–L4</td><td>И-И-11, И-С-01</td></tr>
+<tr><td>ВЫЗ-03</td><td>business → db-api</td><td>чтение и запись данных</td><td>автотесты с db_call; И-С-05</td></tr>
+<tr><td>ВЫЗ-04</td><td>планировщик → registry</td><td>повтор и эскалация по таймеру</td><td>И-И-06, И-И-07</td></tr>
+<tr><td>ВЫЗ-05</td><td>планировщик → db-api</td><td>чтение доставок для правила B</td><td>И-И-06, И-И-12</td></tr>
+<tr><td>ВЫЗ-06</td><td>registry → db-api</td><td>реестр хранит карточку</td><td>И-С-03, И-С-07</td></tr>
+<tr><td>ВЫЗ-07</td><td>db-api → PostgreSQL</td><td>единственный SQL</td><td>стенд Compose целиком</td></tr>
+<tr><td>ВЫЗ-08</td><td>внеш. ПО → business</td><td>только 127.0.0.1:8200</td><td>осмотр конфигурации</td></tr>
+<tr><td>ЗАП-01</td><td>браузер → PostgreSQL</td><td>вызова нет</td><td>И-С-13</td></tr>
+<tr><td>ЗАП-02</td><td>браузер → registry</td><td>вызова нет, только через business</td><td>И-С-13</td></tr>
+<tr><td>ЗАП-03</td><td>браузер → db-api</td><td>вызова нет</td><td>И-С-13</td></tr>
+<tr><td>ЗАП-04</td><td>внеш. ПО → PostgreSQL</td><td>вызова нет</td><td>И-С-13</td></tr>
+</tbody></table>
+
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 140" role="img" aria-label="Регрессия сборки"><defs><marker id="a6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#3d6b45"/></marker></defs><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.s{font-size:10.5px}.t{font-size:11px;font-weight:bold}.b{fill:#fff;stroke:#3d6b45;stroke-width:1.3}.lnk{stroke:#3d6b45;stroke-width:1.5;fill:none;marker-end:url(#a6)}</style><text class="t" x="20" y="22">Цепочка автоматического покрытия (интеграционный уровень)</text><rect class="b" x="20" y="45" width="115" height="70" rx="5"/><text class="s" x="32" y="68">Изменение</text><text class="s" x="32" y="84">кода Git</text><rect class="b" x="155" y="45" width="125" height="70" rx="5"/><text class="s" x="168" y="68">ci_check.sh</text><text class="s" x="168" y="84">тег 504494b</text><rect class="b" x="300" y="45" width="150" height="70" rx="5"/><text class="s" x="312" y="68">unittest 16 методов</text><text class="s" x="312" y="84">test_business.py</text><rect class="b" x="470" y="45" width="115" height="70" rx="5"/><text class="s" x="485" y="75">OK / FAIL</text><rect class="b" x="600" y="45" width="100" height="70" rx="5"/><text class="s" x="612" y="68">journal_</text><text class="s" x="612" y="84">*.txt</text><path class="lnk" d="M135 80H150"/><path class="lnk" d="M280 80H295"/><path class="lnk" d="M450 80H465"/><path class="lnk" d="M585 80H595"/></svg><figcaption><b>Рисунок 8 — Где живёт автоматическое покрытие.</b> Строки §9 с пометкой «Авто» должны зеленеть при каждом запуске скрипта на том же теге версии.</figcaption></figure>
+
+<p><b>Итог покрытия.</b> Переходы: 12 строк П — 8 автотестами, 4 сценариями стенда. Ветвления: 20 строк В — автотестами и стендом. Вызовы: свойство программы и свойство среды записаны раздельно (см. §8). Регрессия сборки: 20 методов unittest. Дополнительно к прежнему набору: граница до T1, правило C ниже порога N, отказ аудитора с записью в журнал и без создания карточки, запрет сдвига часов роли system, журнал неудачного входа без пароля.</p>
+
+<h2>10. Сценарии интеграционного уровня (И-И)</h2>
+<p>Выполняются автоматически: <code>python -m unittest discover -s tests</code>. Ответ db-api подменяется; реестр и PostgreSQL не поднимаются.</p>
+<table><thead><tr><th>ID</th><th>Предусловия</th><th>Действие</th><th>Ожидание</th><th>Метод теста</th></tr></thead><tbody>
+<tr><td>И-И-01</td><td>импорт main</td><td>require_role(None)</td><td>HTTPException 400</td><td>test_missing_role_header_rejected</td></tr>
+<tr><td>И-И-02</td><td>X-Role auditor</td><td>create_incident</td><td>403</td><td>test_auditor_cannot_create_incident</td></tr>
+<tr><td>И-И-03</td><td>X-Role duty</td><td>accept_handover(1)</td><td>403</td><td>test_only_senior_can_accept_handover</td></tr>
+<tr><td>И-И-04</td><td>в БД новый и закрытый инцидент (мок)</td><td>create_handover</td><td>в снимке один открытый id</td><td>test_handover_captures_only_open_incidents</td></tr>
+<tr><td>И-И-05</td><td>роль admin, t1=10, t2=5</td><td>update_rules</td><td>422</td><td>test_invalid_rule_threshold_rejected</td></tr>
+<tr><td>И-И-06</td><td>доставка отправлено, L3, Δt≥T1</td><td>evaluate_rules + X-Now</td><td>состояние повтор</td><td>test_rule_b_retries_and_escalates</td></tr>
+<tr><td>И-И-07</td><td>доставка повтор, Δt≥T2</td><td>evaluate_rules + X-Now</td><td>эскалация</td><td>test_rule_b_retries_and_escalates</td></tr>
+<tr><td>И-И-08</td><td>REGISTRY_URL вне allowlist</td><td>send_registry</td><td>ложь, result ValueError</td><td>test_registry_send_checks_allowlist</td></tr>
+<tr><td>И-И-09</td><td>запись в outbox, ConnectError</td><td>flush_escalation_outbox</td><td>delivered false</td><td>test_escalation_webhook_failure_remains_pending</td></tr>
+<tr><td>И-И-10</td><td>инцидент L1</td><td>open_delivery</td><td>не_требуется, реестр не вызывается</td><td>test_open_delivery_l1_skips_registry</td></tr>
+<tr><td>И-И-11</td><td>инцидент L3, webhook true</td><td>open_delivery</td><td>отправлено, attempt 1</td><td>test_open_delivery_l3_records_sent_when_registry_accepts</td></tr>
+<tr><td>И-И-12</td><td>доставка отказ</td><td>evaluate_rules</td><td>отправлено</td><td>test_evaluate_rules_retries_from_otkaz</td></tr>
+<tr><td>И-И-13</td><td>роль operator, мок registry</td><td>registry_queue</td><td>данные в ответе</td><td>test_operator_can_read_registry_queue</td></tr>
+<tr><td>И-И-14</td><td>2 открытых по сервису, N=2</td><td>apply_rule_c</td><td>уровень L3</td><td>test_rule_c_raises_level_when_threshold_met</td></tr>
+<tr><td>И-И-15</td><td>httpx ConnectError</td><td>db_call</td><td>503</td><td>test_unavailable_database_returns_503</td></tr>
+<tr><td>И-И-16</td><td>SESSION_SECRET 40+ символов</td><td>сессия и пароль</td><td>верный токен / отказ от порчи</td><td>test_signed_sessions_and_passwords</td></tr>
+<tr><td>И-И-17</td><td>файл index.html на месте</td><td>interface()</td><td>текст страницы входа</td><td>test_interface_is_served</td></tr>
+</tbody></table>
+
+<h2 class="page">11. Сценарии системного уровня (И-С)</h2>
+<p>Стенд: <code>docker compose up -d --build</code>, синтетические учётные записи из локального <code>.env</code> (пароли не включать в отчёт). Вход через http://127.0.0.1:8200/. Для API после входа — заголовок <code>X-Requested-By: stend-ui</code>.</p>
+<table><thead><tr><th>ID</th><th>Предусловия</th><th>Действие</th><th>Ожидание</th></tr></thead><tbody>
+<tr><td>И-С-01</td><td>registry остановлен или неверный токен; duty в системе</td><td>создать инцидент L3 с webhook=true</td><td>доставка отказ, запись в журнале внешних вызовов</td></tr>
+<tr><td>И-С-02</td><td>инцидент L1, доставка не_требуется</td><td>сменить уровень на L3</td><td>попытка отправки в реестр, состояние отправлено или отказ</td></tr>
+<tr><td>И-С-03</td><td>карточка в реестре, operator в системе</td><td>подтвердить приём карточки</td><td>доставка принято, ack в реестре</td></tr>
+<tr><td>И-С-04</td><td>инцидент L3, доставка отправлено, duty</td><td>POST …/incidents/{id}/escalate</td><td>доставка эскалация</td></tr>
+<tr><td>И-С-05</td><td>вход duty</td><td>создать инцидент с валидными кодами сервиса и типа</td><td>HTTP 201, запись в списке инцидентов</td></tr>
+<tr><td>И-С-06</td><td>есть сдача смены, вход senior</td><td>принять сдачу</td><td>успех, статус сдачи обновлён</td></tr>
+<tr><td>И-С-07</td><td>вход duty</td><td>открыть очередь реестра</td><td>HTTP 403</td></tr>
+<tr><td>И-С-08</td><td>вход admin, T2&gt;T1</td><td>сохранить параметры правил</td><td>успех</td></tr>
+<tr><td>И-С-09</td><td>вход auditor</td><td>открыть сводку аудита</td><td>успех, агрегаты по инцидентам</td></tr>
+<tr><td>И-С-10</td><td>вход duty</td><td>запрос сводки аудита</td><td>HTTP 403</td></tr>
+<tr><td>И-С-11</td><td>N=2, два открытых L3 по одному сервису, создать третий</td><td>POST incident</td><td>флаг накопления без снижения уровня</td></tr>
+<tr><td>И-С-12</td><td>карточка отправлено, T1=5 мин, sent_at известен</td><td>POST rules/evaluate с X-Now = sent_at+4 мин</td><td>состояние остаётся отправлено</td></tr>
+<tr><td>И-С-13</td><td>стенд запущен</td><td>штатная работа только через :8200; проверка, что клиент не использует :5433</td><td>штатный сценарий не требует порта БД в браузере</td></tr>
+<tr><td>И-С-14</td><td>вход выполнен</td><td>API с X-Role: <code>nosuchrole</code></td><td>HTTP 400, неизвестная роль</td></tr>
+</tbody></table>
+
+<h2>12. Протокол регрессии сборки</h2>
+<p>Дата: 16.12.2026. Команда: <code>./scripts/ci_check.sh</code>. Результат: 20 методов unittest, статус OK. Граница до T1 — <code>test_rule_b_before_t1_does_not_change_delivery</code>, порог N−1 — <code>test_rule_c_below_threshold_keeps_level</code>, отказ аудитора и журнал — <code>test_auditor_cannot_create_incident</code>.</p>
+<p>Системные сценарии И-С-01…13 выполняются вручную на поднятом стенде; журнал ручного прогона оформляется отдельной таблицей (дата, исполнитель, ID сценария, наблюдение, вывод).</p>
+
+<h2>13. Журнал ручных испытаний (И-С)</h2>
+<p>Шаблон строки протокола на стенде:</p>
+<table><thead><tr><th>Дата</th><th>Версия</th><th>ID сценария</th><th>Исполнитель</th><th>Наблюдение</th><th>Вывод (соответствует / не соответствует)</th></tr></thead><tbody>
+<tr><td></td><td>504494b</td><td>И-С-01 … И-С-14</td><td></td><td></td><td></td></tr>
+</tbody></table>
+
+<h2>14. Статический и динамический анализ</h2>
+<p><b>Процесс 5.10.</b> Средство статического анализа на этой версии не запускалось. Основание: задание закрывает свойства сценариями процесса 5.18 и чтением текста модулей business, registry и db-api. При чтении подтверждено: строка подключения к PostgreSQL задаётся только у db-api; пароль в журнал входа не пишется; запросы к базе собираются с параметрами, а не склейкой значения из запроса. Отдельных срабатываний анализатора нет, поэтому решений «исправить / принять / ложное» по отчёту средства нет.</p>
+<p><b>Процесс 5.11.</b> Динамический анализ и фаззинг не применяются. Основание: названные входы (роль, пороги T1/T2/N, пустой и неверный пароль, отказ аудитора) закрыты функциональными сценариями раздела 9. Интерфейса вне архитектуры в перечень проверки не добавляли.</p>
+
+<h2>15. Нормативные ссылки</h2>
+<ol>
+<li>ГОСТ Р 56939-2024. Защита информации. Разработка безопасного программного обеспечения.</li>
+<li>ГОСТ Р 56920 (серия). Испытание программного обеспечения.</li>
+</ol>
+</body></html>

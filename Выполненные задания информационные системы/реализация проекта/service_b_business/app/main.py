@@ -162,6 +162,22 @@ async def login(body: LoginRequest):
             raise
         account = None
     if not account or not account['active'] or not verify_password(body.password, account['password_hash']):
+        journal_role = username if username in ROLES else "system"
+        try:
+            await db_call(
+                "POST",
+                "/db/v1/auth-logs",
+                {
+                    "role_code": journal_role,
+                    "user_name": username,
+                    "method": "POST",
+                    "path": "/auth/login",
+                    "http_status": 401,
+                    "detail": "неудачный вход",
+                },
+            )
+        except HTTPException:
+            pass
         raise HTTPException(status_code=401, detail="Неверная учётная запись или пароль")
     try:
         token = create_session(username, account['role'], account['session_version'])
@@ -215,10 +231,15 @@ async def authenticate(request: Request, call_next):
     return await call_next(request)
 
 
+def db_headers() -> dict[str, str]:
+    token = os.environ.get("DB_API_TOKEN", "")
+    return {"X-Db-Token": token} if token else {}
+
+
 async def db_call(method: str, path: str, json_body: dict | None = None) -> Any:
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.request(method, f"{DB_BASE_URL}{path}", json=json_body)
+            response = await client.request(method, f"{DB_BASE_URL}{path}", json=json_body, headers=db_headers())
     except httpx.RequestError as exc:
         raise HTTPException(status_code=503, detail={"ok": False, "layer": "business", "error": "Слой данных недоступен"}) from exc
     if response.status_code >= 400:
@@ -374,7 +395,7 @@ async def apply_rule_c(incident: dict[str, Any], rules: dict[str, Any]) -> dict[
 async def health():
     try:
         async with httpx.AsyncClient(timeout=3.0) as client:
-            response = await client.get(f"{DB_BASE_URL}/health")
+            response = await client.get(f"{DB_BASE_URL}/health", headers=db_headers())
             db_ok = response.status_code == 200
     except httpx.HTTPError:
         db_ok = False
@@ -414,6 +435,8 @@ async def create_incident(
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
     role = require_role(x_role)
+    if role not in {"duty", "senior"}:
+        await write_log(role, actor_name(x_actor, role), "отказ", "создание инцидента запрещено")
     allow(role, {"duty", "senior"}, "Создавать инцидент может дежурный или старший смены")
     service = await find_code("/db/v1/services", body.service_code, "сервис")
     incident_type = await find_code("/db/v1/incident-types", body.type_code, "тип")
@@ -561,6 +584,8 @@ async def evaluate_rules(
 ):
     role = require_role(x_role)
     allow(role, {"system", "senior"}, "Проверку таймаутов запускает система или старший смены")
+    if x_now and role != "senior":
+        forbid("Сдвигать часы проверки может только старший смены")
     now = clock(x_now)
     rules = await db_call("GET", "/db/v1/rules")
     incidents = await db_call("GET", "/db/v1/incidents")

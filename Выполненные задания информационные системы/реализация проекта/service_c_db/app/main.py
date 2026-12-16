@@ -1,6 +1,7 @@
 """Слой данных. Хранит PostgreSQL и не проверяет роли."""
 from __future__ import annotations
 
+import hmac
 import os
 import time
 from contextlib import contextmanager
@@ -9,7 +10,8 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
@@ -47,9 +49,19 @@ LEFT JOIN registry_card r ON r.incident_id = i.id
 
 app = FastAPI(
     title="Стенд → Реестр — слой данных",
-    description="PostgreSQL. Роли здесь не проверяются: это делает слой бизнес-логики.",
+    description="PostgreSQL. Роли здесь не проверяются: это делает слой бизнес-логики. Если задан DB_API_TOKEN, вызовы /db/ принимает только служба с этим секретом.",
     version="1.0.0",
 )
+DB_API_TOKEN = os.environ.get("DB_API_TOKEN", "")
+
+
+@app.middleware("http")
+async def require_service_token(request: Request, call_next):
+    if DB_API_TOKEN and request.url.path.startswith("/db/"):
+        given = request.headers.get("x-db-token", "")
+        if not given or not hmac.compare_digest(given, DB_API_TOKEN):
+            return JSONResponse({"ok": False, "layer": "database", "error": "Нет доступа к слою данных"}, status_code=401)
+    return await call_next(request)
 
 
 def ok(data: Any) -> dict[str, Any]:

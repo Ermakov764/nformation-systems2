@@ -15,10 +15,15 @@ def authorize(token: str | None):
         raise HTTPException(401, 'Неверный токен службы')
 
 
+def db_headers() -> dict[str, str]:
+    token = os.environ.get('DB_API_TOKEN', '')
+    return {'X-Db-Token': token} if token else {}
+
+
 async def db(method: str, path: str, body=None):
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.request(method, DB + path, json=body)
+            response = await client.request(method, DB + path, json=body, headers=db_headers())
         if response.status_code >= 400:
             raise HTTPException(response.status_code, 'Ошибка слоя данных реестра')
         return response.json()['data']
