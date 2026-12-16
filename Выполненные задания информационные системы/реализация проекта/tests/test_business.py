@@ -111,14 +111,14 @@ class BusinessTests(unittest.TestCase):
             asyncio.run(main.require_role(None))
         self.assertEqual(error.exception.status_code, 400)
 
-    def test_auditor_cannot_create_incident(self):
+    def test_operator_cannot_create_incident(self):
         import asyncio
         body = main.IncidentIn(service_code='portal', type_code='outage', description='проверка роли')
         with patch.object(main, 'db_call', new=AsyncMock()) as db:
             with self.assertRaises(main.HTTPException) as error:
-                asyncio.run(main.create_incident(body, 'auditor', 'audit'))
+                asyncio.run(main.create_incident(body, 'operator', 'Оператор реестра'))
         self.assertEqual(error.exception.status_code, 403)
-        db.assert_any_await('POST', '/db/v1/logs', {'role': 'auditor', 'actor': 'audit', 'action': 'отказ', 'incident_id': None, 'detail': 'создание инцидента запрещено'})
+        db.assert_any_await('POST', '/db/v1/logs', {'role': 'operator', 'actor': 'Оператор реестра', 'action': 'отказ', 'incident_id': None, 'detail': 'создание инцидента запрещено'})
         posted = [call.args[1] for call in db.await_args_list if call.args[0] == 'POST']
         self.assertNotIn('/db/v1/incidents', posted)
 

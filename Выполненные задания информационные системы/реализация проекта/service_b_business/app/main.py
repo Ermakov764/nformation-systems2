@@ -18,7 +18,7 @@ from .db_access import db_headers
 from pydantic import BaseModel, Field
 
 DB_BASE_URL = os.environ.get("DB_BASE_URL", "http://127.0.0.1:8300").rstrip("/")
-ROLES = {"duty", "senior", "operator", "admin", "auditor", "system"}
+ROLES = {"duty", "senior", "operator", "admin", "system"}
 LEVELS = ("L1", "L2", "L3", "L4")
 OPEN_STATUSES = {"новый", "в_работе", "нужен_разбор"}
 STATUSES = OPEN_STATUSES | {"закрыт", "ложная_тревога"}
@@ -60,7 +60,7 @@ app = FastAPI(
     title="Стенд → Реестр — бизнес-логика",
     description=(
         "Живая API инцидентов учебного стенда. "
-        "Роль передаётся заголовком X-Role: duty, senior, operator, admin, auditor, system. "
+        "Роль передаётся заголовком X-Role: duty, senior, operator, admin, system. "
         "Автор записи — заголовок X-Actor. "
         "Для правила B можно передать учебное время заголовком X-Now."
     ),
@@ -86,8 +86,6 @@ def forbid(message: str) -> None:
 
 
 def allow(role: str, permitted: set[str], message: str) -> None:
-    if role == "auditor":
-        forbid("Роли auditor запрещена запись")
     if role not in permitted:
         forbid(message)
 
@@ -105,7 +103,7 @@ def visible(x_role: str | None, readers: set[str], message: str) -> str:
     return role
 
 
-JOURNAL_READERS = {"duty", "senior", "auditor"}
+JOURNAL_READERS = {"duty", "senior"}
 
 
 def actor_name(x_actor: str | None, fallback: str) -> str:
@@ -549,8 +547,8 @@ async def change_status(
 @app.get("/api/v1/registry/queue")
 async def registry_queue(level: str | None = None, x_role: str | None = Header(default=None, alias="X-Role")):
     role = require_role(x_role)
-    if role not in {"operator", "auditor", "senior"}:
-        forbid("Очередь реестра доступна оператору, старшему смены и аудитору")
+    if role not in {"operator", "senior"}:
+        forbid("Очередь реестра доступна оператору и старшему смены")
     cards = await db_call("GET", "/db/v1/registry")
     if level is not None:
         if level not in LEVELS:
@@ -643,21 +641,21 @@ async def evaluate_rules(
 
 @app.get("/api/v1/auth-logs")
 async def auth_log(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = visible(x_role, JOURNAL_READERS, "Журнал доступа читают дежурный, старший смены и аудитор")
+    role = visible(x_role, JOURNAL_READERS, "Журнал доступа читают дежурный и старший смены")
     return business_ok(await db_call("GET", "/db/v1/auth-logs"), role)
 
 
 @app.get("/api/v1/logs")
 async def action_log(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = visible(x_role, JOURNAL_READERS, "Журнал читают дежурный, старший смены и аудитор")
+    role = visible(x_role, JOURNAL_READERS, "Журнал читают дежурный и старший смены")
     return business_ok(await db_call("GET", "/db/v1/logs"), role)
 
 
 @app.get("/api/v1/audit/summary")
 async def audit_summary(x_role: str | None = Header(default=None, alias="X-Role")):
     role = require_role(x_role)
-    if role != "auditor":
-        forbid("Сводку смотрит только аудитор")
+    if role != "senior":
+        forbid("Сводку смотрит старший смены")
     incidents = await db_call("GET", "/db/v1/incidents")
     by_level = {level: 0 for level in LEVELS}
     sent = accepted = escalation = accumulation = 0
@@ -697,7 +695,7 @@ class HandoverRequest(BaseModel):
 
 @app.get("/api/v1/handovers")
 async def handovers(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = visible(x_role, JOURNAL_READERS, "Сдачи смены доступны дежурному, старшему и аудитору")
+    role = visible(x_role, JOURNAL_READERS, "Сдачи смены доступны дежурному и старшему")
     return business_ok(await db_call("GET", "/db/v1/handovers"), role)
 
 
@@ -735,7 +733,7 @@ async def read_notification(notification_id: int, x_role: str | None = Header(de
 
 @app.get("/api/v1/external-calls")
 async def external_calls(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = visible(x_role, JOURNAL_READERS, "Журнал вызовов доступен дежурному, старшему и аудитору")
+    role = visible(x_role, JOURNAL_READERS, "Журнал вызовов доступен дежурному и старшему")
     return business_ok(await db_call("GET", "/db/v1/external-calls"), role)
 
 
@@ -784,8 +782,8 @@ async def assign_incident(incident_id: int, body: AssigneeRequest, x_role: str |
 @app.get('/api/v1/rules')
 async def get_rules(x_role: str | None = Header(default=None, alias='X-Role')):
     role = require_role(x_role)
-    if role not in {'admin', 'senior', 'auditor'}:
-        forbid('Правила доступны администратору, старшему и аудитору')
+    if role not in {'admin', 'senior'}:
+        forbid('Правила доступны администратору и старшему смены')
     return business_ok(await db_call('GET', '/db/v1/rules'), role)
 
 
@@ -802,8 +800,8 @@ async def update_rules(body: RuleSettings, x_role: str | None = Header(default=N
 @app.get('/api/v1/audit/report')
 async def audit_report(start: str | None = None, end: str | None = None, x_role: str | None = Header(default=None, alias='X-Role')):
     role = require_role(x_role)
-    if role != 'auditor':
-        forbid('Отчёт доступен аудитору')
+    if role != 'senior':
+        forbid('Отчёт доступен старшему смены')
     try:
         start_dt = clock(start) if start else None
         end_dt = clock(end) if end else None

@@ -61,7 +61,6 @@ services:
       AUTH_PASSWORD_SENIOR: ${AUTH_PASSWORD_SENIOR:?Не задан пароль}
       AUTH_PASSWORD_OPERATOR: ${AUTH_PASSWORD_OPERATOR:?Не задан пароль}
       AUTH_PASSWORD_ADMIN: ${AUTH_PASSWORD_ADMIN:?Не задан пароль}
-      AUTH_PASSWORD_AUDITOR: ${AUTH_PASSWORD_AUDITOR:?Не задан пароль}
     depends_on:
       db-api:
         condition: service_healthy

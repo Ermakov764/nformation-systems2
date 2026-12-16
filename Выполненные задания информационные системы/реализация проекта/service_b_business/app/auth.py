@@ -8,7 +8,7 @@ import os
 import secrets
 import time
 
-ROLES = {'duty', 'senior', 'operator', 'admin', 'auditor'}
+ROLES = {'duty', 'senior', 'operator', 'admin'}
 ITERATIONS = 600_000
 
 

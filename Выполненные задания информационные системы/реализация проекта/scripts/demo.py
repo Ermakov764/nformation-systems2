@@ -82,13 +82,13 @@ def main() -> None:
     code, denied = call(
         "POST",
         f"{BUSINESS}/api/v1/incidents",
-        "auditor",
-        {"service_code": "portal", "type_code": "outage", "description": "Аудитор не должен записать"},
+        "operator",
+        {"service_code": "portal", "type_code": "outage", "description": "Оператор не должен записать инцидент"},
     )
-    need(code == 403, "аудитор не может создать инцидент")
+    need(code == 403, "оператор не может создать инцидент")
 
-    code, summary = call("GET", f"{BUSINESS}/api/v1/audit/summary", "auditor")
-    need(code == 200 and summary.get("data", {}).get("total", 0) >= 4, "аудитор читает сводку")
+    code, summary = call("GET", f"{BUSINESS}/api/v1/audit/summary", "senior")
+    need(code == 200 and summary.get("data", {}).get("total", 0) >= 4, "старший читает сводку")
 
     code, late = call(
         "POST",
@@ -106,7 +106,7 @@ def main() -> None:
     escalated_row = next((item for item in escalated.get("data", []) if item["incident_id"] == late["data"]["id"]), None)
     need(code == 200 and escalated_row and escalated_row["delivery"] == "эскалация", "правило B эскалирует после T2")
 
-    code, logs = call("GET", f"{BUSINESS}/api/v1/logs", "auditor")
+    code, logs = call("GET", f"{BUSINESS}/api/v1/logs", "senior")
     actions = {row.get("action") for row in logs.get("data", [])}
     need(code == 200 and "создание" in actions and "правило_B" in actions, "журнал действий пишется в базу")
     print("Сценарии прошли")

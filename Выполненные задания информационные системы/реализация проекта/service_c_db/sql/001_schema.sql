@@ -133,7 +133,6 @@ INSERT INTO stand_role (code, title) VALUES
   ('senior', 'Старший смены'),
   ('operator', 'Оператор реестра'),
   ('admin', 'Администратор правил'),
-  ('auditor', 'Аудитор'),
   ('system', 'Программа проверки таймаутов')
 ON CONFLICT (code) DO NOTHING;
 
@@ -166,10 +165,6 @@ ON CONFLICT (full_name, role_id) DO NOTHING;
 
 INSERT INTO stand_user (full_name, role_id)
 SELECT 'Петров П.П.', id FROM stand_role WHERE code = 'operator'
-ON CONFLICT (full_name, role_id) DO NOTHING;
-
-INSERT INTO stand_user (full_name, role_id)
-SELECT 'Орлова А.А.', id FROM stand_role WHERE code = 'auditor'
 ON CONFLICT (full_name, role_id) DO NOTHING;
 
 ALTER TABLE stand_incident_type ADD COLUMN IF NOT EXISTS default_level_id INTEGER REFERENCES stand_level(id);
@@ -240,7 +235,7 @@ CREATE TABLE IF NOT EXISTS stand_comment (
 
 CREATE TABLE IF NOT EXISTS app_account (
   username TEXT PRIMARY KEY,
-  role TEXT NOT NULL CHECK (role IN ('duty', 'senior', 'operator', 'admin', 'auditor')),
+  role TEXT NOT NULL CHECK (role IN ('duty', 'senior', 'operator', 'admin')),
   password_hash TEXT NOT NULL,
   active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -262,3 +257,10 @@ CREATE TABLE IF NOT EXISTS registry_escalation_event (
 );
 
 ALTER TABLE stand_auth_log ADD COLUMN IF NOT EXISTS actor_name TEXT NOT NULL DEFAULT '';
+
+DELETE FROM app_account WHERE role = 'auditor';
+ALTER TABLE app_account DROP CONSTRAINT IF EXISTS app_account_role_check;
+ALTER TABLE app_account ADD CONSTRAINT app_account_role_check CHECK (role IN ('duty', 'senior', 'operator', 'admin'));
+DELETE FROM stand_user WHERE role_id IN (SELECT id FROM stand_role WHERE code = 'auditor');
+DELETE FROM stand_role WHERE code = 'auditor'
+  AND NOT EXISTS (SELECT 1 FROM stand_auth_log WHERE role_id = stand_role.id);
