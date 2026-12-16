@@ -22,15 +22,40 @@ DATABASE_URL = os.environ.get(
     "postgresql://stend:stend@127.0.0.1:5432/stend_reestr",
 )
 
-INCIDENT_PATCH = {
-    "level",
-    "level_source",
-    "status",
-    "description",
-    "assignee",
-    "accumulation_flag",
-    "accumulation_note",
+INCIDENT_ASSIGN = {
+    "level": "level = %s",
+    "level_source": "level_source = %s",
+    "status": "status = %s",
+    "description": "description = %s",
+    "assignee": "assignee = %s",
+    "accumulation_flag": "accumulation_flag = %s",
+    "accumulation_note": "accumulation_note = %s",
 }
+DELIVERY_ASSIGN = {
+    "state": "state = %s",
+    "sent_at": "sent_at = %s",
+    "attempt_count": "attempt_count = %s",
+}
+REGISTRY_ASSIGN = {
+    "ack_status": "ack_status = %s",
+    "acked_at": "acked_at = %s",
+    "acked_by": "acked_by = %s",
+}
+ACCOUNT_ASSIGN = {
+    "role": "role = %s",
+    "active": "active = %s",
+    "password_hash": "password_hash = %s",
+}
+
+
+def update_statement(prefix: str, allowed: dict[str, str], fields: dict[str, Any], suffix: str) -> tuple[str, tuple[Any, ...]]:
+    """Колонки подставляются только из словаря фиксированных фрагментов."""
+    unknown = set(fields) - set(allowed)
+    if unknown:
+        raise HTTPException(status_code=400, detail={"ok": False, "layer": "database", "error": "Неизвестное поле"})
+    names = list(fields)
+    clause = ", ".join(allowed[name] for name in names)
+    return prefix + clause + suffix, tuple(fields[name] for name in names)  # nosec B608
 
 INCIDENT_SELECT = """
 SELECT i.id, i.opened_at, i.author, i.service_id, i.type_id, i.description,
@@ -290,15 +315,12 @@ def create_incident(body: IncidentIn):
 
 @app.patch("/db/v1/incidents/{incident_id}")
 def patch_incident(incident_id: int, body: IncidentPatch):
-    fields = {k: v for k, v in body.model_dump().items() if v is not None and k in INCIDENT_PATCH}
+    fields = {k: v for k, v in body.model_dump().items() if v is not None and k in INCIDENT_ASSIGN}
     if not fields:
         return get_incident(incident_id)
-    sets = ", ".join(f"{name} = %s" for name in fields)
+    statement, values = update_statement("UPDATE stand_incident SET ", INCIDENT_ASSIGN, fields, " WHERE id = %s")
     with connect() as conn:
-        cur = conn.execute(
-            f"UPDATE stand_incident SET {sets} WHERE id = %s",
-            (*fields.values(), incident_id),
-        )
+        cur = conn.execute(statement, (*values, incident_id))
         if cur.rowcount == 0:
             raise HTTPException(status_code=404, detail={"ok": False, "layer": "database", "error": "Запись не найдена"})
         if "level" in fields:
@@ -344,16 +366,13 @@ def create_delivery(body: DeliveryIn):
 
 @app.patch("/db/v1/deliveries/{incident_id}")
 def patch_delivery(incident_id: int, body: DeliveryPatch):
-    fields = {k: v for k, v in body.model_dump().items() if v is not None}
+    fields = {k: v for k, v in body.model_dump().items() if v is not None and k in DELIVERY_ASSIGN}
     if not fields:
         raise HTTPException(status_code=400, detail={"ok": False, "layer": "database", "error": "Пустое обновление"})
-    sets = ", ".join(f"{name} = %s" for name in fields)
+    suffix = " WHERE incident_id = %s RETURNING *" if fields.get("state") == "принято" else " WHERE incident_id = %s AND state <> 'принято' RETURNING *"
+    statement, values = update_statement("UPDATE stand_delivery SET ", DELIVERY_ASSIGN, fields, suffix)
     with connect() as conn:
-        guard = " AND state <> 'принято'" if fields.get("state") != "принято" else ""
-        cur = conn.execute(
-            f"UPDATE stand_delivery SET {sets} WHERE incident_id = %s{guard} RETURNING *",
-            (*fields.values(), incident_id),
-        )
+        cur = conn.execute(statement, (*values, incident_id))
         row = cur.fetchone()
         if row is None:
             row = conn.execute("SELECT * FROM stand_delivery WHERE incident_id = %s", (incident_id,)).fetchone()
@@ -471,15 +490,12 @@ def add_auth_log(body: AuthLogIn):
 
 @app.patch("/db/v1/registry/{card_id}")
 def patch_registry(card_id: int, body: RegistryPatch):
-    fields = {k: v for k, v in body.model_dump().items() if v is not None}
+    fields = {k: v for k, v in body.model_dump().items() if v is not None and k in REGISTRY_ASSIGN}
     if not fields:
         raise HTTPException(status_code=400, detail={"ok": False, "layer": "database", "error": "Пустое обновление"})
-    sets = ", ".join(f"{name} = %s" for name in fields)
+    statement, values = update_statement("UPDATE registry_card SET ", REGISTRY_ASSIGN, fields, " WHERE id = %s RETURNING *")
     with connect() as conn:
-        cur = conn.execute(
-            f"UPDATE registry_card SET {sets} WHERE id = %s RETURNING *",
-            (*fields.values(), card_id),
-        )
+        cur = conn.execute(statement, (*values, card_id))
         row = cur.fetchone()
         if row is None:
             raise HTTPException(status_code=404, detail={"ok": False, "layer": "database", "error": "Карточка реестра не найдена"})
@@ -617,7 +633,7 @@ def create_account(body: AccountCreate):
 
 @app.patch('/db/v1/accounts/{username}')
 def update_account(username: str, body: AccountPatch):
-    fields = body.model_dump(exclude_none=True)
+    fields = {k: v for k, v in body.model_dump(exclude_none=True).items() if k in ACCOUNT_ASSIGN}
     if not fields:
         raise HTTPException(400, 'Не заданы изменения')
     with connect() as conn:
@@ -630,8 +646,13 @@ def update_account(username: str, body: AccountPatch):
             count = conn.execute("SELECT count(*) AS n FROM app_account WHERE role='admin' AND active").fetchone()['n']
             if count <= 1:
                 raise HTTPException(409, 'Нельзя отключить последнего администратора')
-        sets = ', '.join(f'{key}=%s' for key in fields)
-        row = conn.execute(f'UPDATE app_account SET {sets}, session_version=session_version+1 WHERE username=%s RETURNING username, role, active, created_at', (*fields.values(), username)).fetchone()
+        statement, values = update_statement(
+            "UPDATE app_account SET ",
+            ACCOUNT_ASSIGN,
+            fields,
+            ", session_version=session_version+1 WHERE username=%s RETURNING username, role, active, created_at",
+        )
+        row = conn.execute(statement, (*values, username)).fetchone()
     return ok(row_to_dict(row))
 
 

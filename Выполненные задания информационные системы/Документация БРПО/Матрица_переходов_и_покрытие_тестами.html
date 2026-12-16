@@ -58,7 +58,7 @@ figure.diagram{margin:9pt 0 13pt;break-inside:avoid;text-align:center}figure.dia
 <h3>3.4. Роли (заголовок X-Role)</h3>
 <table><thead><tr><th>Роль</th><th>Код</th><th>Основные полномочия в контуре испытаний</th></tr></thead><tbody>
 <tr><td>Дежурный стенда</td><td>duty</td><td>Создание и правка карточек, сдача смены</td></tr>
-<tr><td>Старший смены</td><td>senior</td><td>Закрытие, ручная эскалация, приём сдачи, запуск проверки таймеров, чтение очереди и сводки</td></tr>
+<tr><td>Старший смены</td><td>senior</td><td>Закрытие, ручная эскалация, приём сдачи, запуск проверки таймеров и сводка</td></tr>
 <tr><td>Оператор реестра</td><td>operator</td><td>Очередь карточек и подтверждение приёма; создание инцидента запрещено</td></tr>
 <tr><td>Администратор</td><td>admin</td><td>Справочники, параметры N, T, T1, T2, webhook</td></tr>
 <tr><td>Система</td><td>system</td><td>Планировщик правила B, служебные записи в журнале</td></tr>
@@ -76,7 +76,7 @@ figure.diagram{margin:9pt 0 13pt;break-inside:avoid;text-align:center}figure.dia
 <tr><td>PostgreSQL</td><td>Контейнер; на хосте 127.0.0.1:5433</td><td>Хранение стенда и реестра</td><td>Только соединение от db-api</td></tr>
 </tbody></table>
 <h3>4.2. Объект и уровни испытаний</h3>
-<p><b>Интеграционный уровень</b> (настоящий документ, сценарии И-И): модуль <code>service_b_business/app/main.py</code>, контракт <code>db_call</code> к слою данных; сеть к db-api имитируется в тестах. <b>Системный уровень</b> (сценарии И-С): контейнеры business, db-api, registry, PostgreSQL запущены командой <code>docker compose up</code>; проверки выполняются через веб-интерфейс или HTTP с cookie сессии и заголовком <code>X-Requested-By: stend-ui</code>.</p>
+<p><b>Интеграционный уровень</b> (настоящий документ, сценарии И-И): модули <code>service_b_business/app/</code> (<code>roles.py</code>, <code>auth.py</code>, <code>incidents.py</code>, <code>rules.py</code>, <code>delivery.py</code>), контракт <code>db_call</code> к слою данных; сеть к db-api имитируется в тестах. <b>Системный уровень</b> (сценарии И-С): контейнеры business, db-api, registry, PostgreSQL запущены командой <code>docker compose up</code>; проверки выполняются через веб-интерфейс или HTTP с cookie сессии и заголовком <code>X-Requested-By: stend-ui</code>.</p>
 <p>Покрытие матриц: у каждой строки матрицы переходов и таблицы решений указан идентификатор сценария или пояснение, почему проверка отнесена на системный уровень. Процент покрытия строк кода не используется как критерий.</p>
 
 <h2>5. Среда испытаний и регрессия сборки</h2>
@@ -140,7 +140,7 @@ figure.diagram{margin:9pt 0 13pt;break-inside:avoid;text-align:center}figure.dia
 <tr><td>В-12</td><td>evaluate_rules</td><td>Δt &lt; T1 при отправлено</td><td>состояние без изменений</td><td>срабатывает В-10 при достижении T1</td><td>И-С-12</td></tr>
 <tr><td>В-13</td><td>apply_rule_c</td><td>число открытых по сервису ≥ N за T</td><td>накопление; при L1/L2 → L3</td><td>без изменений</td><td>И-И-14 / И-С-11</td></tr>
 <tr><td>В-14</td><td>update_rules</td><td>T2 &gt; T1</td><td>сохранение в db-api</td><td>HTTP 422</td><td>И-И-05 / И-С-08</td></tr>
-<tr><td>В-15</td><td>registry_queue</td><td>роль operator или senior</td><td>HTTP 200, список</td><td>HTTP 403</td><td>И-И-13 / И-С-07</td></tr>
+<tr><td>В-15</td><td>registry_queue</td><td>роль operator</td><td>HTTP 200, список</td><td>HTTP 403</td><td>И-И-13 / И-С-07</td></tr>
 <tr><td>В-16</td><td>create_handover</td><td>статус инцидента в OPEN_STATUSES</td><td>попадает в снимок</td><td>исключается из снимка</td><td>И-И-04</td></tr>
 <tr><td>В-17</td><td>db_call</td><td>сеть к db-api доступна</td><td>разбор ответа</td><td>HTTP 503</td><td>И-И-15</td></tr>
 <tr><td>В-18</td><td>flush_escalation_outbox</td><td>HTTP webhook успешен</td><td>delivered=true</td><td>delivered=false</td><td>И-И-09</td></tr>
@@ -210,7 +210,7 @@ figure.diagram{margin:9pt 0 13pt;break-inside:avoid;text-align:center}figure.dia
 
 <h2>9. Матрица покрытия тестирования</h2>
 <p><b>Цель раздела:</b> доказать «полное покрытие» по заданию — у каждой строки П и В есть способ проверки. <b>Информация:</b> что уже гоняется в <code>ci_check.sh</code>, что нужно показать на живом стенде.</p>
-<p>Ниже две разные таблицы. Первая — переходы карточки (<b>П</b>) и ветки кода (<b>В</b>): у каждой строки есть сценарий <b>И-И</b> (автотест) или <b>И-С</b> (стенд). Вторая, §9.1 — те же id <b>ВЫЗ</b> и <b>ЗАП</b>, что в §8. <b>Авто</b> — метод в <code>tests/test_business.py</code> и прогон <code>ci_check.sh</code>; <b>Стенд</b> — сценарий И-С на Docker; <b>Обе</b> — разные ветки закрыты и тестом, и стендом.</p>
+<p>Ниже две разные таблицы. Первая — переходы карточки (<b>П</b>) и ветки кода (<b>В</b>): у каждой строки есть сценарий <b>И-И</b> (автотест) или <b>И-С</b> (стенд). Вторая, §9.1 — те же id <b>ВЫЗ</b> и <b>ЗАП</b>, что в §8. <b>Авто</b> — метод в <code>tests/test_security.py</code>, <code>tests/test_rules.py</code> или <code>tests/test_business.py</code> и прогон <code>ci_check.sh</code>; <b>Стенд</b> — сценарий И-С на Docker; <b>Обе</b> — разные ветки закрыты и тестом, и стендом.</p>
 <table><thead><tr><th>Код строки</th><th>Что проверяется</th><th>Сценарий</th><th>Автотест (метод)</th><th>Уровень</th><th>Покрытие</th></tr></thead><tbody>
 <tr><td>П-1</td><td>переход L1 → не_требуется</td><td>И-И-10</td><td>test_open_delivery_l1_skips_registry</td><td>интеграц.</td><td>Авто</td></tr>
 <tr><td>П-2</td><td>создание L3 → отправлено</td><td>И-И-11</td><td>test_open_delivery_l3_records_sent_when_registry_accepts</td><td>интеграц.</td><td>Авто</td></tr>
@@ -262,7 +262,7 @@ figure.diagram{margin:9pt 0 13pt;break-inside:avoid;text-align:center}figure.dia
 
 <figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 140" role="img" aria-label="Регрессия сборки"><defs><marker id="a6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#3d6b45"/></marker></defs><style>text{font-family:'DejaVu Sans',sans-serif;fill:#17283d}.s{font-size:10.5px}.t{font-size:11px;font-weight:bold}.b{fill:#fff;stroke:#3d6b45;stroke-width:1.3}.lnk{stroke:#3d6b45;stroke-width:1.5;fill:none;marker-end:url(#a6)}</style><text class="t" x="20" y="22">Цепочка автоматического покрытия (интеграционный уровень)</text><rect class="b" x="20" y="45" width="115" height="70" rx="5"/><text class="s" x="32" y="68">Изменение</text><text class="s" x="32" y="84">кода Git</text><rect class="b" x="155" y="45" width="125" height="70" rx="5"/><text class="s" x="168" y="68">ci_check.sh</text><text class="s" x="168" y="84">тег da962b0</text><rect class="b" x="300" y="45" width="150" height="70" rx="5"/><text class="s" x="312" y="68">unittest 16 методов</text><text class="s" x="312" y="84">test_business.py</text><rect class="b" x="470" y="45" width="115" height="70" rx="5"/><text class="s" x="485" y="75">OK / FAIL</text><rect class="b" x="600" y="45" width="100" height="70" rx="5"/><text class="s" x="612" y="68">journal_</text><text class="s" x="612" y="84">*.txt</text><path class="lnk" d="M135 80H150"/><path class="lnk" d="M280 80H295"/><path class="lnk" d="M450 80H465"/><path class="lnk" d="M585 80H595"/></svg><figcaption><b>Рисунок 8 — Где живёт автоматическое покрытие.</b> Строки §9 с пометкой «Авто» должны зеленеть при каждом запуске скрипта на том же теге версии.</figcaption></figure>
 
-<p><b>Итог покрытия.</b> Переходы: 12 строк П — 8 автотестами, 4 сценариями стенда. Ветвления: 20 строк В — автотестами и стендом. Вызовы: свойство программы и свойство среды записаны раздельно (см. §8). Регрессия сборки: 20 методов unittest. Дополнительно к прежнему набору: граница до T1, правило C ниже порога N, отказ оператора с записью в журнал и без создания карточки, запрет сдвига часов роли system, журнал неудачного входа без пароля.</p>
+<p><b>Итог покрытия.</b> Переходы: 12 строк П — 8 автотестами, 4 сценариями стенда. Ветвления: 20 строк В — автотестами и стендом. Вызовы: свойство программы и свойство среды записаны раздельно (см. §8). Регрессия сборки: 23 метода unittest. Дополнительно к прежнему набору: граница до T1, правило C ниже порога N, отказ оператора с записью в журнал и без создания карточки, запрет сдвига часов роли system, журнал неудачного входа без пароля.</p>
 
 <h2>10. Сценарии интеграционного уровня (И-И)</h2>
 <p>Выполняются автоматически: <code>python -m unittest discover -s tests</code>. Ответ db-api подменяется; реестр и PostgreSQL не поднимаются.</p>
@@ -283,7 +283,7 @@ figure.diagram{margin:9pt 0 13pt;break-inside:avoid;text-align:center}figure.dia
 <tr><td>И-И-14</td><td>2 открытых по сервису, N=2</td><td>apply_rule_c</td><td>уровень L3</td><td>test_rule_c_raises_level_when_threshold_met</td></tr>
 <tr><td>И-И-15</td><td>httpx ConnectError</td><td>db_call</td><td>503</td><td>test_unavailable_database_returns_503</td></tr>
 <tr><td>И-И-16</td><td>SESSION_SECRET 40+ символов</td><td>сессия и пароль</td><td>верный токен / отказ от порчи</td><td>test_signed_sessions_and_passwords</td></tr>
-<tr><td>И-И-17</td><td>файл index.html на месте</td><td>interface()</td><td>текст страницы входа</td><td>test_interface_is_served</td></tr>
+<tr><td>И-И-17</td><td>файл static/index.html на месте</td><td>interface()</td><td>текст страницы входа</td><td>test_interface_is_served</td></tr>
 </tbody></table>
 
 <h2 class="page">11. Сценарии системного уровня (И-С)</h2>
@@ -306,7 +306,7 @@ figure.diagram{margin:9pt 0 13pt;break-inside:avoid;text-align:center}figure.dia
 </tbody></table>
 
 <h2>12. Протокол регрессии сборки</h2>
-<p>Дата: 16.12.2026. Команда: <code>./scripts/ci_check.sh</code>. Результат: 20 методов unittest, статус OK. Граница до T1 — <code>test_rule_b_before_t1_does_not_change_delivery</code>, порог N−1 — <code>test_rule_c_below_threshold_keeps_level</code>, отказ оператора и журнал — <code>test_operator_cannot_create_incident</code>.</p>
+<p>Дата: 16.12.2026. Команда: <code>./scripts/ci_check.sh</code>. Результат: 23 метода unittest, статус OK. Граница до T1 — <code>test_rule_b_before_t1_does_not_change_delivery</code>, порог N−1 — <code>test_rule_c_below_threshold_keeps_level</code>, отказ оператора и журнал — <code>test_operator_cannot_create_incident</code>.</p>
 <p>Системные сценарии И-С-01…13 выполняются вручную на поднятом стенде; журнал ручного прогона оформляется отдельной таблицей (дата, исполнитель, ID сценария, наблюдение, вывод).</p>
 
 <h2>13. Журнал ручных испытаний (И-С)</h2>

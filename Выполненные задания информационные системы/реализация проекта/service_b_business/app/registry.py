@@ -5,7 +5,7 @@ import httpx
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
-from .db_access import db_headers
+from .db_client import db_headers
 
 app = FastAPI(title='Учебный реестр инцидентов')
 DB = os.environ.get('DB_BASE_URL', 'http://db-api:8300').rstrip('/')

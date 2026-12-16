@@ -1,14 +1,27 @@
-"""Пароли пользователей и подписанные сессии учебного стенда."""
+"""Пароли пользователей и подписанные сессии учебного стенда.
+
+Сессия — подписанная cookie. После выхода cookie удаляется.
+Смена пароля или роли увеличивает версию сессии, и старая cookie перестаёт действовать.
+"""
 import base64
 import binascii
 import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 
-ROLES = {'duty', 'senior', 'operator', 'admin'}
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from . import db_client
+from .roles import MESSAGES, Role, refuse
+
+router = APIRouter()
+ROLES = {item.value for item in Role}
 ITERATIONS = 600_000
 
 
@@ -64,3 +77,83 @@ def read_session(token: str) -> dict | None:
         return data
     except (ValueError, KeyError, TypeError, UnicodeError, binascii.Error):
         return None
+
+
+class LoginRequest(BaseModel):
+    role: str = Field(max_length=64)
+    password: str = Field(max_length=256)
+
+
+@router.post("/auth/login")
+async def login(body: LoginRequest):
+    """Одинаковый ответ и для неверного пароля, и для отключённой учётной записи."""
+    username = body.role.strip().lower()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,63}", username):
+        refuse(401, "Неверная учётная запись или пароль")
+    try:
+        account = await db_client.db_call("GET", f"/db/v1/accounts/{username}")
+    except HTTPException as exc:
+        if exc.status_code != 404:
+            raise
+        account = None
+    if not account or not account["active"] or not verify_password(body.password, account["password_hash"]):
+        journal_role = username if username in ROLES else "system"
+        try:
+            await db_client.db_call(
+                "POST",
+                "/db/v1/auth-logs",
+                {
+                    "role_code": journal_role,
+                    "user_name": username,
+                    "method": "POST",
+                    "path": "/auth/login",
+                    "http_status": 401,
+                    "detail": "неудачный вход",
+                },
+            )
+        except HTTPException:
+            pass
+        refuse(401, "Неверная учётная запись или пароль")
+    try:
+        token = create_session(username, account["role"], account["session_version"])
+    except ValueError as exc:
+        raise HTTPException(status_code=503, detail=MESSAGES[503]) from exc
+    response = JSONResponse({"role": account["role"], "username": username})
+    response.set_cookie(
+        "stend_session",
+        token,
+        httponly=True,
+        samesite="strict",
+        secure=os.environ.get("COOKIE_SECURE", "false").lower() == "true",
+        max_age=28800,
+    )
+    return response
+
+
+@router.post("/auth/logout")
+async def logout():
+    """Удаляет cookie. Следующий запрос без новой сессии получает 401."""
+    response = JSONResponse({"ok": True})
+    response.delete_cookie("stend_session")
+    return response
+
+
+async def current_session(request: Request) -> dict:
+    session = read_session(request.cookies.get("stend_session", ""))
+    if not session:
+        refuse(401, MESSAGES[401])
+    try:
+        account = await db_client.db_call("GET", f"/db/v1/accounts/{session['username']}")
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            refuse(401, MESSAGES[401])
+        raise
+    if not account["active"] or account["role"] != session["role"] or account["session_version"] != session["version"]:
+        refuse(401, "Сессия устарела")
+    return session
+
+
+@router.get("/auth/me")
+async def whoami(request: Request):
+    session = await current_session(request)
+    return {"role": session["role"], "username": session["username"]}
