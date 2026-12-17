@@ -1,0 +1,7 @@
+**
+!service_b_business/
+!service_b_business/**
+!service_c_db/
+!service_c_db/**
+**/__pycache__/
+**/*.pyc

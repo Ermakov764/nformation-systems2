@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: stend
+      POSTGRES_USER: stend
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Сначала запустите python3 scripts/setup_docker_env.py}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stend -d stend"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  db-api:
+    build: .
+    image: stend-reestr-app:local
+    restart: unless-stopped
+    command: ["uvicorn", "service_c_db.app.main:app", "--host", "0.0.0.0", "--port", "8300"]
+    environment:
+      DATABASE_URL: postgresql://stend:${POSTGRES_PASSWORD}@postgres:5432/stend
+      DB_API_TOKEN: ${DB_API_TOKEN:?Сначала запустите python3 scripts/setup_docker_env.py}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8300/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  registry:
+    build: .
+    image: stend-reestr-app:local
+    restart: unless-stopped
+    command: ["uvicorn", "service_b_business.app.registry:app", "--host", "0.0.0.0", "--port", "8400"]
+    environment:
+      DB_BASE_URL: http://db-api:8300
+      DB_API_TOKEN: ${DB_API_TOKEN}
+      REGISTRY_TOKEN: ${REGISTRY_TOKEN:?Сначала запустите python3 scripts/setup_docker_env.py}
+    depends_on:
+      db-api:
+        condition: service_healthy
+
+  business:
+    build: .
+    image: stend-reestr-app:local
+    restart: unless-stopped
+    command: ["uvicorn", "service_b_business.app.main:app", "--host", "0.0.0.0", "--port", "8200"]
+    ports:
+      - "127.0.0.1:8200:8200"
+    environment:
+      DB_BASE_URL: http://db-api:8300
+      DB_API_TOKEN: ${DB_API_TOKEN}
+      REGISTRY_URL: http://registry:8400/v1/cards
+      REGISTRY_ALLOWED_URL: http://registry:8400/v1/cards
+      REGISTRY_TOKEN: ${REGISTRY_TOKEN}
+      SESSION_SECRET: ${SESSION_SECRET:?Сначала запустите python3 scripts/setup_docker_env.py}
+      AUTH_PASSWORD_DUTY: ${AUTH_PASSWORD_DUTY:?Не задан пароль duty}
+      AUTH_PASSWORD_SENIOR: ${AUTH_PASSWORD_SENIOR:?Не задан пароль senior}
+      AUTH_PASSWORD_OPERATOR: ${AUTH_PASSWORD_OPERATOR:?Не задан пароль operator}
+      AUTH_PASSWORD_ADMIN: ${AUTH_PASSWORD_ADMIN:?Не задан пароль admin}
+    depends_on:
+      db-api:
+        condition: service_healthy
+      registry:
+        condition: service_started
+
+volumes:
+  postgres_data:
