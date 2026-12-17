@@ -12,7 +12,7 @@ from typing import Any
 from fastapi import APIRouter, Header
 
 from . import db_client, delivery
-from .roles import MESSAGES, demand, refuse
+from .roles import MESSAGES, require_permission, refuse
 
 router = APIRouter()
 
@@ -47,7 +47,7 @@ async def evaluate_rules(
     x_now: str | None = Header(default=None, alias="X-Now"),
 ):
     """Повтор после T1 и эскалация после T2. Часы X-Now доступны только старшему."""
-    role = demand(x_role, "reports.view", allow_system=True)
+    role = require_permission(x_role, "reports.view", allow_system=True)
     if role not in {"system", "senior"}:
         refuse(403, MESSAGES[403])
     if x_now and role != "senior":

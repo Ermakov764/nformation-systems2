@@ -9,7 +9,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from . import db_client, delivery, rules
-from .roles import MESSAGES, PERMISSIONS, Role, actor_name, demand, known_role, refuse
+from .roles import MESSAGES, PERMISSIONS, Role, actor_name, require_permission, known_role, refuse
 
 router = APIRouter()
 
@@ -43,25 +43,25 @@ class AssigneeRequest(BaseModel):
 
 @router.get("/api/v1/incident-types")
 async def incident_types(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "incident.view", "settings.manage")
+    role = require_permission(x_role, "incident.view", "settings.manage")
     return db_client.business_ok(await db_client.db_call("GET", "/db/v1/incident-types"), role)
 
 
 @router.get("/api/v1/services")
 async def services(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "incident.view", "settings.manage")
+    role = require_permission(x_role, "incident.view", "settings.manage")
     return db_client.business_ok(await db_client.db_call("GET", "/db/v1/services"), role)
 
 
 @router.get("/api/v1/incidents")
 async def list_incidents(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "incident.view")
+    role = require_permission(x_role, "incident.view")
     return db_client.business_ok(await db_client.db_call("GET", "/db/v1/incidents"), role)
 
 
 @router.get("/api/v1/incidents/{incident_id}")
 async def get_incident(incident_id: int, x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "incident.view")
+    role = require_permission(x_role, "incident.view")
     return db_client.business_ok(await db_client.load_incident(incident_id), role)
 
 
@@ -116,7 +116,7 @@ async def change_level(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "incident.edit")
+    role = require_permission(x_role, "incident.edit")
     if body.level not in db_client.LEVELS:
         refuse(400, MESSAGES[400])
     current = await db_client.load_incident(incident_id)
@@ -146,7 +146,7 @@ async def change_status(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "incident.edit")
+    role = require_permission(x_role, "incident.edit")
     if body.status not in db_client.STATUSES:
         refuse(400, MESSAGES[400])
     await db_client.load_incident(incident_id)
@@ -157,7 +157,7 @@ async def change_status(
 
 @router.get("/api/v1/incidents/{incident_id}/comments")
 async def get_comments(incident_id: int, x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "incident.view")
+    role = require_permission(x_role, "incident.view")
     await db_client.load_incident(incident_id)
     return db_client.business_ok(await db_client.db_call("GET", f"/db/v1/incidents/{incident_id}/comments"), role)
 
@@ -169,7 +169,7 @@ async def add_comment(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "incident.edit")
+    role = require_permission(x_role, "incident.edit")
     await db_client.load_incident(incident_id)
     actor = actor_name(x_actor, role)
     result = await db_client.db_call("POST", "/db/v1/comments", {"incident_id": incident_id, "author": actor, "text": body.text})
@@ -184,7 +184,7 @@ async def assign_incident(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "incident.edit")
+    role = require_permission(x_role, "incident.edit")
     await db_client.load_incident(incident_id)
     await db_client.db_call("PATCH", f"/db/v1/incidents/{incident_id}", {"assignee": body.assignee})
     await db_client.write_log(role, actor_name(x_actor, role), "ответственный", body.assignee, incident_id)
@@ -193,7 +193,7 @@ async def assign_incident(
 
 @router.get("/api/v1/handovers")
 async def handovers(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "shift.create", "shift.accept")
+    role = require_permission(x_role, "shift.create", "shift.accept")
     return db_client.business_ok(await db_client.db_call("GET", "/db/v1/handovers"), role)
 
 
@@ -203,7 +203,7 @@ async def create_handover(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "shift.create")
+    role = require_permission(x_role, "shift.create")
     actor = actor_name(x_actor, role)
     incidents = await db_client.db_call("GET", "/db/v1/incidents")
     snapshot = [
@@ -222,7 +222,7 @@ async def accept_handover(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "shift.accept")
+    role = require_permission(x_role, "shift.accept")
     actor = actor_name(x_actor, role)
     result = await db_client.db_call("POST", f"/db/v1/handovers/{handover_id}/accept", {"actor": actor})
     await db_client.write_log(role, actor, "приём_смены", f"Сдача {handover_id}")
@@ -243,25 +243,25 @@ async def read_notification(notification_id: int, x_role: str | None = Header(de
 
 @router.get("/api/v1/auth-logs")
 async def auth_log(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "logs.view")
+    role = require_permission(x_role, "logs.view")
     return db_client.business_ok(await db_client.db_call("GET", "/db/v1/auth-logs"), role)
 
 
 @router.get("/api/v1/logs")
 async def action_log(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "logs.view")
+    role = require_permission(x_role, "logs.view")
     return db_client.business_ok(await db_client.db_call("GET", "/db/v1/logs"), role)
 
 
 @router.get("/api/v1/external-calls")
 async def external_calls(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "logs.view")
+    role = require_permission(x_role, "logs.view")
     return db_client.business_ok(await db_client.db_call("GET", "/db/v1/external-calls"), role)
 
 
 @router.get("/api/v1/audit/summary")
 async def audit_summary(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "reports.view")
+    role = require_permission(x_role, "reports.view")
     incidents = await db_client.db_call("GET", "/db/v1/incidents")
     by_level = {level: 0 for level in db_client.LEVELS}
     sent = accepted = escalation = accumulation = 0
@@ -296,7 +296,7 @@ async def audit_report(
     end: str | None = None,
     x_role: str | None = Header(default=None, alias="X-Role"),
 ):
-    role = demand(x_role, "reports.view")
+    role = require_permission(x_role, "reports.view")
     try:
         start_dt = db_client.clock(start) if start else None
         end_dt = db_client.clock(end) if end else None

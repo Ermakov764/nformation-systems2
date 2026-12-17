@@ -12,7 +12,7 @@ import httpx
 from fastapi import APIRouter, Header, HTTPException
 
 from . import db_client
-from .roles import MESSAGES, actor_name, demand, refuse
+from .roles import MESSAGES, actor_name, require_permission, refuse
 
 router = APIRouter()
 
@@ -107,7 +107,7 @@ async def open_delivery(incident: dict[str, Any], rules: dict[str, Any]) -> None
 
 @router.get("/api/v1/registry/queue")
 async def registry_queue(level: str | None = None, x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "registry.view")
+    role = require_permission(x_role, "registry.view")
     cards = await db_client.db_call("GET", "/db/v1/registry")
     if level is not None:
         if level not in db_client.LEVELS:
@@ -125,7 +125,7 @@ async def ack_card(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "registry.confirm")
+    role = require_permission(x_role, "registry.confirm")
     cards = await db_client.db_call("GET", "/db/v1/registry")
     card = next((item for item in cards if item["id"] == card_id), None)
     if card is None:
@@ -153,7 +153,7 @@ async def retry_delivery(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "delivery.retry")
+    role = require_permission(x_role, "delivery.retry")
     incident = await db_client.load_incident(incident_id)
     if incident["level"] == "L1" or incident["delivery_state"] == "принято":
         refuse(409, MESSAGES[409])
@@ -181,7 +181,7 @@ async def escalate_incident(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "delivery.retry")
+    role = require_permission(x_role, "delivery.retry")
     incident = await db_client.load_incident(incident_id)
     if incident["delivery_state"] in {"принято", "не_требуется", "эскалация"}:
         refuse(409, MESSAGES[409])

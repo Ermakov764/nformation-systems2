@@ -87,7 +87,7 @@ def require_role(value: str | None) -> str:
     return known_role(value)
 
 
-def demand(value: str | None, *permissions: str, message: str | None = None, allow_system: bool = False) -> str:
+def require_permission(value: str | None, *permissions: str, message: str | None = None, allow_system: bool = False) -> str:
     """Единая проверка: роль известна и у неё есть хотя бы одно из разрешений."""
     role = known_role(value, allow_system=allow_system)
     if role == SYSTEM:

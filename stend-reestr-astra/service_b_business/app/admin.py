@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from . import db_client
 from .auth import hash_password
-from .roles import MESSAGES, Role, actor_name, demand, refuse
+from .roles import MESSAGES, Role, actor_name, require_permission, refuse
 
 router = APIRouter()
 HUMAN_ROLES = {item.value for item in Role}
@@ -43,7 +43,7 @@ class TypeSetting(ServiceSetting):
 
 @router.get("/api/v1/rules")
 async def get_rules(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "settings.manage")
+    role = require_permission(x_role, "settings.manage")
     return db_client.business_ok(await db_client.db_call("GET", "/db/v1/rules"), role)
 
 
@@ -53,7 +53,7 @@ async def update_rules(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "settings.manage")
+    role = require_permission(x_role, "settings.manage")
     if body.t2_minutes <= body.t1_minutes:
         refuse(422, MESSAGES[422])
     result = await db_client.db_call("PATCH", "/db/v1/rules", body.model_dump())
@@ -63,7 +63,7 @@ async def update_rules(
 
 @router.get("/api/v1/accounts")
 async def list_accounts(x_role: str | None = Header(default=None, alias="X-Role")):
-    role = demand(x_role, "users.manage")
+    role = require_permission(x_role, "users.manage")
     return db_client.business_ok(await db_client.db_call("GET", "/db/v1/accounts"), role)
 
 
@@ -73,7 +73,7 @@ async def create_account(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "users.manage")
+    role = require_permission(x_role, "users.manage")
     if body.role not in HUMAN_ROLES:
         refuse(422, MESSAGES[422])
     result = await db_client.db_call(
@@ -92,7 +92,7 @@ async def change_account(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "users.manage")
+    role = require_permission(x_role, "users.manage")
     if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,63}", username):
         refuse(422, MESSAGES[422])
     if body.role is not None and body.role not in HUMAN_ROLES:
@@ -113,7 +113,7 @@ async def update_service(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "settings.manage")
+    role = require_permission(x_role, "settings.manage")
     result = await db_client.db_call("PUT", "/db/v1/services", body.model_dump())
     await db_client.write_log(role, actor_name(x_actor, role), "справочник_сервисов", body.code)
     return db_client.business_ok(result, role)
@@ -125,7 +125,7 @@ async def update_incident_type(
     x_role: str | None = Header(default=None, alias="X-Role"),
     x_actor: str | None = Header(default=None, alias="X-Actor"),
 ):
-    role = demand(x_role, "settings.manage")
+    role = require_permission(x_role, "settings.manage")
     if body.default_level not in db_client.LEVELS:
         refuse(422, MESSAGES[422])
     result = await db_client.db_call("PUT", "/db/v1/incident-types", body.model_dump())
