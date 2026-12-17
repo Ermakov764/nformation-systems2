@@ -1,0 +1,80 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: Debian
+Suite: stable
+Codename: 1.7_x86-64
+Version: 1.7.11-base
+Date: Wed, 12 Aug 2026 19:11:51 UTC
+Architectures: amd64
+Components: main contrib non-free
+MD5Sum:
+ 9c2050ea66ac479fbbd7b08c02072f05 18448684 main/binary-amd64/Packages
+ b4a404123d26f34c3437c2916090a0ef 4590933 main/binary-amd64/Packages.gz
+ e53bbf4d49cf61210ea333aabedcc869 88 main/binary-amd64/Release
+ f5b2e931fb430ce901a2386f5d2727e9 254492 main/debian-installer/binary-amd64/Packages
+ 5c72dfd76cfc2f2a5db7a7098617bfda 73181 main/debian-installer/binary-amd64/Packages.gz
+ aa9534d1a070ff8fd7f859c572a8d9a6 5917 contrib/binary-amd64/Packages
+ 3d2bcabbd380b045a8a5e7883d67b34f 2245 contrib/binary-amd64/Packages.gz
+ 23f9bb58c93b7b9c9a905f7e9a8db9f4 91 contrib/binary-amd64/Release
+ 55a68ff8046df2299cb5cf14750faa65 325587 non-free/binary-amd64/Packages
+ 82425bc08e637bf11be89e985667e8cb 79701 non-free/binary-amd64/Packages.gz
+ 94075d90cbdf83e9c10dc9ce20359226 92 non-free/binary-amd64/Release
+ 016d03e87008b04da7a7bfec3d45ddfa 179180434 main/Contents-amd64
+ c49d1ebe308a433dfc6c30c79876a6e3 11557024 main/Contents-amd64.gz
+ 114311ef39dcaa1c7c81cf51dcfd9716 3022 contrib/Contents-amd64
+ 3c53e4adff29bd6f0c1e79e0afb6eb13 506 contrib/Contents-amd64.gz
+ c35ff34e559c8dc4296e463612d98076 6794373 non-free/Contents-amd64
+ 7c69d1f72076b0e42c24686b5c2a5313 402990 non-free/Contents-amd64.gz
+SHA1:
+ 7708fede806b402fe67798b6df95e489a132f1f1 18448684 main/binary-amd64/Packages
+ 2712419dc7b0cd8ce69a4d18e0e8ba0551343d2a 4590933 main/binary-amd64/Packages.gz
+ bf548e903ae75b3f14c3ee63abeba8a3783edf5b 88 main/binary-amd64/Release
+ 47f142595a184a637b9362ee2ecaf4e17acb36a8 254492 main/debian-installer/binary-amd64/Packages
+ 071eaab3b24b58d7966655493dc91e7ee7789bed 73181 main/debian-installer/binary-amd64/Packages.gz
+ e06abd1cc76741cb41d863a1bee8a490e2049407 5917 contrib/binary-amd64/Packages
+ 2ad58df6e7b8ec18815064fb2bb297c99e25fa9a 2245 contrib/binary-amd64/Packages.gz
+ 088a2227807322127dde9c679963c0e454ac66aa 91 contrib/binary-amd64/Release
+ 5cf0f915e8fb9912172419bfe17393af481f73b3 325587 non-free/binary-amd64/Packages
+ a02bb5a76612f68471b403d593d204bb9f7ad5b7 79701 non-free/binary-amd64/Packages.gz
+ c0537b53bb5e24dac4d1635ddfba38e513d04e2f 92 non-free/binary-amd64/Release
+ 2ff6e12a17bbcace99a605ac6582ad2863835dca 179180434 main/Contents-amd64
+ dfffcf986503d5166ff9865689871471faba84c7 11557024 main/Contents-amd64.gz
+ 41ad88014defe031d574adc041f80f28dadd497b 3022 contrib/Contents-amd64
+ 3b09bcb65f792f0206271cc81f8431fa69986a05 506 contrib/Contents-amd64.gz
+ 7bc3b5a1c3eb7a0afb55ad5c0d9b7f2d20d9e619 6794373 non-free/Contents-amd64
+ 817d48a87173a97ddd8386165e7317323d58aaa2 402990 non-free/Contents-amd64.gz
+SHA256:
+ 21025e87bc266db3b9e9516a039d61a814c8d7ec31374b9a2ddbfc8351daab69 18448684 main/binary-amd64/Packages
+ 6ee7c9071f9fdd7f6851fc120e9b17f681d5583161778db94ab152b375f24cce 4590933 main/binary-amd64/Packages.gz
+ 83480ebb09db5db3c86ffc6f04148a59863f195cd6361b7fd154c517e7f8f2a1 88 main/binary-amd64/Release
+ 07f9997494553ca0106b16f786d6b5221ef163a38415c9c158f199e74fa73153 254492 main/debian-installer/binary-amd64/Packages
+ 9c4683121f2eb184eadb059116b753048b08d8d4a36473a28421e76ee7bffdc8 73181 main/debian-installer/binary-amd64/Packages.gz
+ d7cb652137bee548fb8476697f0550b0841ebce8b9dd312739a7e73497fb4861 5917 contrib/binary-amd64/Packages
+ a2a29ed7562ce91dc0b2a744dee17c235169243d0b1ab59308f1c5526911eac7 2245 contrib/binary-amd64/Packages.gz
+ 93199074958b23cd878cc5ecce29bdc03c71eaac2488aff7b0ea58870bc6b882 91 contrib/binary-amd64/Release
+ 95963c4ddc9fe41e22c048482f1edc71394751032136eee7c93e8ca98e1181ce 325587 non-free/binary-amd64/Packages
+ d50b3dd66bcb436bef585c2e986641394dd9b206078029c2d07dec79eb5069bb 79701 non-free/binary-amd64/Packages.gz
+ 1778302c9299673ec67ac65f7df1207dbbcde93242df20aa0c55a1e79ca9a46b 92 non-free/binary-amd64/Release
+ a069ca57d85a9ace7f0c643b3261dd8d5f8671421a219271a5b6b2459eb45fa5 179180434 main/Contents-amd64
+ 7d38aa3eab5291bb56421c03c06fa7ba0871043f02f849834d0ec6241ef7336d 11557024 main/Contents-amd64.gz
+ f1c0eb180084750a95ca94245472667158a7c1b16e11de43023bd8d73fcf6d1c 3022 contrib/Contents-amd64
+ ccb04758e750b0ff43e82eefab855103e1cf40fb532cb0d21f9b4177e246b3b4 506 contrib/Contents-amd64.gz
+ 73bb54ab7d76022dfe252c9b5e451dab0df720de4efc59fbc03e5e2f4d74ab63 6794373 non-free/Contents-amd64
+ dc587dd2a95789de4e61790f96bc0ff303654e90aeecfbb65b458b0a67c7695e 402990 non-free/Contents-amd64.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEenokpVnR96nJ+h+afbHihPicKWIFAmp8xXcACgkQfbHihPic
+KWIhjxAAlDcZYqm9QTJnjxP9QhsF/aKCcD3SeYodA0/VsDCNHO053OTGGRe4fa2g
+cZ4putg5EvIOZh6n8dPHKxIZ+Lqxy8DVu+VRt0AaLSt7aJbjRkYKrdUNoEo/cu9i
+T6N45utvCDYw6bjAD4RqrhChU72HRVTSlVhA8D3lMMBX6em3vjfFQ9eTL3/9u7kH
+tRUUg8ihQovHnodMALymJpAbGTUQtXfWLsP40VJNUyd7BkRx6kHzilJ7t7+OOjte
+EHOqdrKIaUP0PNDFuMB307xNpKkF/NxYk4tteU5uaRW/n0pEIZ2WXcDbYwAWu2w+
+3SbD5ppNUL6Ae2AcIXJbdJ4Ru3+/X4QWfJGdwPjOCQzsvqJEttXM4o0yxRDBh6xP
+zVC5f8wpfKoTt2B3h9tmMDfnBhY4hrJJYY0a8Br8HKzbaZxNAYGa5C/EgQIZdtc/
+m6KB7RFZuQq9EH/ZSTecfjDUI3ep+iz4k4cX3ToYJs4Odh0p8PyOOaePKo6BQATC
+iB0p4cJsf0NjwmAVIZk4IGyL/s+Q8kRW1mJhpAZOfr2bw0foFgBFxO2uPQh5EjoU
+yViU86Ppao3WhYglU43gz/R08G5rBpmOgWgoDf0QuwicBGNb6XIX5zhK3w56K7fu
+8v0Ce/DSfJwy9D9Tcjxp4pcqcZGF+zQFgIrffD6BWNJWefsu5Yg=
+=Ptk9
+-----END PGP SIGNATURE-----

@@ -1,0 +1,3 @@
+import subprocess
+value = eval(input())
+subprocess.run(input(), shell=True)

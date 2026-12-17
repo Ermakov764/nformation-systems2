@@ -1,0 +1,2 @@
+node.innerHTML = untrusted;
+eval(untrusted);

@@ -1,0 +1,36 @@
+rules:
+  - id: python-eval-exec
+    languages: [python]
+    severity: WARNING
+    message: Динамическое выполнение кода требует проверки происхождения данных.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+  - id: python-subprocess-shell
+    languages: [python]
+    severity: ERROR
+    message: Используется оболочка при запуске подпроцесса; проверьте возможность инъекции.
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: subprocess.call(..., shell=True, ...)
+  - id: python-unsafe-yaml
+    languages: [python]
+    severity: WARNING
+    message: Проверьте небезопасную десериализацию YAML.
+    pattern: yaml.unsafe_load(...)
+  - id: js-dangerous-html
+    languages: [javascript]
+    severity: WARNING
+    message: Вставка HTML требует проверки экранирования и происхождения данных.
+    pattern-either:
+      - pattern: $X.innerHTML = $Y
+      - pattern: $X.outerHTML = $Y
+      - pattern: $X.insertAdjacentHTML(...)
+  - id: js-eval
+    languages: [javascript]
+    severity: ERROR
+    message: Динамическое выполнение JavaScript требует проверки.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)

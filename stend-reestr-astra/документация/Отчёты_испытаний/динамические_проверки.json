@@ -1,0 +1,212 @@
+[
+  {
+    "id": "AUTH-duty",
+    "description": "Вход роли",
+    "ok": true,
+    "observed": "200"
+  },
+  {
+    "id": "AUTH-senior",
+    "description": "Вход роли",
+    "ok": true,
+    "observed": "200"
+  },
+  {
+    "id": "AUTH-operator",
+    "description": "Вход роли",
+    "ok": true,
+    "observed": "200"
+  },
+  {
+    "id": "AUTH-admin",
+    "description": "Вход роли",
+    "ok": true,
+    "observed": "200"
+  },
+  {
+    "id": "S-unauth",
+    "description": "Без сессии",
+    "ok": true,
+    "observed": "HTTP 401"
+  },
+  {
+    "id": "И-С-13-8300",
+    "description": "Служебный API без токена",
+    "ok": true,
+    "observed": "401"
+  },
+  {
+    "id": "И-С-05",
+    "description": "Создание L3",
+    "ok": true,
+    "observed": "(201, 'L3', 'отправлено')"
+  },
+  {
+    "id": "DAST-RBAC-1",
+    "description": "Оператор не создаёт инцидент",
+    "ok": true,
+    "observed": "403"
+  },
+  {
+    "id": "И-С-07",
+    "description": "Дежурный не читает очередь",
+    "ok": true,
+    "observed": "403"
+  },
+  {
+    "id": "И-С-10",
+    "description": "Дежурный не читает сводку",
+    "ok": true,
+    "observed": "403"
+  },
+  {
+    "id": "И-С-14",
+    "description": "Поддельная роль",
+    "ok": true,
+    "observed": "403"
+  },
+  {
+    "id": "И-С-09",
+    "description": "Сводка старшего",
+    "ok": true,
+    "observed": "200"
+  },
+  {
+    "id": "QUEUE",
+    "description": "Очередь оператора",
+    "ok": true,
+    "observed": "(200, 1)"
+  },
+  {
+    "id": "И-С-03",
+    "description": "Подтверждение реестра",
+    "ok": true,
+    "observed": "(200, 'принято')"
+  },
+  {
+    "id": "SHIFT-create",
+    "description": "Создание сдачи",
+    "ok": true,
+    "observed": "(201, 1)"
+  },
+  {
+    "id": "SHIFT-deny",
+    "description": "Дежурный не принимает сдачу",
+    "ok": true,
+    "observed": "403"
+  },
+  {
+    "id": "И-С-06",
+    "description": "Старший принимает сдачу",
+    "ok": true,
+    "observed": "200"
+  },
+  {
+    "id": "И-С-08",
+    "description": "Настройки администратора",
+    "ok": true,
+    "observed": "200"
+  },
+  {
+    "id": "BOUND-rules",
+    "description": "Граница таймеров",
+    "ok": true,
+    "observed": "422"
+  },
+  {
+    "id": "RULE-A-L1",
+    "description": "Правило A L1",
+    "ok": true,
+    "observed": "(201, 'L1')"
+  },
+  {
+    "id": "И-С-02",
+    "description": "Повышение уровня",
+    "ok": true,
+    "observed": "(200, 'отправлено')"
+  },
+  {
+    "id": "И-С-04",
+    "description": "Ручная эскалация",
+    "ok": true,
+    "observed": "(200, 'эскалация')"
+  },
+  {
+    "id": "И-С-11",
+    "description": "Накопление L3",
+    "ok": true,
+    "observed": "(201, 'L3', True)"
+  },
+  {
+    "id": "И-С-12",
+    "description": "До T1 состояние сохранено",
+    "ok": true,
+    "observed": "(200, 'отправлено')"
+  },
+  {
+    "id": "FUZZ-empty",
+    "description": "Обработка некорректного ввода",
+    "ok": true,
+    "observed": "422"
+  },
+  {
+    "id": "FUZZ-missing",
+    "description": "Обработка некорректного ввода",
+    "ok": true,
+    "observed": "422"
+  },
+  {
+    "id": "FUZZ-long",
+    "description": "Обработка некорректного ввода",
+    "ok": true,
+    "observed": "422"
+  },
+  {
+    "id": "FUZZ-wrongtype",
+    "description": "Обработка некорректного ввода",
+    "ok": true,
+    "observed": "422"
+  },
+  {
+    "id": "FUZZ-size",
+    "description": "Ограничение тела",
+    "ok": true,
+    "observed": "400"
+  },
+  {
+    "id": "DAST-CSRF",
+    "description": "Запрос без обязательного заголовка",
+    "ok": true,
+    "observed": "403"
+  },
+  {
+    "id": "DAST-HOST",
+    "description": "Недоверенный Host",
+    "ok": true,
+    "observed": "400"
+  },
+  {
+    "id": "DAST-headers",
+    "description": "Защитные заголовки",
+    "ok": true,
+    "observed": "200"
+  },
+  {
+    "id": "И-С-13-8400",
+    "description": "Служебный реестр без токена",
+    "ok": true,
+    "observed": "401"
+  },
+  {
+    "id": "FUZZ-types",
+    "description": "Различные типы и длины описания",
+    "ok": true,
+    "observed": "[422, 422, 422, 422, 422, 422, 422, 422]"
+  },
+  {
+    "id": "И-С-01",
+    "description": "Недоступность реестра при создании",
+    "ok": true,
+    "observed": "(201, 'отказ')"
+  }
+]

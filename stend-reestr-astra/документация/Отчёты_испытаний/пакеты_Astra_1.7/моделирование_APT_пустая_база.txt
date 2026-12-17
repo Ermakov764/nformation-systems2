@@ -1,0 +1,91 @@
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  adduser astra-event-diagnostics coreutils debconf dpkg fdisk gcc-8-base
+  gir1.2-glib-2.0 init-system-helpers libacl1 libattr1 libaudit-common
+  libaudit1 libblkid1 libbrotli1 libbsd0 libbson-1.0-0 libbz2-1.0 libc-bin
+  libc-l10n libc6 libcap-ng0 libcap2 libcom-err2 libcurl4 libdb5.3 libdbi1
+  libedit2 libexpat1 libfdisk1 libffi6 libgcc1 libgcrypt20 libgdbm-compat4
+  libgdbm6 libgirepository-1.0-1 libglib2.0-0 libgmp10 libgnutls30 libgost
+  libgpg-error0 libgssapi-krb5-2 libhogweed4 libicu63 libidn2-0 libivykis0
+  libjson-c3 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libldap-2.4-2
+  libldap-common libllvm11 liblz4-1 liblzma5 libmongoc-1.0-0 libmount1
+  libmpdec2 libncurses6 libncursesw6 libnet1 libnettle6 libnghttp2-14
+  libp11-kit0 libpam-modules libpam-modules-bin libpam-runtime libpam0g
+  libparsec-base3 libparsec-cap3 libpcre3 libpdp libperl5.28 libpq5 libprocps7
+  libpsl5 libpython3-stdlib libpython3.7 libpython3.7-minimal
+  libpython3.7-stdlib libreadline7 librtmp1 libsasl2-2 libsasl2-modules-db
+  libselinux1 libsemanage-common libsemanage1 libsepol1 libsmartcols1
+  libsnappy1v5 libsqlite3-0 libssh2-1 libssl1.1 libstdc++6 libsystemd0
+  libtasn1-6 libtinfo6 libudev1 libunistring2 libuuid1 libwrap0 libxml2
+  libxslt1.1 libyaml-0-2 libz3-4 libzstd1 locales login lsb-base mime-support
+  netbase openssl passwd perl perl-base perl-modules-5.28 postgresql-client-11
+  postgresql-client-common postgresql-common procps python3 python3-dateutil
+  python3-gi python3-minimal python3-pkg-resources python3-psutil
+  python3-pydbus python3-six python3-yaml python3.7 python3.7-minimal
+  readline-common sensible-utils ssl-cert syslog-ng syslog-ng-core
+  syslog-ng-mod-astra syslog-ng-mod-journal syslog-ng-mod-mongodb
+  syslog-ng-mod-python syslog-ng-mod-sql tar tzdata ucf util-linux zlib1g
+Suggested packages:
+  liblocale-gettext-perl debconf-doc debconf-utils whiptail | dialog
+  libterm-readline-gnu-perl libgtk3-perl libnet-ldap-perl debconf-kde-helper
+  apt debsig-verify glibc-doc rng-tools gdbm-l10n gnutls-bin krb5-doc
+  krb5-user libpam-doc ca-certificates perl-doc libterm-readline-gnu-perl
+  | libterm-readline-perl-perl make libb-debug-perl liblocale-codes-perl
+  postgresql-doc-11 libjson-perl python3-doc python3-tk python3-venv
+  python3-setuptools python-psutil-doc python-pydbus-doc python3.7-venv
+  python3.7-doc binutils binfmt-support readline-doc openssl-blacklist
+  syslog-ng-mod-smtp syslog-ng-mod-amqp syslog-ng-mod-geoip
+  syslog-ng-mod-geoip2 syslog-ng-mod-pacctformat syslog-ng-mod-redis
+  syslog-ng-mod-stomp syslog-ng-mod-riemann syslog-ng-mod-graphite
+  syslog-ng-mod-add-contextual-data syslog-ng-mod-getent
+  syslog-ng-mod-stardate syslog-ng-mod-map-value-pairs
+  syslog-ng-mod-snmptrapd-parser syslog-ng-mod-xml-parser syslog-ng-mod-extra
+  syslog-ng-mod-tag-parser syslog-ng-mod-examples mongodb-server libdbd-mysql
+  libdbd-pgsql libdbd-sqlite3 bzip2 ncompress xz-utils tar-scripts tar-doc
+  dosfstools kbd | console-tools util-linux-locales
+Recommended packages:
+  apt-utils debconf-i18n manpages ca-certificates libglib2.0-data
+  shared-mime-info xdg-user-dirs libgpg-error-l10n krb5-locales libgpm2
+  publicsuffix libsasl2-modules uuid-runtime bzip2 file xz-utils sysstat
+  e2fsprogs logrotate psmisc syslog-ng-mod-smtp syslog-ng-mod-amqp
+  syslog-ng-mod-geoip syslog-ng-mod-geoip2 syslog-ng-mod-pacctformat
+  syslog-ng-mod-redis syslog-ng-mod-stomp syslog-ng-mod-riemann
+  syslog-ng-mod-graphite syslog-ng-mod-add-contextual-data
+  syslog-ng-mod-getent syslog-ng-mod-stardate syslog-ng-mod-map-value-pairs
+  syslog-ng-mod-snmptrapd-parser syslog-ng-mod-xml-parser syslog-ng-mod-extra
+  syslog-ng-mod-tag-parser syslog-ng-mod-examples systemd
+The following NEW packages will be installed:
+  adduser astra-event-diagnostics coreutils debconf dpkg fdisk gcc-8-base
+  gir1.2-glib-2.0 init-system-helpers libacl1 libattr1 libaudit-common
+  libaudit1 libblkid1 libbrotli1 libbsd0 libbson-1.0-0 libbz2-1.0 libc-bin
+  libc-l10n libc6 libcap-ng0 libcap2 libcom-err2 libcurl4 libdb5.3 libdbi1
+  libedit2 libexpat1 libfdisk1 libffi6 libgcc1 libgcrypt20 libgdbm-compat4
+  libgdbm6 libgirepository-1.0-1 libglib2.0-0 libgmp10 libgnutls30 libgost
+  libgpg-error0 libgssapi-krb5-2 libhogweed4 libicu63 libidn2-0 libivykis0
+  libjson-c3 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libldap-2.4-2
+  libldap-common libllvm11 liblz4-1 liblzma5 libmongoc-1.0-0 libmount1
+  libmpdec2 libncurses6 libncursesw6 libnet1 libnettle6 libnghttp2-14
+  libp11-kit0 libpam-modules libpam-modules-bin libpam-runtime libpam0g
+  libparsec-base3 libparsec-cap3 libpcre3 libpdp libperl5.28 libpq5 libprocps7
+  libpsl5 libpython3-stdlib libpython3.7 libpython3.7-minimal
+  libpython3.7-stdlib libreadline7 librtmp1 libsasl2-2 libsasl2-modules-db
+  libselinux1 libsemanage-common libsemanage1 libsepol1 libsmartcols1
+  libsnappy1v5 libsqlite3-0 libssh2-1 libssl1.1 libstdc++6 libsystemd0
+  libtasn1-6 libtinfo6 libudev1 libunistring2 libuuid1 libwrap0 libxml2
+  libxslt1.1 libyaml-0-2 libz3-4 libzstd1 locales login lsb-base mime-support
+  netbase openssl passwd perl perl-base perl-modules-5.28 postgresql-11
+  postgresql-client-11 postgresql-client-common postgresql-common procps
+  python3 python3-dateutil python3-gi python3-minimal python3-pkg-resources
+  python3-psutil python3-pydbus python3-six python3-yaml python3.7
+  python3.7-minimal readline-common sensible-utils ssl-cert syslog-ng
+  syslog-ng-core syslog-ng-mod-astra syslog-ng-mod-journal
+  syslog-ng-mod-mongodb syslog-ng-mod-python syslog-ng-mod-sql tar tzdata ucf
+  util-linux zlib1g
+0 upgraded, 148 newly installed, 0 to remove and 0 not upgraded.
+E: Could not configure 'libpam0g:amd64'. 

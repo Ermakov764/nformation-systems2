@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Стенд → Реестр</title>
+<link rel="stylesheet" href="/static/styles.css">
+
+</head>
+<body>
+<div id="loginSection" class="login-screen">
+  <aside class="login-side">
+    <div>
+      <div class="brand-mark"><span>СР</span> Стенд → Реестр</div>
+      <h1>Смена видит только свою работу</h1>
+      <p>Инцидент регистрируется на стенде. В реестр уходит карточка, а не прямой доступ к базе.</p>
+      <ul class="login-points">
+        <li>Дежурный ведёт карточки и сдаёт смену.</li>
+        <li>Старший принимает сдачу и читает сводку.</li>
+        <li>Оператор подтверждает приём в реестре.</li>
+        <li>Администратор ведёт доступ и правила.</li>
+      </ul>
+    </div>
+    <p>Учебный стенд. Пароль вводится вручную и в журнал не попадает.</p>
+  </aside>
+  <div class="login-card">
+    <form id="loginForm">
+      <h2>Вход в систему</h2>
+      <p class="lead">Выберите учётную запись и введите пароль.</p>
+      <div class="picks" aria-label="Учётные записи стенда">
+        <button type="button" data-user="duty">Дежурный<small>карточки и сдача</small></button>
+        <button type="button" data-user="senior">Старший<small>приём смены и сводка</small></button>
+        <button type="button" data-user="operator">Оператор<small>приём в реестре</small></button>
+        <button type="button" data-user="admin">Администратор<small>доступ и правила</small></button>
+      </div>
+      <label>Имя пользователя<input id="loginRole" required autocomplete="username" placeholder="например, duty"></label>
+      <label>Пароль<input id="password" type="password" required autocomplete="current-password"></label>
+      <button>Войти</button>
+    </form>
+  </div>
+</div>
+
+<div id="shell" class="shell" hidden>
+  <aside class="side">
+    <div class="brand-mark"><span>СР</span> Стенд → Реестр</div>
+    <nav id="navigation" aria-label="Разделы">
+      <a href="#incidentSection">Инциденты</a>
+      <a href="#creation" data-section="creation">Новый инцидент</a>
+      <a href="#registrySection" data-section="registrySection">Реестр</a>
+      <a href="#notificationSection">Уведомления <span id="noteCount" class="nav-count" hidden></span></a>
+      <a href="#handoverSection" data-section="handoverSection">Смена</a>
+      <a href="#summarySection" data-section="summarySection">Отчёты</a>
+      <a href="#adminSection" data-section="adminSection">Настройки</a>
+    </nav>
+    <div class="who"><strong id="currentUser"></strong><span id="roleHint"></span></div>
+  </aside>
+  <main class="workspace">
+    <div class="topbar">
+      <div>
+        <h2 id="pageTitle">Рабочий стол</h2>
+        <p id="pageLead"></p>
+      </div>
+      <div class="controls"><button id="refresh">Обновить</button><button id="logout" class="secondary">Выйти</button></div>
+    </div>
+    <section id="creation">
+      <h2>Новый инцидент</h2>
+      <p class="section-lead">Укажите сервис, тип и кратко опишите, что произошло. Уровень возьмётся из типа.</p>
+      <form id="create">
+        <label>Сервис<select id="service" required></select></label>
+        <label>Тип<select id="type" required></select></label>
+        <label>Описание<textarea id="description" required placeholder="Что видит смена"></textarea></label>
+        <button>Зарегистрировать</button>
+      </form>
+    </section>
+
+    <section id="incidentSection">
+      <div class="section-heading">
+        <div>
+          <h2>Инциденты стенда</h2>
+          <p class="section-lead">Карточка слева окрашена по уровню: зелёный остаётся на стенде, жёлтый и выше ждут реестр.</p>
+        </div>
+        <span class="count" id="incidentCount">Загрузка…</span>
+      </div>
+      <div class="toolbar">
+        <label>Поиск<input id="incidentSearch" type="search" placeholder="Номер, сервис или описание"></label>
+        <label>Статус<select id="incidentStatus"><option value="">Все статусы</option><option value="новый">Новый</option><option value="в_работе">В работе</option><option value="нужен_разбор">Нужен разбор</option><option value="закрыт">Закрыт</option><option value="ложная_тревога">Ложная тревога</option></select></label>
+        <label>Уровень<select id="incidentLevel"><option value="">Все уровни</option><option>L1</option><option>L2</option><option>L3</option><option>L4</option></select></label>
+      </div>
+      <div id="incidents" class="incident-list"></div>
+    </section>
+
+    <section id="registrySection">
+      <div class="section-heading">
+        <div>
+          <h2>Очередь реестра</h2>
+          <p class="section-lead" id="registryLead">Сначала карточки без приёма.</p>
+        </div>
+        <span class="count" id="registryCount"></span>
+      </div>
+      <div class="toolbar"><label>Уровень<select id="registryLevel"><option value="">Все</option><option>L2</option><option>L3</option><option>L4</option></select></label></div>
+      <div id="registry" class="stack"></div>
+    </section>
+
+    <section id="notificationSection">
+      <h2>Уведомления</h2>
+      <p class="section-lead">Непрочитанные выделены. После «Прочитать» сообщение остаётся в списке.</p>
+      <div id="notifications" class="stack"></div>
+    </section>
+
+    <section id="handoverSection">
+      <h2>Сдача смены</h2>
+      <p class="section-lead">В снимок попадают только открытые инциденты. Принимает старший.</p>
+      <form id="handoverForm" class="row"><label>Примечание<input id="handoverNote" maxlength="4000" placeholder="Что важно следующей смене"></label><button>Сформировать сдачу</button></form>
+      <div id="handovers" class="stack"></div>
+    </section>
+
+    <section id="summarySection">
+      <h2>Сводка смены</h2>
+      <p class="section-lead">Отчёт и журналы читает старший смены. Подтверждение карточки остаётся у оператора.</p>
+      <form id="reportForm" class="row"><label>С даты<input id="reportStart" type="date"></label><label>По дату<input id="reportEnd" type="date"></label><button>Показать отчёт</button></form>
+      <div id="summaryCards" class="stat-grid"></div>
+      <pre id="summary" hidden></pre>
+      <h3>Внешние вызовы</h3>
+      <div id="externalCalls" class="table-wrap"></div>
+      <h3>Журнал действий</h3>
+      <div id="actionLogs" class="table-wrap"></div>
+      <button id="downloadReport" class="secondary">Скачать отчёт JSON</button>
+    </section>
+
+    <section id="adminSection">
+      <h2>Параметры правил</h2>
+      <p class="section-lead">N и окно — правило накопления. T1 и T2 — когда повторить отправку и когда эскалировать.</p>
+      <form id="ruleForm">
+        <label>Количество N<input id="ruleN" type="number" min="2" max="1000" required><small>Сколько однотипных инцидентов поднимают уровень</small></label>
+        <label>Окно, мин<input id="ruleT" type="number" min="1" required><small>За какое время их считать</small></label>
+        <label>T1, мин<input id="ruleT1" type="number" min="1" required><small>Когда повторить отправку</small></label>
+        <label>T2, мин<input id="ruleT2" type="number" min="2" required><small>Когда эскалировать, больше T1</small></label>
+        <label class="check">Отправка включена<input id="ruleEnabled" type="checkbox"></label>
+        <button>Сохранить</button>
+      </form>
+      <h3>Справочники</h3>
+      <div class="panels">
+        <form id="serviceForm">
+          <label>Код сервиса<input id="serviceCode" pattern="[a-z][a-z0-9_]{0,63}" required></label>
+          <label>Название<input id="serviceTitle" maxlength="200" required></label>
+          <button>Сохранить сервис</button>
+        </form>
+        <form id="typeForm">
+          <label>Код типа<input id="typeCode" pattern="[a-z][a-z0-9_]{0,63}" required></label>
+          <label>Название<input id="typeTitle" maxlength="200" required></label>
+          <label>Уровень<select id="typeLevel"><option>L1</option><option>L2</option><option>L3</option><option>L4</option></select></label>
+          <button>Сохранить тип</button>
+        </form>
+      </div>
+      <p class="section-lead">Чтобы изменить название или уровень, укажите существующий код.</p>
+      <h3>Пользователи</h3>
+      <form id="accountForm" class="row">
+        <label>Логин<input id="newUsername" required pattern="[a-z0-9][a-z0-9_.-]{0,63}"></label>
+        <label>Роль<select id="newRole"><option value="duty">Дежурный</option><option value="senior">Старший</option><option value="operator">Оператор</option><option value="admin">Администратор</option></select></label>
+        <label>Пароль<input id="newPassword" type="password" minlength="12" required><small>Не короче 12 символов</small></label>
+        <button>Добавить</button>
+      </form>
+      <div id="accounts" class="table-wrap"></div>
+    </section>
+  </main>
+</div>
+<div id="message" role="status"></div>
+
+<dialog id="dialog">
+  <form id="dialogForm" class="dialog-body">
+    <h3 id="dialogTitle"></h3>
+    <p id="dialogText"></p>
+    <label id="dialogField"><span id="dialogLabel"></span><textarea id="dialogInput"></textarea><select id="dialogSelect" hidden></select></label>
+    <div class="dialog-actions">
+      <button type="button" id="dialogCancel" class="secondary">Отмена</button>
+      <button type="submit" id="dialogOk">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/static/app.js"></script>
+
+</body>
+</html>
