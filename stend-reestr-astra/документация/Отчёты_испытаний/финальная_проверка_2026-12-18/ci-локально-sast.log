@@ -1,0 +1,22 @@
+{
+  "bandit": {
+    "status": "findings",
+    "count": 26,
+    "blocking_count": 0,
+    "exit_code": 1
+  },
+  "ruff": {
+    "status": "findings",
+    "count": 20,
+    "blocking_count": 0,
+    "exit_code": 1
+  },
+  "python_shell_syntax": {
+    "status": "ok",
+    "errors": []
+  },
+  "javascript_syntax": {
+    "status": "ok",
+    "errors": []
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "tool": "targeted HTTP security checks",
+  "results": [
+    {
+      "id": "unauthenticated",
+      "expected": 401,
+      "observed": 401,
+      "passed": true
+    },
+    {
+      "id": "db_without_token",
+      "expected": 401,
+      "observed": 401,
+      "passed": true
+    },
+    {
+      "id": "registry_without_token",
+      "expected": 401,
+      "observed": 401,
+      "passed": true
+    },
+    {
+      "id": "untrusted_host",
+      "expected": 400,
+      "observed": 400,
+      "passed": true
+    },
+    {
+      "id": "unauthenticated_accounts",
+      "expected": 401,
+      "observed": 401,
+      "passed": true
+    },
+    {
+      "id": "unauthenticated_rules",
+      "expected": 401,
+      "observed": 401,
+      "passed": true
+    },
+    {
+      "id": "unauthenticated_handovers",
+      "expected": 401,
+      "observed": 401,
+      "passed": true
+    },
+    {
+      "id": "unauthenticated_summary",
+      "expected": 401,
+      "observed": 401,
+      "passed": true
+    },
+    {
+      "id": "malformed_login_json",
+      "expected": 422,
+      "observed": 422,
+      "passed": true
+    },
+    {
+      "id": "invalid_registry_token",
+      "expected": 401,
+      "observed": 401,
+      "passed": true
+    },
+    {
+      "id": "header_content-security-policy",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "id": "header_x-frame-options",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "id": "header_x-content-type-options",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "id": "header_cache-control",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "id": "login_duty",
+      "expected": 200,
+      "observed": 200,
+      "passed": true
+    },
+    {
+      "id": "login_senior",
+      "expected": 200,
+      "observed": 200,
+      "passed": true
+    },
+    {
+      "id": "login_operator",
+      "expected": 200,
+      "observed": 200,
+      "passed": true
+    },
+    {
+      "id": "login_admin",
+      "expected": 200,
+      "observed": 200,
+      "passed": true
+    },
+    {
+      "id": "operator_create_denied",
+      "expected": 403,
+      "observed": 403,
+      "passed": true
+    },
+    {
+      "id": "forged_admin_role_denied",
+      "expected": 403,
+      "observed": 403,
+      "passed": true
+    },
+    {
+      "id": "missing_csrf_header",
+      "expected": 403,
+      "observed": 403,
+      "passed": true
+    },
+    {
+      "id": "duty_registry_denied",
+      "expected": 403,
+      "observed": 403,
+      "passed": true
+    },
+    {
+      "id": "invalid_description_empty",
+      "expected": 422,
+      "observed": 422,
+      "passed": true
+    },
+    {
+      "id": "invalid_description_too_long",
+      "expected": 422,
+      "observed": 422,
+      "passed": true
+    },
+    {
+      "id": "invalid_description_wrong_type",
+      "expected": 422,
+      "observed": 422,
+      "passed": true
+    },
+    {
+      "id": "oversized_body",
+      "expected": 400,
+      "observed": 400,
+      "passed": true
+    },
+    {
+      "id": "incident_create",
+      "expected": 201,
+      "observed": 201,
+      "passed": true
+    },
+    {
+      "id": "rule_a_level",
+      "expected": "L3",
+      "observed": "L3",
+      "passed": true
+    },
+    {
+      "id": "registry_delivery",
+      "expected": "отправлено",
+      "observed": "отправлено",
+      "passed": true
+    },
+    {
+      "id": "registry_ack",
+      "expected": "принято",
+      "observed": "принято",
+      "passed": true
+    },
+    {
+      "id": "senior_summary",
+      "expected": 200,
+      "observed": 200,
+      "passed": true
+    },
+    {
+      "id": "fuzz_invalid_incidents",
+      "seed": 569392024,
+      "cases": 1000,
+      "expected": 422,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "fuzz_multiroute",
+      "seed": 569392024,
+      "cases": 1000,
+      "groups": [
+        "incident_service",
+        "incident_type",
+        "incident_author",
+        "level",
+        "status",
+        "comment",
+        "assignee",
+        "rules",
+        "account",
+        "identifier"
+      ],
+      "seconds": 30.946,
+      "expected": 422,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "fuzz_valid_roundtrip",
+      "cases": 8,
+      "expected": "создание и точное чтение",
+      "failures": [],
+      "passed": true
+    }
+  ]
+}

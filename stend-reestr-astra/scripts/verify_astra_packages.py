@@ -28,7 +28,7 @@ def digest(path):
 
 def signed_index(name, files, keyrings):
     release = PROOF / (name + '.InRelease')
-    cmd = ['gpgv', '--status-fd', '1']
+    cmd = ['/usr/bin/gpgv', '--status-fd', '1']
     for keyring in keyrings:
         cmd += ['--keyring', str(keyring)]
     result = subprocess.run(cmd + [str(release)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
@@ -58,8 +58,13 @@ def main():
     osrelease = pathlib.Path('/etc/os-release').read_text(encoding='utf-8').lower()
     version_path = pathlib.Path('/etc/astra_version')
     version = version_path.read_text(encoding='utf-8').strip() if version_path.exists() else ''
-    if 'astra' not in osrelease or not re.search(r'(?<!\d)1\.7(?:\D|$)', osrelease + ' ' + version):
-        fail('Не подтверждена Astra Linux SE 1.7 по /etc/os-release и /etc/astra_version.')
+    if 'astra' not in osrelease or not re.search(r'(?<!\d)1\.8(?:\D|$)', osrelease + ' ' + version):
+        fail('Не подтверждена Astra Linux SE 1.8 по /etc/os-release и /etc/astra_version.')
+    if sys.argv[1:] == ['--os-only']:
+        print('Обнаружена Astra Linux SE 1.8 x86-64.')
+        return
+    if sys.argv[1:]:
+        fail('Неизвестный аргумент проверки.')
     keyrings = [p for p in list(pathlib.Path('/etc/apt/trusted.gpg.d').glob('*.gpg')) + list(pathlib.Path('/usr/share/keyrings').glob('*.gpg')) + [pathlib.Path('/etc/apt/trusted.gpg')] if p.is_file()]
     if not keyrings:
         fail('Системные ключи APT не найдены.')
@@ -85,7 +90,7 @@ def main():
         identity = (item.get('Package'), item.get('Version'), item.get('Architecture'), sha)
         if item.get('SHA256') != sha or identity not in allowed:
             fail('Пакет не соответствует подписанному индексу: ' + name)
-        metadata = subprocess.check_output(['dpkg-deb', '-f', str(package), 'Package', 'Version', 'Architecture'], universal_newlines=True)
+        metadata = subprocess.check_output(['/usr/bin/dpkg-deb', '-f', str(package), 'Package', 'Version', 'Architecture'], universal_newlines=True)
         fields = dict(line.split(': ', 1) for line in metadata.splitlines() if ': ' in line)
         if (fields.get('Package'), fields.get('Version'), fields.get('Architecture')) != identity[:3]:
             fail('Внутренние метаданные пакета не совпадают: ' + name)

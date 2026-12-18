@@ -1,0 +1,325 @@
+[
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 23,
+      "row": 48
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/run_native.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 48
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 48,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 31,
+      "row": 72
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/run_native.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 72
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 72,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 27,
+      "row": 75
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/run_native.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 75
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 75,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 37,
+      "row": 79
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/run_native.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 79
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 79,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 31,
+      "row": 104
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/run_native.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 104
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 104,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 32,
+      "row": 32
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/run_sast.py",
+    "fix": null,
+    "location": {
+      "column": 18,
+      "row": 32
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 32,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 36,
+      "row": 57
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/run_sast.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 57
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 57,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S607",
+    "end_location": {
+      "column": 60,
+      "row": 57
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/run_sast.py",
+    "fix": null,
+    "location": {
+      "column": 37,
+      "row": 57
+    },
+    "message": "Starting a process with a partial executable path",
+    "name": "start-process-with-partial-path",
+    "noqa_row": 57,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/start-process-with-partial-path"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 36,
+      "row": 66
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/run_sast.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 66
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 66,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 31,
+      "row": 65
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/security_dast.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 65
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 65,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 31,
+      "row": 67
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/security_dast.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 67
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 67,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 44,
+      "row": 71
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/security_dast.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 71
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 71,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 35,
+      "row": 136
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/security_dast.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 136
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 136,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 21,
+      "row": 137
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/security_dast.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 137
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "catch-exception-or-base-exception",
+    "noqa_row": 137,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/catch-exception-or-base-exception"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 28,
+      "row": 34
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/verify_astra_packages.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 34
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 34,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 43,
+      "row": 93
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/verify_astra_packages.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 93
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 93,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S607",
+    "end_location": {
+      "column": 114,
+      "row": 93
+    },
+    "filename": "/home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/scripts/verify_astra_packages.py",
+    "fix": null,
+    "location": {
+      "column": 44,
+      "row": 93
+    },
+    "message": "Starting a process with a partial executable path",
+    "name": "start-process-with-partial-path",
+    "noqa_row": 93,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/start-process-with-partial-path"
+  }
+]

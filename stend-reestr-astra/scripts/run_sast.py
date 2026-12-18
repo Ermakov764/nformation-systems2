@@ -54,7 +54,7 @@ def main():
             except (SyntaxError, ValueError) as exc:
                 errors.append(f'{path.relative_to(ROOT)}: {exc}')
         elif path.suffix == '.sh':
-            result = subprocess.run(['sh', '-n', str(path)], capture_output=True, text=True, check=False)
+            result = subprocess.run(['/bin/sh', '-n', str(path)], capture_output=True, text=True, check=False)
             if result.returncode:
                 errors.append(f'{path.relative_to(ROOT)}: {result.stderr.strip()}')
     report['checks']['python_shell_syntax'] = {'status': 'error' if errors else 'ok', 'errors': errors}

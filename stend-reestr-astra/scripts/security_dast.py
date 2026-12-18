@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import random
 import secrets
 import shlex
 import socket
@@ -26,7 +27,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--pg-bin', required=True, help='Каталог с initdb и pg_ctl')
     parser.add_argument('--output', default='.ci-logs/dast.json')
+    parser.add_argument('--fuzz-cases', type=int, default=0, help='Число дополнительных некорректных запросов (до 5000)')
+    parser.add_argument('--fuzz-seed', type=int, default=569392024)
+    parser.add_argument('--fuzz-multiroute', action='store_true', help='Дополнительно проверять разные API и виды ошибочного ввода')
     args = parser.parse_args()
+    if not 0 <= args.fuzz_cases <= 5000:
+        parser.error('--fuzz-cases должен быть от 0 до 5000')
     output = Path(args.output).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     results = []
@@ -124,6 +130,74 @@ def main():
                     else:
                         check('registry_ack', 'card_missing', 'принято')
                     check('senior_summary', senior.get(base + '/api/v1/audit/summary', headers=header).status_code, 200)
+                    if args.fuzz_cases:
+                        rng = random.Random(args.fuzz_seed)
+                        failures = []
+                        for index in range(args.fuzz_cases):
+                            variant = index % 5
+                            if variant == 0:
+                                body = b'{' + bytes(rng.randrange(32, 127) for _ in range(rng.randrange(0, 100)))
+                                response = duty.post(base + '/api/v1/incidents', headers={**header, 'Content-Type': 'application/json'}, content=body)
+                            else:
+                                invalid = [None, [], {}, 'x' * rng.randrange(4001, 4200)][variant - 1]
+                                response = duty.post(base + '/api/v1/incidents', headers=header, json={**incident, 'description': invalid})
+                            if response.status_code != 422:
+                                failures.append({'case': index, 'variant': variant, 'status': response.status_code})
+                        results.append({'id': 'fuzz_invalid_incidents', 'seed': args.fuzz_seed,
+                                        'cases': args.fuzz_cases, 'expected': 422,
+                                        'failures': failures, 'passed': not failures})
+                        print(f'Фаззинг: {args.fuzz_cases} запросов; отклонений: {len(failures)}', flush=True)
+                    if args.fuzz_multiroute:
+                        rng = random.Random(args.fuzz_seed)
+                        failures = []
+                        started_at = time.monotonic()
+                        ident = record['id']
+                        # Значения гарантированно не проходят валидацию и не меняют данные.
+                        cases = [
+                            ('incident_service', duty, 'POST', '/api/v1/incidents', {**incident, 'service_code': None}),
+                            ('incident_type', duty, 'POST', '/api/v1/incidents', {**incident, 'type_code': {}}),
+                            ('incident_author', duty, 'POST', '/api/v1/incidents', {**incident, 'author': []}),
+                            ('level', duty, 'POST', f'/api/v1/incidents/{ident}/level', {'level': []}),
+                            ('status', duty, 'PATCH', f'/api/v1/incidents/{ident}', {'status': {}}),
+                            ('comment', duty, 'POST', f'/api/v1/incidents/{ident}/comments', {'text': None}),
+                            ('assignee', duty, 'POST', f'/api/v1/incidents/{ident}/assignee', {'assignee': []}),
+                            ('rules', clients['admin'], 'PUT', '/api/v1/rules', {'n': -1, 't_minutes': 1, 't1_minutes': 1, 't2_minutes': 2, 'webhook_enabled': True}),
+                            ('account', clients['admin'], 'POST', '/api/v1/accounts', {'username': '../invalid', 'role': 'duty', 'password': 'short'}),
+                            ('identifier', duty, 'GET', '/api/v1/incidents/not-an-integer', None),
+                        ]
+                        per_case = max(1, args.fuzz_cases // len(cases))
+                        for label, client, method, path, body in cases:
+                            for index in range(per_case):
+                                # Extra поле с Unicode, границами и управляющими символами.
+                                payload = dict(body) if body is not None else None
+                                if payload is not None:
+                                    payload['fuzz_extra'] = ''.join(rng.choices('а中\\n\\t\"\\\\<>😀', k=rng.randrange(0, 100)))
+                                response = client.request(method, base + path, headers=header, json=payload)
+                                if response.status_code != 422 or 'Traceback' in response.text:
+                                    failures.append({'group': label, 'case': index, 'status': response.status_code})
+                        results.append({'id': 'fuzz_multiroute', 'seed': args.fuzz_seed,
+                                        'cases': per_case * len(cases), 'groups': [x[0] for x in cases],
+                                        'seconds': round(time.monotonic() - started_at, 3),
+                                        'expected': 422, 'failures': failures, 'passed': not failures})
+                        print(f'Фаззинг нескольких API: {per_case * len(cases)} запросов; отклонений: {len(failures)}', flush=True)
+                        payloads = ["' OR 1=1 --", '<script>alert(1)</script>', '${7*7}',
+                                    '../../etc/passwd', 'Кириллица 中文 😀', 'a\n\tb',
+                                    '\" \\\\ / \u2028', '<img src=x onerror=alert(1)>']
+                        failures = []
+                        for index, value in enumerate(payloads):
+                            response = duty.post(base + '/api/v1/incidents', headers=header,
+                                                 json={**incident, 'description': value})
+                            if response.status_code != 201:
+                                failures.append({'case': index, 'step': 'create', 'status': response.status_code})
+                                continue
+                            stored = response.json().get('data', {})
+                            fetched = duty.get(base + '/api/v1/incidents/' + str(stored.get('id')), headers=header)
+                            if fetched.status_code != 200 or fetched.json().get('data', {}).get('description') != value:
+                                failures.append({'case': index, 'step': 'roundtrip', 'status': fetched.status_code})
+                        results.append({'id': 'fuzz_valid_roundtrip', 'cases': len(payloads),
+                                        'expected': 'создание и точное чтение', 'failures': failures,
+                                        'passed': not failures})
+                        print(f'Граничные строки и полезные нагрузки: {len(payloads)}; отклонений: {len(failures)}', flush=True)
                 finally:
                     for client in clients.values(): client.close()
             finally:

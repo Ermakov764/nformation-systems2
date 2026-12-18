@@ -1,0 +1,35 @@
+unauthenticated: 401, ожидалось 401: OK
+db_without_token: 401, ожидалось 401: OK
+registry_without_token: 401, ожидалось 401: OK
+untrusted_host: 400, ожидалось 400: OK
+unauthenticated_accounts: 401, ожидалось 401: OK
+unauthenticated_rules: 401, ожидалось 401: OK
+unauthenticated_handovers: 401, ожидалось 401: OK
+unauthenticated_summary: 401, ожидалось 401: OK
+malformed_login_json: 422, ожидалось 422: OK
+invalid_registry_token: 401, ожидалось 401: OK
+header_content-security-policy: True, ожидалось True: OK
+header_x-frame-options: True, ожидалось True: OK
+header_x-content-type-options: True, ожидалось True: OK
+header_cache-control: True, ожидалось True: OK
+login_duty: 200, ожидалось 200: OK
+login_senior: 200, ожидалось 200: OK
+login_operator: 200, ожидалось 200: OK
+login_admin: 200, ожидалось 200: OK
+operator_create_denied: 403, ожидалось 403: OK
+forged_admin_role_denied: 403, ожидалось 403: OK
+missing_csrf_header: 403, ожидалось 403: OK
+duty_registry_denied: 403, ожидалось 403: OK
+invalid_description_empty: 422, ожидалось 422: OK
+invalid_description_too_long: 422, ожидалось 422: OK
+invalid_description_wrong_type: 422, ожидалось 422: OK
+oversized_body: 400, ожидалось 400: OK
+incident_create: 201, ожидалось 201: OK
+rule_a_level: L3, ожидалось L3: OK
+registry_delivery: отправлено, ожидалось отправлено: OK
+registry_ack: принято, ожидалось принято: OK
+senior_summary: 200, ожидалось 200: OK
+Фаззинг: 1000 запросов; отклонений: 0
+Фаззинг нескольких API: 1000 запросов; отклонений: 0
+Граничные строки и полезные нагрузки: 8; отклонений: 0
+Отчёт: /home/serafim/Рабочий стол/Проект Аркадий/Ермаков_Astra_1.8_исправление/stend-reestr/документация/Отчёты_испытаний/повторная_проверка_2026-12-18/dast-fuzz-final.json

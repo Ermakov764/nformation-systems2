@@ -16,7 +16,7 @@ ENV_FILE = ROOT / '.env'
 
 
 def postgres_bin():
-    candidates = [p for p in ['/usr/lib/postgresql/11/bin/initdb'] if Path(p).is_file()]
+    candidates = [p for p in ['/usr/lib/postgresql/15/bin/initdb'] if Path(p).is_file()]
     if not candidates:
         raise RuntimeError('Не найден сервер PostgreSQL (initdb). Установите пакеты из комплекта.')
     return Path(candidates[0]).parent

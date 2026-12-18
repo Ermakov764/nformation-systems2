@@ -1,0 +1,58 @@
+{
+  "files": {
+    "scripts/ci_check.sh": "fa978faf0d7f4d7fc2d6b5c14fd0602c8c76153c5125c3fcb2f1ba08f4cf9367",
+    "scripts/fuzz_auth_local.py": "da0fe16fd8a459c7711ac6e910ee3886acff9bd961b8dfb9b4e45a295dceb500",
+    "scripts/install_offline_packages.sh": "c6423f46349c5073993068a88c86381028e2a7fe2f5b4739967e9358f0340780",
+    "scripts/make_zip.py": "a9c860e7d8a610948187cb3a33e4ec283df71eb88d9fa1dfc057ca65e84a6491",
+    "scripts/run_native.py": "1195ea057e02f50786fcc35fc9991be0c799840635af7a63ecbb59b51c03bff3",
+    "scripts/run_sast.py": "631e47d229e36817ddb6fa0932d6182d2357a053d56dab5c638ea1f8af842307",
+    "scripts/sast.sh": "ff2eb283556d56c79bf0096c38a62c477f2a042374c0cb5ce91c3af18e5286e7",
+    "scripts/sast_extended.sh": "eaf6723d84ab0cb52656a38c5fc1030b474fd6b88c309e4698bd644fadddd6ad",
+    "scripts/sast_extended_offline.sh": "f7db437623b312214592eef98f849d735d614171e911b3d9306678a63bdc7236",
+    "scripts/security_dast.py": "9c34b612e211640ed70da78914ace2a2b6daa55b15c698b1a8e18f3c96a9b7ed",
+    "scripts/setup_credentials.py": "35c7464b1e0f447c3679c920863140c0082248d2af9ae9844065357d0623541a",
+    "scripts/test_suite.sh": "6e570398342b0665db6178636d0749caa70f8505878e109375cd17fd474be958",
+    "scripts/verify_astra_packages.py": "3814ff86d7219152f1dbc18e7ca959a02f53ea44db93525d8cc4871eda16f7a8",
+    "service_b_business/app/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "service_b_business/app/admin.py": "42b64d09c19237a7c83d60208b477e3e09588dade5907e4ee2cadec4c13d9aa3",
+    "service_b_business/app/auth.py": "aa109f7ee6b9e30b03c44184dc6b1e640cdf7b78fdfee66d58c28da4fa1a04c1",
+    "service_b_business/app/db_client.py": "66f20b74c61dd1b3931ae1e849378a6d8ed2f706079651e397b0c6cf3bd5732a",
+    "service_b_business/app/delivery.py": "471f9ff907e425173f0f06ba70079a752628d43d7355a6637d58c5f1d47ab936",
+    "service_b_business/app/incidents.py": "31b8e3ecb7404f9d4d2287f3140a8921763e47a64873df6fd0beabd36e09b76a",
+    "service_b_business/app/main.py": "ced0fa2c11c7808f95927f324b9146ce4f96a7354f2983397dc92aa0ff5a2927",
+    "service_b_business/app/registry.py": "0dce4bc96e8980c7e9a68879f1adb20050908d0f6ad64a61c9802488626c9e89",
+    "service_b_business/app/roles.py": "73c71e40764cc475da4db6b886efe8043b6aafd6defc8e92e4deefa33f8b8c52",
+    "service_b_business/app/rules.py": "dfcaedcf00e661277ab2edcb390b9f60c13a0e1922a3da66a415ba5a5b3e6a5d",
+    "service_b_business/app/static/app.js": "3a498b598493b4f25487dbf5ad8d39985f05573574e6276b28fd013292af58f4",
+    "service_c_db/app/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "service_c_db/app/main.py": "5da74b765e0b3937736e1251606ab3319d856fc3096cd287e7bddac32194a10c",
+    "razvernut.sh": "bef73b13ab65c40df13e8bbdd8cda041c476050d09e9b9e3cc8ac2fc4e95f312"
+  },
+  "checks": {
+    "bandit": {
+      "status": "findings",
+      "count": 22,
+      "blocking_count": 0,
+      "exit_code": 1
+    },
+    "ruff": {
+      "status": "findings",
+      "count": 18,
+      "blocking_count": 0,
+      "exit_code": 1
+    },
+    "python_shell_syntax": {
+      "status": "ok",
+      "errors": []
+    },
+    "javascript_syntax": {
+      "status": "ok",
+      "errors": []
+    }
+  },
+  "limitations": [
+    "HTML, CSS, SQL и логика безопасности JavaScript не проанализированы специализированными SAST-инструментами.",
+    "S603 и BLE требуют ручной оценки; отсутствие блокирующих результатов не доказывает отсутствие уязвимостей."
+  ],
+  "result": "pass_with_limitations"
+}

@@ -1,0 +1,62 @@
+name: Astra project checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  project-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: stend-reestr-astra
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare supplied Python and dependencies offline
+        run: |
+          (cd offline/runtime && sha256sum -c SHA256SUMS)
+          mkdir -p .ci/runtime
+          tar -xzf offline/runtime/python312.tar.gz -C .ci/runtime
+          .ci/runtime/python/bin/python3.12 -m venv .ci/venv
+          PIP_CONFIG_FILE=/dev/null PYTHONNOUSERSITE=1 .ci/venv/bin/python -m pip install --no-index --find-links=offline/wheels --find-links=offline/sast/wheels -r service_b_business/requirements.txt -r service_c_db/requirements.txt -r offline/sast/requirements.txt
+          .ci/venv/bin/python -m pip check
+      - name: Unit and smoke tests
+        run: .ci/venv/bin/python -m unittest discover -s tests -v
+        env:
+          RULE_SCHEDULER_ENABLED: 'false'
+          PYTHONNOUSERSITE: '1'
+      - name: Bandit and Ruff
+        run: .ci/venv/bin/python scripts/run_sast.py --output .ci-logs/sast
+        env:
+          PYTHONNOUSERSITE: '1'
+      - name: ShellCheck and Semgrep core
+        run: STEND_SAST_PYTHON="$PWD/.ci/runtime/python/bin/python3.12" sh scripts/sast_extended_offline.sh .ci-logs/sast-extended
+      - name: Install PostgreSQL for isolated DAST
+        run: |
+          if [ ! -x /usr/lib/postgresql/16/bin/initdb ]; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-16
+          fi
+      - name: DAST and fuzzing
+        run: |
+          PYTHONPATH=. .ci/venv/bin/python scripts/security_dast.py --pg-bin /usr/lib/postgresql/16/bin --fuzz-cases 1000 --fuzz-multiroute --output .ci-logs/dast-fuzz.json
+          PYTHONPATH=. .ci/venv/bin/python scripts/fuzz_auth_local.py | tee .ci-logs/fuzz-auth.txt
+        env:
+          PYTHONNOUSERSITE: '1'
+      - name: Python vulnerability audit
+        run: |
+          .ci/runtime/python/bin/python3.12 -m venv .ci/audit
+          .ci/audit/bin/python -m pip install 'pip-audit==2.10.1'
+          for group in app sast semgrep; do
+            .ci/audit/bin/pip-audit --no-deps --disable-pip -r "документация/Отчёты_испытаний/финальная_проверка_2026-12-18/$group-wheels.txt" -f json -o ".ci-logs/$group-audit.json"
+          done
+          .ci/audit/bin/pip-audit --no-deps --disable-pip -r 'документация/Отчёты_испытаний/финальная_проверка_2026-12-18/runtime-pip.txt' -f json -o .ci-logs/runtime-pip-audit.json
+      - name: Save security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: stend-reestr-astra/.ci-logs/
+          if-no-files-found: warn

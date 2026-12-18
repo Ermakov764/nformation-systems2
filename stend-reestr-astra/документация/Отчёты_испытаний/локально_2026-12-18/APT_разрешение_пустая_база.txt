@@ -1,0 +1,263 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  adduser astra-event-diagnostics astra-events astra-events-ce astra-events-se
+  debconf distro-info-data dpkg gcc-12-base gir1.2-glib-2.0
+  init-system-helpers libacl1 libapt-pkg6.0 libastraevents libaudit-common
+  libaudit1 libblkid1 libbsd0 libbson-1.0-0 libbz2-1.0 libc-bin libc-l10n
+  libc6 libcap-ng0 libcap2 libcom-err2 libcrypt1 libdb5.3 libdbi1 libedit2
+  libexpat1 libffi8 libfile-find-rule-perl libgcc-s1 libgcrypt20
+  libgdbm-compat4 libgdbm6 libgirepository-1.0-1 libglib2.0-0 libgmp10
+  libgnutls30 libgost libgpg-error0 libgssapi-krb5-2 libhogweed6 libicu72
+  libidn2-0 libivykis0 libjson-c5 libjson-perl libjsoncpp25 libk5crypto3
+  libkeyutils1 libkrb5-3 libkrb5support0 libldap-2.5-0 libllvm16 liblz4-1
+  liblzma5 libmd0 libmongoc-1.0-0 libmongocrypt0 libmount1 libncursesw6
+  libnet1 libnettle8 libnorm1 libnsl2 libnumber-compare-perl libp11-kit0
+  libpam-modules libpam-modules-bin libpam0g libparsec-base3 libparsec-cap3
+  libparsec-mic3 libpcre2-8-0 libpcre3 libpdp libperl5.36 libpgm-5.3-0 libpq5
+  libproc2-0 libpython3-stdlib libpython3.11 libpython3.11-minimal
+  libpython3.11-stdlib libreadline8 libsasl2-2 libsasl2-modules-db libselinux1
+  libsemanage-common libsemanage2 libsepol2 libsnappy1v5 libsodium23
+  libsqlite3-0 libssl3 libstdc++6 libsystemd0 libtasn1-6 libtext-glob-perl
+  libtinfo6 libtirpc-common libtirpc3 libudev1 libunistring2 libuuid1 libwrap0
+  libxml2 libxslt1.1 libxxhash0 libyaml-0-2 libz3-4 libzmq5 libzstd1 locales
+  lsb-base lsb-release media-types netbase openssl openssl-provider-legacy
+  passwd perl perl-base perl-modules-5.36 postgresql-client-15
+  postgresql-client-common postgresql-common procps python-apt-common python3
+  python3-apt python3-astraevents python3-attr python3-dateutil python3-gi
+  python3-jsonschema python3-minimal python3-pkg-resources python3-psutil
+  python3-pydbus python3-pyrsistent python3-six python3-yaml python3.11
+  python3.11-minimal readline-common sensible-utils ssl-cert syslog-ng
+  syslog-ng-core syslog-ng-mod-astra syslog-ng-mod-mongodb
+  syslog-ng-mod-python syslog-ng-mod-sql syslog-ng-mod-zeromq syslog-ng-scl
+  sysvinit-utils tar tzdata tzdata-legacy ucf usrmerge zlib1g
+Suggested packages:
+  liblocale-gettext-perl cron quota debconf-doc debconf-kde-helper
+  debconf-utils libgtk3-perl libnet-ldap-perl libterm-readline-gnu-perl
+  whiptail | dialog apt debsig-verify libparsec-aud3 glibc-doc libnss-nis
+  libnss-nisplus rng-tools gdbm-l10n low-memory-monitor gnutls-bin krb5-doc
+  krb5-user cryptsetup-bin libpam-doc ca-certificates perl-doc
+  libterm-readline-gnu-perl | libterm-readline-perl-perl make
+  libtap-harness-archive-perl postgresql-doc-15 python3-doc python3-tk
+  python3-venv python-apt-doc python-attr-doc python-jsonschema-doc
+  python3-setuptools python-psutil-doc python-pydbus-doc python3.11-venv
+  python3.11-doc binutils binfmt-support readline-doc syslog-ng-mod-smtp
+  syslog-ng-mod-amqp syslog-ng-mod-geoip2 syslog-ng-mod-redis
+  syslog-ng-mod-stomp syslog-ng-mod-riemann syslog-ng-mod-graphite
+  syslog-ng-mod-add-contextual-data syslog-ng-mod-stardate syslog-ng-mod-snmp
+  syslog-ng-mod-xml-parser syslog-ng-mod-http syslog-ng-mod-rdkafka
+  syslog-ng-mod-examples syslog-ng-mod-slog mongodb-server libdbd-mysql
+  libdbd-pgsql libdbd-sqlite3 bzip2 ncompress xz-utils tar-scripts tar-doc
+Recommended packages:
+  apt-utils debconf-i18n apt manpages libglib2.0-data shared-mime-info
+  xdg-user-dirs libgpg-error-l10n libjson-xs-perl krb5-locales libldap-common
+  libgpm2 libsasl2-modules uuid-runtime sysstat e2fsprogs logrotate psmisc
+  iso-codes python3-idna python3-json-pointer python3-rfc3987
+  python3-uritemplate python3-webcolors ca-certificates syslog-ng-mod-smtp
+  syslog-ng-mod-amqp syslog-ng-mod-geoip2 syslog-ng-mod-redis
+  syslog-ng-mod-stomp syslog-ng-mod-riemann syslog-ng-mod-graphite
+  syslog-ng-mod-add-contextual-data syslog-ng-mod-stardate syslog-ng-mod-snmp
+  syslog-ng-mod-xml-parser syslog-ng-mod-http syslog-ng-mod-rdkafka
+  syslog-ng-mod-examples syslog-ng-mod-slog
+The following NEW packages will be installed:
+  adduser astra-event-diagnostics astra-events astra-events-ce astra-events-se
+  debconf distro-info-data dpkg gcc-12-base gir1.2-glib-2.0
+  init-system-helpers libacl1 libapt-pkg6.0 libastraevents libaudit-common
+  libaudit1 libblkid1 libbsd0 libbson-1.0-0 libbz2-1.0 libc-bin libc-l10n
+  libc6 libcap-ng0 libcap2 libcom-err2 libcrypt1 libdb5.3 libdbi1 libedit2
+  libexpat1 libffi8 libfile-find-rule-perl libgcc-s1 libgcrypt20
+  libgdbm-compat4 libgdbm6 libgirepository-1.0-1 libglib2.0-0 libgmp10
+  libgnutls30 libgost libgpg-error0 libgssapi-krb5-2 libhogweed6 libicu72
+  libidn2-0 libivykis0 libjson-c5 libjson-perl libjsoncpp25 libk5crypto3
+  libkeyutils1 libkrb5-3 libkrb5support0 libldap-2.5-0 libllvm16 liblz4-1
+  liblzma5 libmd0 libmongoc-1.0-0 libmongocrypt0 libmount1 libncursesw6
+  libnet1 libnettle8 libnorm1 libnsl2 libnumber-compare-perl libp11-kit0
+  libpam-modules libpam-modules-bin libpam0g libparsec-base3 libparsec-cap3
+  libparsec-mic3 libpcre2-8-0 libpcre3 libpdp libperl5.36 libpgm-5.3-0 libpq5
+  libproc2-0 libpython3-stdlib libpython3.11 libpython3.11-minimal
+  libpython3.11-stdlib libreadline8 libsasl2-2 libsasl2-modules-db libselinux1
+  libsemanage-common libsemanage2 libsepol2 libsnappy1v5 libsodium23
+  libsqlite3-0 libssl3 libstdc++6 libsystemd0 libtasn1-6 libtext-glob-perl
+  libtinfo6 libtirpc-common libtirpc3 libudev1 libunistring2 libuuid1 libwrap0
+  libxml2 libxslt1.1 libxxhash0 libyaml-0-2 libz3-4 libzmq5 libzstd1 locales
+  lsb-base lsb-release media-types netbase openssl openssl-provider-legacy
+  passwd perl perl-base perl-modules-5.36 postgresql-15 postgresql-client-15
+  postgresql-client-common postgresql-common procps python-apt-common python3
+  python3-apt python3-astraevents python3-attr python3-dateutil python3-gi
+  python3-jsonschema python3-minimal python3-pkg-resources python3-psutil
+  python3-pydbus python3-pyrsistent python3-six python3-yaml python3.11
+  python3.11-minimal readline-common sensible-utils ssl-cert syslog-ng
+  syslog-ng-core syslog-ng-mod-astra syslog-ng-mod-mongodb
+  syslog-ng-mod-python syslog-ng-mod-sql syslog-ng-mod-zeromq syslog-ng-scl
+  sysvinit-utils tar tzdata tzdata-legacy ucf usrmerge zlib1g
+0 upgraded, 167 newly installed, 0 to remove and 0 not upgraded.
+Need to get 0 B/119 MB of archives.
+After this operation, 481 MB of additional disk space will be used.
+'file:/tmp/ermakov18-apt/repo/./gcc-12-base_12.2.0-14.astra6%2bdeb12u1_amd64.deb' gcc-12-base_12.2.0-14.astra6+deb12u1_amd64.deb 38196 MD5Sum:573696e18e67de1c50978e951aaf814e
+'file:/tmp/ermakov18-apt/repo/./libc6_2.36-9%2bdeb12u7.astra14_amd64.deb' libc6_2.36-9+deb12u7.astra14_amd64.deb 2993644 MD5Sum:5afba0bf400e2f962c762626901d7c8f
+'file:/tmp/ermakov18-apt/repo/./libgcc-s1_12.2.0-14.astra6%2bdeb12u1_amd64.deb' libgcc-s1_12.2.0-14.astra6+deb12u1_amd64.deb 50140 MD5Sum:d3085ed895f2a122ef8042be849ff8a3
+'file:/tmp/ermakov18-apt/repo/./libbz2-1.0_1.0.8-5%2bci4_amd64.deb' libbz2-1.0_1.0.8-5+ci4_amd64.deb 47460 MD5Sum:f29799c23ca431c06852e737b5f96bec
+'file:/tmp/ermakov18-apt/repo/./liblzma5_5.8.1-1.astra1b1_amd64.deb' liblzma5_5.8.1-1.astra1b1_amd64.deb 281772 MD5Sum:e33283296ac3563cec72a5cd1ff251dc
+'file:/tmp/ermakov18-apt/repo/./libmd0_1.0.4-2%2bb1_amd64.deb' libmd0_1.0.4-2+b1_amd64.deb 29764 MD5Sum:605c962f37b342d56d6b322c2dd26f77
+'file:/tmp/ermakov18-apt/repo/./libaudit-common_3.0.9astra4%2bci5%2bb8_all.deb' libaudit-common_1%3a3.0.9astra4+ci5+b8_all.deb 12284 MD5Sum:6813b492dda87faa61562ba067a76bfa
+'file:/tmp/ermakov18-apt/repo/./libcap-ng0_0.8.3-1%2bb15_amd64.deb' libcap-ng0_0.8.3-1+b15_amd64.deb 19416 MD5Sum:6e9c71f66296a2908ab97caa1e534ab7
+'file:/tmp/ermakov18-apt/repo/./libaudit1_3.0.9astra4%2bci5%2bb8_amd64.deb' libaudit1_1%3a3.0.9astra4+ci5+b8_amd64.deb 48984 MD5Sum:a6a028c54e36ae634d9a7e57c61f99df
+'file:/tmp/ermakov18-apt/repo/./debconf_1.5.82%2bb7_all.deb' debconf_1.5.82+b7_all.deb 141928 MD5Sum:1fcc585f5ef9a0cb3f6c17cb961243c9
+'file:/tmp/ermakov18-apt/repo/./libpam0g_1.5.2-6.deb12u1.astra.se39_amd64.deb' libpam0g_1.5.2-6.deb12u1.astra.se39_amd64.deb 134840 MD5Sum:e4fc16b6b25da7ed70584dbec2eb7d14
+'file:/tmp/ermakov18-apt/repo/./libparsec-base3_3.11%2bci220r11_amd64.deb' libparsec-base3_3.11+ci220r11_amd64.deb 45876 MD5Sum:3daff0c59a878353cb5384f2494f9521
+'file:/tmp/ermakov18-apt/repo/./libcap2_2.66-4.astra2b1_amd64.deb' libcap2_1%3a2.66-4.astra2b1_amd64.deb 33716 MD5Sum:b7427505e7ebb1475c90b4525c4db54a
+'file:/tmp/ermakov18-apt/repo/./libparsec-cap3_3.11%2bci220r11_amd64.deb' libparsec-cap3_3.11+ci220r11_amd64.deb 44160 MD5Sum:03a8394f079f6b3fc0302e9624410bf9
+'file:/tmp/ermakov18-apt/repo/./libpcre2-8-0_10.42-1%2bb5_amd64.deb' libpcre2-8-0_10.42-1+b5_amd64.deb 262156 MD5Sum:ea99e5fe49e9006d9cabc313d1daf081
+'file:/tmp/ermakov18-apt/repo/./libselinux1_3.4-1%2bb1_amd64.deb' libselinux1_3.4-1+b1_amd64.deb 74088 MD5Sum:7757316b89eabd1b682c37e66befe3dc
+'file:/tmp/ermakov18-apt/repo/./libzstd1_1.5.4%2bdfsg2-5.astra1%2bci1b1_amd64.deb' libzstd1_1.5.4+dfsg2-5.astra1+ci1b1_amd64.deb 293184 MD5Sum:a4c57d459e201cba13aadab12bb4e371
+'file:/tmp/ermakov18-apt/repo/./zlib1g_1.2.13.dfsg-1.astra2b1_amd64.deb' zlib1g_1%3a1.2.13.dfsg-1.astra2b1_amd64.deb 96672 MD5Sum:032c5ec0413b5adc73662f0150a5cd6e
+'file:/tmp/ermakov18-apt/repo/./libacl1_2.3.1-3%2bb3_amd64.deb' libacl1_2.3.1-3+b3_amd64.deb 31788 MD5Sum:e1501eb5f4910266fd3d0fca43aec2e0
+'file:/tmp/ermakov18-apt/repo/./tar_1.34%2bdfsg-1.2%2bdeb12u1.astra4_amd64.deb' tar_1.34+dfsg-1.2+deb12u1.astra4_amd64.deb 850828 MD5Sum:59168e24513d8d51720e7e134e1145e1
+'file:/tmp/ermakov18-apt/repo/./dpkg_1.21.22.astra.se9_amd64.deb' dpkg_1.21.22.astra.se9_amd64.deb 1569388 MD5Sum:d9382d907b7747ba5d933ed60d83a4e0
+'file:/tmp/ermakov18-apt/repo/./libcrypt1_4.4.33-2%2bb2_amd64.deb' libcrypt1_1%3a4.4.33-2+b2_amd64.deb 89932 MD5Sum:99d50763c1b36c3160137d7d542b8a37
+'file:/tmp/ermakov18-apt/repo/./perl-base_5.36.0-7%2bdeb12u2.astra9_amd64.deb' perl-base_5.36.0-7+deb12u2.astra9_amd64.deb 1673876 MD5Sum:5df917c117117b0bdbbabb0d5b2db184
+'file:/tmp/ermakov18-apt/repo/./perl-modules-5.36_5.36.0-7%2bdeb12u2.astra9_all.deb' perl-modules-5.36_5.36.0-7+deb12u2.astra9_all.deb 2879688 MD5Sum:d4f381e75c6b933947d5d32e8fb97a59
+'file:/tmp/ermakov18-apt/repo/./libdb5.3_5.3.28%2bdfsg2-1%2bci202311141605%2bastra1%2bb1_amd64.deb' libdb5.3_5.3.28+dfsg2-1+ci202311141605+astra1+b1_amd64.deb 697808 MD5Sum:5de280b9444683e6fdbd603c133cc54a
+'file:/tmp/ermakov18-apt/repo/./libgdbm6_1.23-3%2bb2_amd64.deb' libgdbm6_1.23-3+b2_amd64.deb 72784 MD5Sum:273f20a31c8893159988e9ab61e7e32f
+'file:/tmp/ermakov18-apt/repo/./libgdbm-compat4_1.23-3%2bb2_amd64.deb' libgdbm-compat4_1.23-3+b2_amd64.deb 48732 MD5Sum:08abfce67a51d941084171674af9acd6
+'file:/tmp/ermakov18-apt/repo/./libperl5.36_5.36.0-7%2bdeb12u2.astra9_amd64.deb' libperl5.36_5.36.0-7+deb12u2.astra9_amd64.deb 4275084 MD5Sum:a00853c16e052a553d961ac4572794ee
+'file:/tmp/ermakov18-apt/repo/./perl_5.36.0-7%2bdeb12u2.astra9_amd64.deb' perl_5.36.0-7+deb12u2.astra9_amd64.deb 301352 MD5Sum:8c6f29cb78fb879b8b22c78aabb88e8b
+'file:/tmp/ermakov18-apt/repo/./libnumber-compare-perl_0.03-3%2bb5_all.deb' libnumber-compare-perl_0.03-3+b5_all.deb 7640 MD5Sum:9bcfdc7ac8bd00b5528ee902b92814a1
+'file:/tmp/ermakov18-apt/repo/./libtext-glob-perl_0.11-3%2bb5_all.deb' libtext-glob-perl_0.11-3+b5_all.deb 9200 MD5Sum:7898741d3ffc4fa49d0971c0e51002f6
+'file:/tmp/ermakov18-apt/repo/./libfile-find-rule-perl_0.34-4%7edeb12u1%2bb4_all.deb' libfile-find-rule-perl_0.34-4~deb12u1+b4_all.deb 28672 MD5Sum:ace537bff00b74a17718325aaf36b327
+'file:/tmp/ermakov18-apt/repo/./usrmerge_37%7edeb12u1%2bb1_all.deb' usrmerge_37~deb12u1+b1_all.deb 13596 MD5Sum:363fd6748e31d83afda43e96dc40557d
+'file:/tmp/ermakov18-apt/repo/./init-system-helpers_1.65.2%2bdeb12u1b1_all.deb' init-system-helpers_1.65.2+deb12u1b1_all.deb 50520 MD5Sum:73dc55b1b75f1badf5ea832f63ff8560
+'file:/tmp/ermakov18-apt/repo/./libc-bin_2.36-9%2bdeb12u7.astra14_amd64.deb' libc-bin_2.36-9+deb12u7.astra14_amd64.deb 815240 MD5Sum:f4d6e12ac0e385e73f3fecfccef20c26
+'file:/tmp/ermakov18-apt/repo/./sysvinit-utils_3.06-4%2bb1_amd64.deb' sysvinit-utils_3.06-4+b1_amd64.deb 31672 MD5Sum:9b5b11ba5b661168351736001dfba5a5
+'file:/tmp/ermakov18-apt/repo/./libgost_2.0.2-5%2bci5b1_amd64.deb' libgost_2.0.2-5+ci5b1_amd64.deb 34040 MD5Sum:1cefd86fad15a13ccf331af52793a359
+'file:/tmp/ermakov18-apt/repo/./libunistring2_1.0-2%2bb1_amd64.deb' libunistring2_1.0-2+b1_amd64.deb 432456 MD5Sum:99e33cfdfdb20cdb5e613e93c8cecfb3
+'file:/tmp/ermakov18-apt/repo/./libpdp_3.11%2bci220r11_amd64.deb' libpdp_3.11+ci220r11_amd64.deb 60816 MD5Sum:2c902ff2015efd764e8b9b905f2f31c6
+'file:/tmp/ermakov18-apt/repo/./libpam-modules-bin_1.5.2-6.deb12u1.astra.se39_amd64.deb' libpam-modules-bin_1.5.2-6.deb12u1.astra.se39_amd64.deb 118464 MD5Sum:68e0e57701e84ec84fb060786d53c800
+'file:/tmp/ermakov18-apt/repo/./libpam-modules_1.5.2-6.deb12u1.astra.se39_amd64.deb' libpam-modules_1.5.2-6.deb12u1.astra.se39_amd64.deb 339128 MD5Sum:7399a201692418ecb14efbd6c8d31449
+'file:/tmp/ermakov18-apt/repo/./libsemanage-common_3.4-1%2bb5_all.deb' libsemanage-common_3.4-1+b5_all.deb 21736 MD5Sum:07a3812fe28d60fdb7b57f285b7a05fb
+'file:/tmp/ermakov18-apt/repo/./libsepol2_3.4-2.1%2bb1_amd64.deb' libsepol2_3.4-2.1+b1_amd64.deb 276444 MD5Sum:fbe2018289e860c22af7b59ec9a7cfe6
+'file:/tmp/ermakov18-apt/repo/./libsemanage2_3.4-1%2bb5_amd64.deb' libsemanage2_3.4-1+b5_amd64.deb 102204 MD5Sum:3c35aad75de0164c9b4f05b4aba285e8
+'file:/tmp/ermakov18-apt/repo/./passwd_4.13%2bdfsg1-1.deb12u1.astra.se17_amd64.deb' passwd_1%3a4.13+dfsg1-1.deb12u1.astra.se17_amd64.deb 1111408 MD5Sum:5379ff040b795a53a51f82112b21ddee
+'file:/tmp/ermakov18-apt/repo/./adduser_3.134%2bastra.se11_all.deb' adduser_3.134+astra.se11_all.deb 185052 MD5Sum:0ff0e226a1c78f8bce53d038bef08e47
+'file:/tmp/ermakov18-apt/repo/./libjson-perl_4.10000-1%2bb5_all.deb' libjson-perl_4.10000-1+b5_all.deb 90328 MD5Sum:f9a4103b5a77a3744feb1b8be2818bf5
+'file:/tmp/ermakov18-apt/repo/./lsb-base_11.6_all.deb' lsb-base_11.6_all.deb 4584 MD5Sum:e11ef978bfbcf7e07758cc35adf4d4a0
+'file:/tmp/ermakov18-apt/repo/./lsb-release_12.0-1%2bb5_all.deb' lsb-release_12.0-1+b5_all.deb 6500 MD5Sum:2964c48c5ab0a013bf1cf47a14dc8ce4
+'file:/tmp/ermakov18-apt/repo/./netbase_6.4_all.deb' netbase_6.4_all.deb 12800 MD5Sum:814246d2f01d3238bbd3ef8c15c57076
+'file:/tmp/ermakov18-apt/repo/./postgresql-client-common_246astra11_all.deb' postgresql-client-common_246astra11_all.deb 95756 MD5Sum:f06d0571704f21c20b5e995907702a7e
+'file:/tmp/ermakov18-apt/repo/./openssl-provider-legacy_3.4.0-2-astra14_amd64.deb' openssl-provider-legacy_3.4.0-2-astra14_amd64.deb 327676 MD5Sum:8eae2650c4f83bf0d33e4e6b497ac034
+'file:/tmp/ermakov18-apt/repo/./libssl3_3.4.0-2-astra14_amd64.deb' libssl3_3.4.0-2-astra14_amd64.deb 2324792 MD5Sum:202321262bfec51b07503850c1ec8e40
+'file:/tmp/ermakov18-apt/repo/./openssl_3.4.0-2-astra14_amd64.deb' openssl_3.4.0-2-astra14_amd64.deb 1658224 MD5Sum:f671dc86db3348d802d74c3729582ea7
+'file:/tmp/ermakov18-apt/repo/./ssl-cert_1.1.2%2bb1_all.deb' ssl-cert_1.1.2+b1_all.deb 16512 MD5Sum:1cdc25b8a50bf025e2ec48220b219518
+'file:/tmp/ermakov18-apt/repo/./sensible-utils_0.0.17%2bnmu1_all.deb' sensible-utils_0.0.17+nmu1_all.deb 19020 MD5Sum:d617862548d914db9da74cf2b79f5e00
+'file:/tmp/ermakov18-apt/repo/./ucf_3.0043%2bnmu1%2bdeb12u1_all.deb' ucf_3.0043+nmu1+deb12u1_all.deb 55312 MD5Sum:8d543543e56388160bcfad88e386fc15
+'file:/tmp/ermakov18-apt/repo/./postgresql-common_246astra11_all.deb' postgresql-common_246astra11_all.deb 241384 MD5Sum:dd1ad8c9deee87acdbd19803d8e77afd
+'file:/tmp/ermakov18-apt/repo/./libpython3.11-minimal_3.11.2-6%2bdeb12u6.astra20_amd64.deb' libpython3.11-minimal_3.11.2-6+deb12u6.astra20_amd64.deb 862808 MD5Sum:a09f9f38e31d88b42bb259ff8f023652
+'file:/tmp/ermakov18-apt/repo/./libexpat1_2.5.0-1%2bdeb12u2.astra5_amd64.deb' libexpat1_2.5.0-1+deb12u2.astra5_amd64.deb 109836 MD5Sum:9493f879d72be283d622d4b1a8acc53e
+'file:/tmp/ermakov18-apt/repo/./python3.11-minimal_3.11.2-6%2bdeb12u6.astra20_amd64.deb' python3.11-minimal_3.11.2-6+deb12u6.astra20_amd64.deb 2263148 MD5Sum:9744e90958a0f6010e67611eece847fe
+'file:/tmp/ermakov18-apt/repo/./python3-minimal_3.11.2-1%2bb8_amd64.deb' python3-minimal_3.11.2-1+b8_amd64.deb 39412 MD5Sum:84ac1c109c274964864cf4db0aa898f1
+'file:/tmp/ermakov18-apt/repo/./media-types_10.0.0_all.deb' media-types_10.0.0_all.deb 26136 MD5Sum:90fd2adb74d07dcc8875d93b1fa12833
+'file:/tmp/ermakov18-apt/repo/./libffi8_3.4.4-1%2bb2_amd64.deb' libffi8_3.4.4-1+b2_amd64.deb 23376 MD5Sum:e4155d9eaa3ceda289fadd56e74717a5
+'file:/tmp/ermakov18-apt/repo/./libtinfo6_6.4-4.astra1%2bci1_amd64.deb' libtinfo6_6.4-4.astra1+ci1_amd64.deb 356496 MD5Sum:535b9e989b96233cf605e7f965cc9364
+'file:/tmp/ermakov18-apt/repo/./libncursesw6_6.4-4.astra1%2bci1_amd64.deb' libncursesw6_6.4-4.astra1+ci1_amd64.deb 134712 MD5Sum:d5039b2cfd3231e4b437ac29bee5d249
+'file:/tmp/ermakov18-apt/repo/./libkrb5support0_1.22.1-2astra2_amd64.deb' libkrb5support0_1.22.1-2astra2_amd64.deb 66996 MD5Sum:8ddb85521182bc4a76a80af4bddd34ba
+'file:/tmp/ermakov18-apt/repo/./libcom-err2_1.47.0-2.astra1b1_amd64.deb' libcom-err2_1.47.0-2.astra1b1_amd64.deb 81496 MD5Sum:29e5479cafd0532525d3de8547525ebf
+'file:/tmp/ermakov18-apt/repo/./libk5crypto3_1.22.1-2astra2_amd64.deb' libk5crypto3_1.22.1-2astra2_amd64.deb 116160 MD5Sum:4164555d1efbbbddbee9e6a12bd3dcda
+'file:/tmp/ermakov18-apt/repo/./libkeyutils1_1.6.3-2%2bb1_amd64.deb' libkeyutils1_1.6.3-2+b1_amd64.deb 9296 MD5Sum:52ba1c0522dc9d2704aa299d2f4fed8d
+'file:/tmp/ermakov18-apt/repo/./libkrb5-3_1.22.1-2astra2_amd64.deb' libkrb5-3_1.22.1-2astra2_amd64.deb 368208 MD5Sum:424d6131935a89243dd05d4b9a389de5
+'file:/tmp/ermakov18-apt/repo/./libgssapi-krb5-2_1.22.1-2astra2_amd64.deb' libgssapi-krb5-2_1.22.1-2astra2_amd64.deb 170772 MD5Sum:8471102ed91b57716fc911b460da92b9
+'file:/tmp/ermakov18-apt/repo/./libtirpc-common_1.3.3%2bds-1%2bb8_all.deb' libtirpc-common_1.3.3+ds-1+b8_all.deb 14136 MD5Sum:c700b108e36d587c638f5c7c020fa7a9
+'file:/tmp/ermakov18-apt/repo/./libtirpc3_1.3.3%2bds-1%2bb8_amd64.deb' libtirpc3_1.3.3+ds-1+b8_amd64.deb 85272 MD5Sum:f0b665b60e178b77c71acf6ec09da203
+'file:/tmp/ermakov18-apt/repo/./libnsl2_1.3.0-2%2bb1_amd64.deb' libnsl2_1.3.0-2+b1_amd64.deb 39788 MD5Sum:efdc7142b8f55c103d9a147d2b13cf28
+'file:/tmp/ermakov18-apt/repo/./readline-common_8.2-1.3%2bb3_all.deb' readline-common_8.2-1.3+b3_all.deb 76664 MD5Sum:6c5a9456578b206049284d9a816231fa
+'file:/tmp/ermakov18-apt/repo/./libreadline8_8.2-1.3%2bb3_amd64.deb' libreadline8_8.2-1.3+b3_amd64.deb 173976 MD5Sum:6570577098e53e33dc5af833b2466b35
+'file:/tmp/ermakov18-apt/repo/./libsqlite3-0_3.40.1-2%2bdeb12u1.astra6_amd64.deb' libsqlite3-0_3.40.1-2+deb12u1.astra6_amd64.deb 850652 MD5Sum:e640ba02ac3c97bde983607b53a4052c
+'file:/tmp/ermakov18-apt/repo/./libuuid1_2.38.1-5%2bdeb12u3%2bastra16b1_amd64.deb' libuuid1_2.38.1-5+deb12u3+astra16b1_amd64.deb 88696 MD5Sum:596d59c56315f6c1f29ef21d49de720a
+'file:/tmp/ermakov18-apt/repo/./libpython3.11-stdlib_3.11.2-6%2bdeb12u6.astra20_amd64.deb' libpython3.11-stdlib_3.11.2-6+deb12u6.astra20_amd64.deb 1804656 MD5Sum:cb0c4d10ec5dce1fc66b41ab6eda0f72
+'file:/tmp/ermakov18-apt/repo/./python3.11_3.11.2-6%2bdeb12u6.astra20_amd64.deb' python3.11_3.11.2-6+deb12u6.astra20_amd64.deb 618604 MD5Sum:5acf969ef62b0ec8d19ab70db9bfbac9
+'file:/tmp/ermakov18-apt/repo/./libpython3-stdlib_3.11.2-1%2bb8_amd64.deb' libpython3-stdlib_3.11.2-1+b8_amd64.deb 22380 MD5Sum:f05491b2b9e3be1ca0d7521ffdcebda6
+'file:/tmp/ermakov18-apt/repo/./python3_3.11.2-1%2bb8_amd64.deb' python3_3.11.2-1+b8_amd64.deb 39400 MD5Sum:b15af4c74fde0e3917ae2502c33a75cb
+'file:/tmp/ermakov18-apt/repo/./tzdata-legacy_2024b-6.astra2%2bci1%2bb2_all.deb' tzdata-legacy_2024b-6.astra2+ci1+b2_all.deb 172444 MD5Sum:0ac1a01f30be13bf5c6d3c0af7e48318
+'file:/tmp/ermakov18-apt/repo/./tzdata_2024b-6.astra2%2bci1%2bb2_all.deb' tzdata_2024b-6.astra2+ci1+b2_all.deb 258220 MD5Sum:30021a5c8c94b026ceacaaf9722ca9f5
+'file:/tmp/ermakov18-apt/repo/./libgpg-error0_1.46-1%2bb3_amd64.deb' libgpg-error0_1.46-1+b3_amd64.deb 77268 MD5Sum:460c54de55fd455740a1e324ca85ab62
+'file:/tmp/ermakov18-apt/repo/./libgcrypt20_1.10.1-3.astra4_amd64.deb' libgcrypt20_1.10.1-3.astra4_amd64.deb 844812 MD5Sum:6e201a2ef130e26748515d50886a1920
+'file:/tmp/ermakov18-apt/repo/./liblz4-1_1.9.4-1%2bb1_amd64.deb' liblz4-1_1.9.4-1+b1_amd64.deb 61300 MD5Sum:ca3803ec2d30f0d1444fa8312d05f1da
+'file:/tmp/ermakov18-apt/repo/./libparsec-mic3_3.11%2bci220r11_amd64.deb' libparsec-mic3_3.11+ci220r11_amd64.deb 42256 MD5Sum:e1a38ae5cd28580facc5f07789d17f3a
+'file:/tmp/ermakov18-apt/repo/./libsystemd0_252.39-1%7edeb12u1astra.se3%2bci26r5_amd64.deb' libsystemd0_252.39-1~deb12u1astra.se3+ci26r5_amd64.deb 649616 MD5Sum:7765ae649a90c8e622f36e5ea5c43b43
+'file:/tmp/ermakov18-apt/repo/./libproc2-0_4.0.2-3.astra1%2bb6_amd64.deb' libproc2-0_2%3a4.0.2-3.astra1+b6_amd64.deb 82140 MD5Sum:b44bd202acc7757c0bea6e48ea74757a
+'file:/tmp/ermakov18-apt/repo/./procps_4.0.2-3.astra1%2bb6_amd64.deb' procps_2%3a4.0.2-3.astra1+b6_amd64.deb 729712 MD5Sum:cc78c81d674cd417a352b0f3c8c6f467
+'file:/tmp/ermakov18-apt/repo/./libblkid1_2.38.1-5%2bdeb12u3%2bastra16b1_amd64.deb' libblkid1_2.38.1-5+deb12u3+astra16b1_amd64.deb 207556 MD5Sum:59eb4de0f15da1a324d2ac1578c60dd4
+'file:/tmp/ermakov18-apt/repo/./libmount1_2.38.1-5%2bdeb12u3%2bastra16b1_amd64.deb' libmount1_2.38.1-5+deb12u3+astra16b1_amd64.deb 231688 MD5Sum:c60ee922086fb8dfe06e4b1c5fd5da4f
+'file:/tmp/ermakov18-apt/repo/./libglib2.0-0_2.74.6-2%2bdeb12u8%2bci2r1_amd64.deb' libglib2.0-0_2.74.6-2+deb12u8+ci2r1_amd64.deb 1456980 MD5Sum:bc8243181c82a8c9cb465ee4b88c39b9
+'file:/tmp/ermakov18-apt/repo/./libivykis0_0.42.4-1%2bb1_amd64.deb' libivykis0_0.42.4-1+b1_amd64.deb 26960 MD5Sum:0bff229e4c98d75598a43d8de892d0e6
+'file:/tmp/ermakov18-apt/repo/./libjson-c5_0.16-2%2bb2_amd64.deb' libjson-c5_0.16-2+b2_amd64.deb 42304 MD5Sum:2f478d28ca6b3792eee292d73c540170
+'file:/tmp/ermakov18-apt/repo/./libnet1_1.1.6%2bdfsg-3.2%2bb1_amd64.deb' libnet1_1.1.6+dfsg-3.2+b1_amd64.deb 57900 MD5Sum:bc377ac83fcdcac309cce7330470e7ba
+'file:/tmp/ermakov18-apt/repo/./libpcre3_8.39-15%2bb5_amd64.deb' libpcre3_2%3a8.39-15+b5_amd64.deb 350644 MD5Sum:70cc7e8594a16afbb0eff8cf111d3e4e
+'file:/tmp/ermakov18-apt/repo/./libwrap0_7.6.q-32%2bb5_amd64.deb' libwrap0_7.6.q-32+b5_amd64.deb 60700 MD5Sum:aa7e56a791d2b2a53fe91c858981a930
+'file:/tmp/ermakov18-apt/repo/./syslog-ng-core_3.38.1-5%2bci5_amd64.deb' syslog-ng-core_3.38.1-5+ci5_amd64.deb 677684 MD5Sum:5db5a79765b0c39463f4f206763e6dda
+'file:/tmp/ermakov18-apt/repo/./syslog-ng-scl_3.38.1-5%2bci5_all.deb' syslog-ng-scl_3.38.1-5+ci5_all.deb 51940 MD5Sum:d8fa932c9e387984fd904c975cc149e3
+'file:/tmp/ermakov18-apt/repo/./libdbi1_0.9.0-6%2bb2_amd64.deb' libdbi1_0.9.0-6+b2_amd64.deb 26420 MD5Sum:99d8396aaadb1459da02dfa2f28e19a1
+'file:/tmp/ermakov18-apt/repo/./syslog-ng-mod-sql_3.38.1-5%2bci5_amd64.deb' syslog-ng-mod-sql_3.38.1-5+ci5_amd64.deb 45088 MD5Sum:05bdf6403c09a89dddac75a09865029d
+'file:/tmp/ermakov18-apt/repo/./libbson-1.0-0_1.23.1-1.astra4%2bci1_amd64.deb' libbson-1.0-0_1.23.1-1.astra4+ci1_amd64.deb 77832 MD5Sum:218666a53db6860dba27b72b5e8b3c10
+'file:/tmp/ermakov18-apt/repo/./libstdc%2b%2b6_12.2.0-14.astra6%2bdeb12u1_amd64.deb' libstdc++6_12.2.0-14.astra6+deb12u1_amd64.deb 613944 MD5Sum:767e6d1d42f64ae4e8f00442cbe6bb7c
+'file:/tmp/ermakov18-apt/repo/./libicu72_72.1-3.astra1_amd64.deb' libicu72_72.1-3.astra1_amd64.deb 9378760 MD5Sum:5d831cff94a26245e52839a0328c0f2e
+'file:/tmp/ermakov18-apt/repo/./libmongocrypt0_1.7.2-1%2bb8_amd64.deb' libmongocrypt0_1.7.2-1+b8_amd64.deb 1313064 MD5Sum:708059b60bc3a3488a6962e02569f67d
+'file:/tmp/ermakov18-apt/repo/./libsasl2-modules-db_2.1.28%2bdfsg-10.astra1%2bb5_amd64.deb' libsasl2-modules-db_2.1.28+dfsg-10.astra1+b5_amd64.deb 39176 MD5Sum:2d0fbb46497c726c70b8b941563befb0
+'file:/tmp/ermakov18-apt/repo/./libsasl2-2_2.1.28%2bdfsg-10.astra1%2bb5_amd64.deb' libsasl2-2_2.1.28+dfsg-10.astra1+b5_amd64.deb 78616 MD5Sum:481fe3a45615521b91cb892bb6da4fc1
+'file:/tmp/ermakov18-apt/repo/./libsnappy1v5_1.1.9-3%2bb2_amd64.deb' libsnappy1v5_1.1.9-3+b2_amd64.deb 26516 MD5Sum:b0155057c99cfff43b3a3548879c45d1
+'file:/tmp/ermakov18-apt/repo/./libmongoc-1.0-0_1.23.1-1.astra4%2bci1_amd64.deb' libmongoc-1.0-0_1.23.1-1.astra4+ci1_amd64.deb 306460 MD5Sum:c97127791ed160de0834ce3678cfff1c
+'file:/tmp/ermakov18-apt/repo/./syslog-ng-mod-mongodb_3.38.1-5%2bci5_amd64.deb' syslog-ng-mod-mongodb_3.38.1-5+ci5_amd64.deb 41580 MD5Sum:997ba5bea5a520139f50e39ff6469bc1
+'file:/tmp/ermakov18-apt/repo/./syslog-ng_3.38.1-5%2bci5_all.deb' syslog-ng_3.38.1-5+ci5_all.deb 27024 MD5Sum:cc03751049c640e8fc3f8a4b0fa67abd
+'file:/tmp/ermakov18-apt/repo/./libpython3.11_3.11.2-6%2bdeb12u6.astra20_amd64.deb' libpython3.11_3.11.2-6+deb12u6.astra20_amd64.deb 1988688 MD5Sum:b0652bf44f3c949ee13fca5b543ac146
+'file:/tmp/ermakov18-apt/repo/./syslog-ng-mod-python_3.38.1-5%2bci5_amd64.deb' syslog-ng-mod-python_3.38.1-5+ci5_amd64.deb 77812 MD5Sum:4b866599445f9bd393efdb2930dd93fc
+'file:/tmp/ermakov18-apt/repo/./libbsd0_0.11.7-2%2bb1_amd64.deb' libbsd0_0.11.7-2+b1_amd64.deb 117796 MD5Sum:e339dd8e753c9f8f56a97452b2ac3737
+'file:/tmp/ermakov18-apt/repo/./libnorm1_1.5.9%2bdfsg-2%2bb7_amd64.deb' libnorm1_1.5.9+dfsg-2+b7_amd64.deb 220668 MD5Sum:257204afb871445606bc46d91146635b
+'file:/tmp/ermakov18-apt/repo/./libpgm-5.3-0_5.3.128%7edfsg-2%2bb1_amd64.deb' libpgm-5.3-0_5.3.128~dfsg-2+b1_amd64.deb 160020 MD5Sum:12a100b182eca4bd1fe83dff4369d913
+'file:/tmp/ermakov18-apt/repo/./libsodium23_1.0.18-1%2bdeb12u1_amd64.deb' libsodium23_1.0.18-1+deb12u1_amd64.deb 162404 MD5Sum:b368cfdef8145ce3366da7bec2ffacd7
+'file:/tmp/ermakov18-apt/repo/./libzmq5_4.3.4-6.astra1%2bb7_amd64.deb' libzmq5_4.3.4-6.astra1+b7_amd64.deb 277368 MD5Sum:a27cb2cddc07dbad44feeae1437d0bac
+'file:/tmp/ermakov18-apt/repo/./syslog-ng-mod-zeromq_3.38.1-5%2bci5_amd64.deb' syslog-ng-mod-zeromq_3.38.1-5+ci5_amd64.deb 38500 MD5Sum:a1c891488e90fe3843eabde53e3ee01a
+'file:/tmp/ermakov18-apt/repo/./libgirepository-1.0-1_1.74.0-3%2bb7_amd64.deb' libgirepository-1.0-1_1.74.0-3+b7_amd64.deb 111624 MD5Sum:75ea514bc83cdc1e5c1216022807713d
+'file:/tmp/ermakov18-apt/repo/./gir1.2-glib-2.0_1.74.0-3%2bb7_amd64.deb' gir1.2-glib-2.0_1.74.0-3+b7_amd64.deb 169836 MD5Sum:46f272d00c8350f824de10937dfe7270
+'file:/tmp/ermakov18-apt/repo/./python3-gi_3.42.2-3%2bb8_amd64.deb' python3-gi_3.42.2-3+b8_amd64.deb 235636 MD5Sum:4aa1edd27f795de95d0d69aa33d3dc06
+'file:/tmp/ermakov18-apt/repo/./python3-pydbus_0.6.0-5%2bb6_all.deb' python3-pydbus_0.6.0-5+b6_all.deb 13928 MD5Sum:4bc2c3e4cea174a3a8a60f0daeba4fe1
+'file:/tmp/ermakov18-apt/repo/./python3-psutil_5.9.4-1%2bci1_amd64.deb' python3-psutil_5.9.4-1+ci1_amd64.deb 189468 MD5Sum:03ca1d1e6dce2239057275e6284b2dd3
+'file:/tmp/ermakov18-apt/repo/./python3-pkg-resources_66.1.1-1%2bdeb12u2_all.deb' python3-pkg-resources_66.1.1-1+deb12u2_all.deb 296604 MD5Sum:21cba5eff55a33563ca52f36f114b3ef
+'file:/tmp/ermakov18-apt/repo/./python3-six_1.16.0-4%2bb2_all.deb' python3-six_1.16.0-4+b2_all.deb 16164 MD5Sum:ca37dde123a0acb3284f245cf4e72cd8
+'file:/tmp/ermakov18-apt/repo/./python3-dateutil_2.8.2-2%2bb3_all.deb' python3-dateutil_2.8.2-2+b3_all.deb 78616 MD5Sum:b3758bf80683a1902906314786d5b5a3
+'file:/tmp/ermakov18-apt/repo/./libyaml-0-2_0.2.5-1%2bb1_amd64.deb' libyaml-0-2_0.2.5-1+b1_amd64.deb 52744 MD5Sum:cad01e142209fd3e3ef4c4151150bf61
+'file:/tmp/ermakov18-apt/repo/./python3-yaml_6.0-3%2bb3_amd64.deb' python3-yaml_6.0-3+b3_amd64.deb 119568 MD5Sum:0a6712bef5eb6490ea4c514ee92ac632
+'file:/tmp/ermakov18-apt/repo/./libudev1_252.39-1%7edeb12u1astra.se3%2bci26r5_amd64.deb' libudev1_252.39-1~deb12u1astra.se3+ci26r5_amd64.deb 431820 MD5Sum:905367942415a4847d89bbc7871d8bf7
+'file:/tmp/ermakov18-apt/repo/./libxxhash0_0.8.2-2%2bb4_amd64.deb' libxxhash0_0.8.2-2+b4_amd64.deb 26776 MD5Sum:e89e5d972e077eceef9ce356574ffb11
+'file:/tmp/ermakov18-apt/repo/./libapt-pkg6.0_2.6.1.astra7_amd64.deb' libapt-pkg6.0_2.6.1.astra7_amd64.deb 1053384 MD5Sum:4e1a7b842d094e004d0dad2d52bfe66d
+'file:/tmp/ermakov18-apt/repo/./python-apt-common_2.6.0.astra4_all.deb' python-apt-common_2.6.0.astra4_all.deb 97824 MD5Sum:8996a5b2821eb9d08d0bf874b9920f89
+'file:/tmp/ermakov18-apt/repo/./distro-info-data_0.58%2bdeb12u7_all.deb' distro-info-data_0.58+deb12u7_all.deb 9036 MD5Sum:43523da08ab2147fb8e29bd1808b7794
+'file:/tmp/ermakov18-apt/repo/./python3-apt_2.6.0.astra4_amd64.deb' python3-apt_2.6.0.astra4_amd64.deb 192480 MD5Sum:73a426ed405d39c9548da586789d59ec
+'file:/tmp/ermakov18-apt/repo/./libjsoncpp25_1.9.5-4%2bb2_amd64.deb' libjsoncpp25_1.9.5-4+b2_amd64.deb 77340 MD5Sum:2aa6f6802036254c003f7eddf6839cc5
+'file:/tmp/ermakov18-apt/repo/./libastraevents_0.2.9%2bci1r3_amd64.deb' libastraevents_0.2.9+ci1r3_amd64.deb 107864 MD5Sum:f92eb4be121c7a88da94352f1c222d7c
+'file:/tmp/ermakov18-apt/repo/./python3-astraevents_0.2.9%2bci1r3_amd64.deb' python3-astraevents_0.2.9+ci1r3_amd64.deb 10384 MD5Sum:d1ff690c2c9912ca51ed388687fdf6e3
+'file:/tmp/ermakov18-apt/repo/./python3-attr_22.2.0-1%2bb2_all.deb' python3-attr_22.2.0-1+b2_all.deb 65720 MD5Sum:068d340f03ad781eade98cd7f3dc9110
+'file:/tmp/ermakov18-apt/repo/./python3-pyrsistent_0.18.1-1%2bb3_amd64.deb' python3-pyrsistent_0.18.1-1+b3_amd64.deb 60336 MD5Sum:e1353a23fbbc51cbf6be9f5ea8ac992d
+'file:/tmp/ermakov18-apt/repo/./python3-jsonschema_4.10.3-1%2bb6_all.deb' python3-jsonschema_4.10.3-1+b6_all.deb 69624 MD5Sum:d5e092b34ab5b1a9bb6e7b04f73d651a
+'file:/tmp/ermakov18-apt/repo/./astra-event-diagnostics_0.4.5_amd64.deb' astra-event-diagnostics_0.4.5_amd64.deb 537668 MD5Sum:45746821e6a21483e702e42b21d9fc68
+'file:/tmp/ermakov18-apt/repo/./astra-events-ce_0.1.0%2bci5r1_amd64.deb' astra-events-ce_0.1.0+ci5r1_amd64.deb 11536 MD5Sum:70c718ac27d9eca614bc2dd34ca60945
+'file:/tmp/ermakov18-apt/repo/./astra-events-se_0.1.0%2bci5r1_amd64.deb' astra-events-se_0.1.0+ci5r1_amd64.deb 16064 MD5Sum:43d021fb9bd4f5bd44693fa620aadb07
+'file:/tmp/ermakov18-apt/repo/./astra-events_0.1.0%2bci5r1_all.deb' astra-events_0.1.0+ci5r1_all.deb 1476 MD5Sum:f8ddcea453930920f93216a47f0bef23
+'file:/tmp/ermakov18-apt/repo/./syslog-ng-mod-astra_0.4.0%2bci3r2_amd64.deb' syslog-ng-mod-astra_0.4.0+ci3r2_amd64.deb 737936 MD5Sum:bf49a4a27c4350fa99f461db596fcb2c
+'file:/tmp/ermakov18-apt/repo/./libc-l10n_2.36-9%2bdeb12u7.astra14_all.deb' libc-l10n_2.36-9+deb12u7.astra14_all.deb 882112 MD5Sum:a43d010f1d78041f7a2e50da948e9598
+'file:/tmp/ermakov18-apt/repo/./locales_2.36-9%2bdeb12u7.astra14_all.deb' locales_2.36-9+deb12u7.astra14_all.deb 4110680 MD5Sum:9e258903bf9ea2af172afb9685afa352
+'file:/tmp/ermakov18-apt/repo/./libedit2_3.1-20221030-2%2bb2_amd64.deb' libedit2_3.1-20221030-2+b2_amd64.deb 99464 MD5Sum:bb3de649391992ba8d57f0c30c358a1e
+'file:/tmp/ermakov18-apt/repo/./libgmp10_6.2.1%2bdfsg1-1.1%2bb1_amd64.deb' libgmp10_2%3a6.2.1+dfsg1-1.1+b1_amd64.deb 549924 MD5Sum:da30b511b0ac477a47954ff6b56e2671
+'file:/tmp/ermakov18-apt/repo/./libnettle8_3.8.1-2%2bb5_amd64.deb' libnettle8_3.8.1-2+b5_amd64.deb 287916 MD5Sum:c1ad4a37cf984e35d4badcc547500502
+'file:/tmp/ermakov18-apt/repo/./libhogweed6_3.8.1-2%2bb5_amd64.deb' libhogweed6_3.8.1-2+b5_amd64.deb 327832 MD5Sum:351a6046b868d1869fa897fe49771b6d
+'file:/tmp/ermakov18-apt/repo/./libidn2-0_2.3.3-1%2bb7_amd64.deb' libidn2-0_2.3.3-1+b7_amd64.deb 124272 MD5Sum:1c07e2857be12b55270bfbb7e9bdd9fc
+'file:/tmp/ermakov18-apt/repo/./libp11-kit0_0.25.5-3%2bci1r1_amd64.deb' libp11-kit0_0.25.5-3+ci1r1_amd64.deb 436484 MD5Sum:951c79ad2a69bd5c3e633e40aecbdfe8
+'file:/tmp/ermakov18-apt/repo/./libtasn1-6_4.19.0-2%2bdeb12u1.astra1_amd64.deb' libtasn1-6_4.19.0-2+deb12u1.astra1_amd64.deb 49072 MD5Sum:1406767b980bd584b969052fa12c7b3b
+'file:/tmp/ermakov18-apt/repo/./libgnutls30_3.7.9-2%2bdeb12u7.astra2_amd64.deb' libgnutls30_3.7.9-2+deb12u7.astra2_amd64.deb 1442928 MD5Sum:c8f40713e92643d132efd5d72c76853d
+'file:/tmp/ermakov18-apt/repo/./libldap-2.5-0_2.5.13%2bdfsg-5%2bci202405061914%2bastra2%2bb7_amd64.deb' libldap-2.5-0_2.5.13+dfsg-5+ci202405061914+astra2+b7_amd64.deb 231336 MD5Sum:1cc6ba31b86c842b9622ac83c7d33c64
+'file:/tmp/ermakov18-apt/repo/./libxml2_2.9.14%2bdfsg-1.3%7edeb12u4.astra7_amd64.deb' libxml2_2.9.14+dfsg-1.3~deb12u4.astra7_amd64.deb 707076 MD5Sum:91af1521c0c4c61b0d81f4ad7e574890
+'file:/tmp/ermakov18-apt/repo/./libz3-4_4.8.12-3.1%2bb2_amd64.deb' libz3-4_4.8.12-3.1+b2_amd64.deb 7214924 MD5Sum:930fe2acf38135db6981bee87ca3e51b
+'file:/tmp/ermakov18-apt/repo/./libllvm16_16.0.6-27%2bastra4_amd64.deb' libllvm16_1%3a16.0.6-27+astra4_amd64.deb 23037028 MD5Sum:8d2fa1084bbcc789f64a465a4b93b150
+'file:/tmp/ermakov18-apt/repo/./libpq5_15.18-astra.se5.1_amd64.deb' libpq5_15.18-astra.se5.1_amd64.deb 190784 MD5Sum:2223298549c18d8e2ac733406d05e221
+'file:/tmp/ermakov18-apt/repo/./libxslt1.1_1.1.35-1.astra2%2bdeb12u3%2bci2b2_amd64.deb' libxslt1.1_1.1.35-1.astra2+deb12u3+ci2b2_amd64.deb 244156 MD5Sum:9005978f359340e31e2e54eee3fed56b
+'file:/tmp/ermakov18-apt/repo/./postgresql-client-15_15.18-astra.se5.1_amd64.deb' postgresql-client-15_15.18-astra.se5.1_amd64.deb 1758400 MD5Sum:17f5c052ce2e2c855c50ee48e17de783
+'file:/tmp/ermakov18-apt/repo/./postgresql-15_15.18-astra.se5.1_amd64.deb' postgresql-15_15.18-astra.se5.1_amd64.deb 17792736 MD5Sum:46714b8d9493021ba33c32e2b3a8cf81

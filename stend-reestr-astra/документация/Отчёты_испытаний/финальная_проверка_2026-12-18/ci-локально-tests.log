@@ -1,0 +1,48 @@
+/tmp/ermakov-workflow-check/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_escalation_webhook_failure_remains_pending (test_business.BusinessTests.test_escalation_webhook_failure_remains_pending) ... ok
+test_handover_captures_only_open_incidents (test_business.BusinessTests.test_handover_captures_only_open_incidents) ... ok
+test_interface_is_served (test_business.BusinessTests.test_interface_is_served) ... ok
+test_open_delivery_l1_skips_registry (test_business.BusinessTests.test_open_delivery_l1_skips_registry) ... ok
+test_open_delivery_l3_records_sent_when_registry_accepts (test_business.BusinessTests.test_open_delivery_l3_records_sent_when_registry_accepts) ... ok
+test_registry_send_checks_allowlist (test_business.BusinessTests.test_registry_send_checks_allowlist) ... ok
+test_bad_login_payload_hides_validation_details (test_http_smoke.HttpSmokeTests.test_bad_login_payload_hides_validation_details) ... ok
+test_interface_and_security_headers (test_http_smoke.HttpSmokeTests.test_interface_and_security_headers) ... ok
+test_oversize_payload_is_rejected (test_http_smoke.HttpSmokeTests.test_oversize_payload_is_rejected) ... ok
+test_protected_endpoints_without_session (test_http_smoke.HttpSmokeTests.test_protected_endpoints_without_session) ... ok
+test_registry_accepts_authorized_card (test_http_smoke.HttpSmokeTests.test_registry_accepts_authorized_card) ... ok
+test_registry_health (test_http_smoke.HttpSmokeTests.test_registry_health) ... ok
+test_registry_rejects_long_input (test_http_smoke.HttpSmokeTests.test_registry_rejects_long_input) ... ok
+test_registry_token_required (test_http_smoke.HttpSmokeTests.test_registry_token_required) ... ok
+test_static_assets_available (test_http_smoke.HttpSmokeTests.test_static_assets_available) ... ok
+test_untrusted_host_is_rejected (test_http_smoke.HttpSmokeTests.test_untrusted_host_is_rejected) ... ok
+test_evaluate_rules_retries_from_otkaz (test_rules.RuleTests.test_evaluate_rules_retries_from_otkaz) ... ok
+test_invalid_rule_threshold_rejected (test_rules.RuleTests.test_invalid_rule_threshold_rejected) ... ok
+test_rule_b_before_t1_does_not_change_delivery (test_rules.RuleTests.test_rule_b_before_t1_does_not_change_delivery) ... ok
+test_rule_b_escalates_after_timeout (test_rules.RuleTests.test_rule_b_escalates_after_timeout) ... ok
+test_rule_c_below_threshold_keeps_level (test_rules.RuleTests.test_rule_c_below_threshold_keeps_level) ... ok
+test_rule_c_raises_level_when_threshold_met (test_rules.RuleTests.test_rule_c_raises_level_when_threshold_met) ... ok
+test_admin_cannot_confirm_incident (test_security.SecurityTests.test_admin_cannot_confirm_incident) ... ok
+test_disabled_user_cannot_login (test_security.SecurityTests.test_disabled_user_cannot_login) ... ok
+test_failed_login_is_journaled_without_password (test_security.SecurityTests.test_failed_login_is_journaled_without_password) ... ok
+test_forged_role_header_is_ignored (test_security.SecurityTests.test_forged_role_header_is_ignored) ... /tmp/ermakov-workflow-check/lib/python3.12/site-packages/starlette/testclient.py:518: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.
+  return super().request(
+ok
+test_login_lock_survives_many_other_names (test_security.SecurityTests.test_login_lock_survives_many_other_names) ... ok
+test_login_locks_after_five_failures (test_security.SecurityTests.test_login_locks_after_five_failures) ... ok
+test_logout_invalidates_session (test_security.SecurityTests.test_logout_invalidates_session) ... ok
+test_missing_role_header_rejected (test_security.SecurityTests.test_missing_role_header_rejected) ... ok
+test_one_address_locks_after_ten_names (test_security.SecurityTests.test_one_address_locks_after_ten_names) ... ok
+test_only_senior_can_accept_handover (test_security.SecurityTests.test_only_senior_can_accept_handover) ... ok
+test_operator_can_read_registry_queue (test_security.SecurityTests.test_operator_can_read_registry_queue) ... ok
+test_operator_cannot_create_incident (test_security.SecurityTests.test_operator_cannot_create_incident) ... ok
+test_oversized_body_is_refused (test_security.SecurityTests.test_oversized_body_is_refused) ... ok
+test_signed_sessions_and_passwords (test_security.SecurityTests.test_signed_sessions_and_passwords) ... ok
+test_system_cannot_shift_clock (test_security.SecurityTests.test_system_cannot_shift_clock) ... ok
+test_unavailable_database_returns_503 (test_security.SecurityTests.test_unavailable_database_returns_503) ... ok
+test_untrusted_host_is_rejected (test_security.SecurityTests.test_untrusted_host_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 0.741s
+
+OK
