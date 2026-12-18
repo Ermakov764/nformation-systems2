@@ -57,3 +57,4 @@ jobs:
           name: security-reports
           path: .ci-logs/
           if-no-files-found: warn
+          include-hidden-files: true

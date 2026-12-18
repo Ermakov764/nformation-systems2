@@ -60,3 +60,4 @@ jobs:
           name: security-reports
           path: stend-reestr-astra/.ci-logs/
           if-no-files-found: warn
+          include-hidden-files: true
